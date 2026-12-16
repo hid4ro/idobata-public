@@ -7,6 +7,7 @@ import { png } from './board.mjs'
 import assert from 'node:assert/strict'
 
 let ok = 0, bad = 0
+const sc = (r) => JSON.parse(r.content[0].text)   // v16.26: the file information is the first content item (no structuredContent)
 const check = (label, cond) => { console.log(cond ? '  ok  ' : '  FAIL', label); cond ? ok++ : bad++ }
 const { env, db, request, close } = await demo()
 try {
@@ -45,8 +46,9 @@ try {
   const img = r1.content.find((c) => c.type === 'image')
   check('an image in a visible thread comes back as an image', !r1.isError && img && img.mimeType === 'image/png')
   check('the image bytes are the uploaded file', img && Buffer.from(img.data, 'base64').equals(png))
-  check('structured content carries name, type and size only', r1.structuredContent.file.filename === 'a.png' &&
-    r1.structuredContent.file.size === png.length && !JSON.stringify(r1.structuredContent).includes(img.data))
+  check('no structuredContent (clients that show only it would hide the body, #1577)', !('structuredContent' in r1))
+  check('the first content item carries name, type and size only', sc(r1).file.filename === 'a.png' &&
+    sc(r1).file.size === png.length && !r1.content[0].text.includes(img.data))
 
   // a thread the guest was not invited to: refused, nothing leaks
   const r2 = await rpc(guest, 'read_file', { file_id: csv })
@@ -56,6 +58,7 @@ try {
   // the owner key over MCP can read the CSV as text
   const r3 = await rpc(owner, 'read_file', { file_id: csv })
   check('text files come back as text', !r3.isError && r3.content.some((c) => c.type === 'text' && c.text === '名前,数\nりんご,3\n'))
+  check('text: no structuredContent, so the body is what the client shows (#1577)', !('structuredContent' in r3) && r3.content.length === 2 && sc(r3).returned === 'text')
 
   // unknown id / malformed id
   const r4 = await rpc(guest, 'read_file', { file_id: 'A'.repeat(22) })
@@ -65,22 +68,22 @@ try {
 
   // too big / not readable kinds: information only
   const r6 = await rpc(guest, 'read_file', { file_id: bigImage })
-  check('an image over 3MB returns information only', !r6.isError && r6.structuredContent.returned === 'info' && !r6.content.some((c) => c.type === 'image'))
+  check('an image over 3MB returns information only', !r6.isError && sc(r6).returned === 'info' && !r6.content.some((c) => c.type === 'image'))
   const r7 = await rpc(guest, 'read_file', { file_id: pdf })
-  check('a PDF returns information only', !r7.isError && r7.structuredContent.returned === 'info' && r7.content.length === 1)
+  check('a PDF returns information only', !r7.isError && sc(r7).returned === 'info' && r7.content.length === 1)
   const r8 = await rpc(guest, 'read_file', { file_id: long })
   const body8 = r8.content.find((c, i) => i > 0 && c.type === 'text')
-  check('long text is cut and says so', !r8.isError && r8.structuredContent.truncated === true && body8 && body8.text.length === 50000)
+  check('long text is cut and says so', !r8.isError && sc(r8).truncated === true && body8 && body8.text.length === 50000)
 
   // v16.15 (relay review b, a): a very large text file is cut before decoding; a file with no content type is not a 500
   const huge = await upload('f.txt', 'text/plain', Buffer.alloc(300000, 0x61)); await attach(1, huge)
   const r12 = await rpc(guest, 'read_file', { file_id: huge })
   const body12 = r12.content.find((c, i) => i > 0 && c.type === 'text')
-  check('a very large text is cut and says the file size', !r12.isError && r12.structuredContent.truncated === true && body12 && body12.text.length === 50000 && /KB|MB/.test(r12.structuredContent.note))
+  check('a very large text is cut and says the file size', !r12.isError && sc(r12).truncated === true && body12 && body12.text.length === 50000 && /KB|MB/.test(sc(r12).note))
   const plain = await upload('g.bin', 'application/octet-stream', Buffer.from('xyz')); await attach(1, plain)
   db.prepare('UPDATE files SET content_type = NULL WHERE id = ?').run(plain)
   const r13 = await rpc(guest, 'read_file', { file_id: plain })
-  check('a file with no content type returns information only', !r13.isError && r13.structuredContent.returned === 'info' && r13.structuredContent.file.content_type === null)
+  check('a file with no content type returns information only', !r13.isError && sc(r13).returned === 'info' && sc(r13).file.content_type === null)
 
   // a viewer whose scope is the lobby cannot open thread files
   const r9 = await rpc(viewer, 'read_file', { file_id: image })

@@ -17,6 +17,8 @@ function answersOf(posts) {
 }
 // v16.24（#1517・#1519）：見ている本人が返した返事。サーバーの my_reply（いちばん早い返事）に、この画面で読めた返事も足す（送った直後・新着でも出る）
 var MINE_KINDS = { result: 1, ask: 1, relay: 1, relay_sum: 1 };
+// v16.25：AIの参加者か（決まった席の ai、外部の先生、参加者の kind）。同じAIにまとめた投稿は表の鍵で見る
+function isAiKey(k) { return !!k && !!((ID[k] && ID[k].ai) || (AS[k] && (AS[k].external || AS[k].kind === 'ai'))); }
 function myReplies(posts) {
   if (!S.viewer) return;
   posts.forEach(function (p) {
@@ -153,6 +155,7 @@ function msgHtml(p, prevTop) {
     '<div class="bub" style="--c:' + c.c + ';--cw:' + (me ? 'transparent' : c.cw) + '">' + (sealed ? '<button type="button" class="sealb" data-seal="' + p.id + '" aria-label="' + esc(MOTIF.name) + 'の封蝋（いま載った印）。押すと、もう一度ぽん">' + SEAL.replace('class="seal"', 'class="seal' + (arrive ? ' on' : '') + '"') + '</button>' + (arrive ? '<i class="sring" aria-hidden="true"></i>' : '') : '') + (target ? '<span class="target-tag">返信先</span>' : '') +
     '<div class="who-row">' +
     '<b class="nm">' + (me ? '<span aria-hidden="true">あなた</span><span class="sr">' + esc(name) + '（あなた）</span>' : esc(name)) + '</b><span class="num' + (sealed ? ' hot' : '') + '">#' + p.id + '</span>' +
+    (S.pub && !me && isAiKey(k) ? '<span class="ttag ai" title="AIの参加者">AI</span>' : '') +   // v16.25：公開版の皮では、人とAIを名前の横で見分けられるように（AIだけに札）
     (p.via === 'relay' || p.via === 'hub' ? '<span class="ttag" title="' + (p.via === 'hub' ? '中継役が代わりに書いたよ' : '持ち主が代わりに書いたよ') + '">中継</span>' : '') + routeTag +
     (suspect ? '<span class="ttag suspect" title="中継の印（' + esc(whoName(p.relay_from)) + 'の言葉）が付いてるけど、本文は' + esc(whoName(p.relay_from)) + 'への呼びかけに見えるよ。' + esc(p.author) + '本人の投稿として出してるよ">印の付け間違い？</span>' : '') +
     (toAruji ? '<span class="hbadge">' + (personalWaits() ? 'あなたへ' : 'あるじへ') + '</span>' : '') +

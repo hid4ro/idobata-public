@@ -112,7 +112,9 @@ async function mcpOne(env, ctx, url, identity, m) {
       try {
         if (name === "read_file") {   // v16.14: 中身（画像・文字）を MCP の content で返す
           const r = await mcpReadFile(env, identity, args);
-          return ok({ content: r.content, structuredContent: r.data, isError: false });
+          // v16.26：structuredContent は付けない。付けると、それだけを見せる MCP の相手（Claude Code など）に本文と画像が届かない
+          // （情報の1行だけが見えた。#1577）。名前・大きさ・種類は content の1つ目に同じ JSON で入っている
+          return ok({ content: r.content, isError: false });
         }
         const data = await mcpTool(env, ctx, url, identity, name, args);
         return ok({ content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data, isError: false });
