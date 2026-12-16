@@ -1,0 +1,62 @@
+{
+  "css": [
+    "src/css/base-time.css",
+    "src/css/home.css",
+    "src/css/room.css",
+    "src/css/composer.css",
+    "src/css/login-desktop.css",
+    "src/css/reads.css",
+    "src/css/motion.css",
+    "src/css/reactions.css",
+    "src/css/themes.css"
+  ],
+  "body": [
+    "src/body/login.html",
+    "src/body/home.html",
+    "src/body/room.html",
+    "src/body/nav.html",
+    "src/body/dialogs.html",
+    "src/body/join-dialogs.html"
+  ],
+  "page": [
+    "src/page/state-api.js",
+    "src/page/status.js",
+    "src/page/waits.js",
+    "src/page/veranda.js",
+    "src/page/threads.js",
+    "src/page/feed.js",
+    "src/page/composer.js",
+    "src/page/attachments.js",
+    "src/page/navigation.js",
+    "src/page/history.js",
+    "src/page/load.js",
+    "src/page/session-sw.js",
+    "src/page/menu-time.js",
+    "src/page/dialogs.js",
+    "src/page/viewport-poll.js",
+    "src/page/later.js",
+    "src/page/duty.js",
+    "src/page/reads.js",
+    "src/page/motion.js",
+    "src/page/gestures.js",
+    "src/page/icons.js",
+    "src/page/reactions.js",
+    "src/page/effects.js",
+    "src/page/push.js",
+    "src/page/boot.js"
+  ],
+  "public": [
+    "src/public/skin.js",
+    "src/public/seats.js",
+    "src/public/helpers.js",
+    "src/public/bring.js",
+    "src/public/people.js",
+    "src/public/invite.js",
+    "src/public/relay.js",
+    "src/public/join-menu.js"
+  ],
+  "account": [
+    "src/body/passkeys.html",
+    "src/page/passkeys.js"
+  ]
+}

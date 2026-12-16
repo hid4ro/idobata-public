@@ -1,0 +1,93 @@
+/* ── ログイン（人物の絵は出さない。景色の水彩だけ） ── */
+.login{min-height:100%;padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));background:
+  radial-gradient(120% 40% at 0% 0%,var(--sun),var(--sun2) 38%,transparent var(--sunr)),
+  radial-gradient(36% 26% at 100% 0%,var(--veil),transparent 85%),
+  linear-gradient(180deg,var(--sky) 0,var(--sky0) 260px),
+  radial-gradient(90% 46% at 70% 100%,var(--grass),var(--grass2) 55%,transparent 80%),var(--page)}
+.login-in{max-width:440px;margin:0 auto;display:grid;gap:16px}
+.login .mark{padding:8px 4px 0}
+.login .scene-l{position:relative;overflow:hidden;height:150px;border-radius:26px;background:url(/*ART:hero*/) center 40%/cover no-repeat;box-shadow:inset 0 0 0 1.5px var(--clip-ln)}
+.keycard{display:grid;gap:12px;padding:20px 18px 18px;border-radius:22px;background:var(--paper);border:1.5px solid var(--line)}
+.keycard h2{font-family:var(--hand);font-size:22px;font-weight:400}
+.keycard p{font-size:14px;color:var(--ink2);font-weight:700}
+.loginform{display:grid;gap:12px}
+.loginform .btn{justify-self:stretch;height:50px;font-size:16px}
+
+/* 細い帯（流れをスクロールした時・キーボードが開いている時）：戻る・題名・操作の 1 段だけ。絵は隠す */
+.kbopen .chead,.room.compact .chead{height:58px;min-height:0;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:44px;grid-template-areas:"back ct ops";padding:7px 12px 0;align-items:center}
+.kbopen .crest,.room.compact .crest{opacity:0;visibility:hidden;transform:translateY(-24px)}
+.kbopen .csub,.kbopen .tbar,.kbopen .hchip,.room.compact .csub,.room.compact .tbar,.room.compact .hchip{display:none}
+.kbopen .ct,.room.compact .ct{max-width:100%;padding:0 14px;justify-self:stretch}
+.room.th.compact .ct{max-width:100%}
+.kbopen .ct h1,.room.compact .ct h1{font-size:19px;line-height:42px}
+.kbopen .nav,.kbopen .band,.kbopen .tbox{display:none}
+.kbopen .composer{padding-bottom:max(5px,env(safe-area-inset-bottom))}
+.kbopen .feed-in,.room.compact .feed-in{padding-top:20px}
+.kbopen .opts{max-height:22vh}
+
+@keyframes idle{0%,100%{transform:rotate(-1.8deg) translateY(0)}25%{transform:rotate(0) translateY(-1.2px)}50%{transform:rotate(1.8deg) translateY(0)}75%{transform:rotate(0) translateY(-1.2px)}}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.006,1.014)}}
+@keyframes shimmer{from{opacity:.55}to{opacity:1}}
+@keyframes sway{from{transform:translate(0,0) rotate(0)}to{transform:translate(9px,5px) rotate(1.4deg)}}
+@keyframes sway2{from{transform:translate(0,0) rotate(8deg)}to{transform:translate(-8px,6px) rotate(6.4deg)}}
+@keyframes drift{0%{transform:translate(calc(20 * var(--u)),calc(-8 * var(--u))) rotate(0);opacity:0}8%{opacity:.9}50%{transform:translate(calc(170 * var(--u)),calc(96 * var(--u))) rotate(200deg)}86%{opacity:.85}100%{transform:translate(calc(300 * var(--u)),calc(190 * var(--u))) rotate(420deg);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flash{0%{box-shadow:0 0 0 4px rgba(190,56,53,.45)}100%{box-shadow:0 0 0 0 rgba(190,56,53,0)}}
+@keyframes stamp{0%{transform:scale(1.7) rotate(-30deg);opacity:0}35%{transform:scale(.92) rotate(-12deg);opacity:1}55%,100%{transform:scale(1) rotate(-12deg)}}
+@keyframes stamp2{0%{transform:scale(1.7) rotate(30deg);opacity:0}35%{transform:scale(.92) rotate(10deg);opacity:1}55%,100%{transform:scale(1) rotate(10deg)}}
+
+@media (max-width:359px){
+  .slip{padding-left:11px;padding-right:8px}.slip .ss .av{display:none}.slip .go{width:22px;height:22px}
+  .h-title{font-size:28px}.h-cta{padding-left:14px;font-size:14px}.hero-txt{padding-left:14px;padding-right:10px;column-gap:6px}
+  .ct{max-width:calc(100% - 144px)}.room.th .ct{max-width:calc(100% - 96px)}.tbar .tid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.crest{transform:scale(.8);transform-origin:100% 126px}
+  .kbopen .crest,.room.compact .crest{transform:scale(.8) translateY(-24px)}
+  .bsum .bh{font-size:13px}.bsum{gap:5px;padding-left:10px;padding-right:10px}
+  .nav{margin-left:10px;margin-right:10px}.nav button{font-size:13.5px;gap:4px}
+  .send{padding:0 10px 0 8px;font-size:14px}.attach{width:46px}
+  .board-in{padding-left:12px;padding-right:12px}
+  .board-head{gap:6px}.board-head .lbl{padding:0 6px 0 10px;gap:6px}.board-head h2{font-size:18px;letter-spacing:0}.more{padding-left:12px}
+  .h-sub{font-size:12px}
+  .top{gap:6px;padding-left:12px;padding-right:10px}.mark{font-size:24px;gap:4px;letter-spacing:.03em}.mark small{font-size:11px;letter-spacing:0}.ibtn{padding:0;min-width:44px;justify-content:center}.ibtn .tx{display:none}
+  .opts-btn{max-width:50%}
+}
+
+/* ── PC（幅 1000px 以上）：左に絵と入口、右に雑談（またはスレッド） ── */
+@media (min-width:1000px){
+  .app{height:100vh;min-height:640px;display:grid;grid-template-columns:minmax(400px,500px) minmax(480px,760px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"home nav" "home room";justify-content:center;column-gap:28px;padding:24px;overflow:hidden;background:
+    radial-gradient(70% 50% at 0% 0%,var(--sun),var(--sun2) 40%,transparent 72%),
+    radial-gradient(50% 40% at 100% 0%,var(--veil),transparent 80%),
+    linear-gradient(180deg,var(--sky) 0,var(--sky50) 140px,transparent 340px),
+    radial-gradient(80% 50% at 30% 100%,var(--grass75),var(--grass2) 55%,transparent 80%),var(--page)}
+  .home{grid-area:home;overflow-y:auto;padding:0 6px 6px 0}
+  .home>*{max-width:none}
+  .top{padding:0 4px 0 8px;min-height:52px}
+  .mark{font-size:33px}.mark small{font-size:14px}
+  .hero{--r:36px;width:100%;margin:26px 0 0}
+  .hero-txt{padding-left:30px;padding-right:26px;padding-bottom:24px}
+  .h-title{font-size:42px}.h-sub{font-size:14.5px}
+  .h-cta{height:52px;font-size:16.5px;padding:0 12px 0 22px}
+  .wslip{margin:24px 0 0}
+  .board{margin:70px 0 6px}
+  .board .well{width:140px;right:14px;top:-74px}
+  .board-in{padding:24px 20px 22px}
+  .slip{min-height:80px}
+  .nav{grid-area:nav;margin:0;justify-self:start;width:min(100%,470px)}
+  .nav button{height:44px}
+  .nav kbd{display:inline-block}
+  .room{grid-area:room;max-width:none;margin:22px 0 0;border-radius:36px;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--line)}
+  .room .chead{grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(44px,auto) minmax(44px,auto);grid-template-areas:"back ct" "ops ct";padding:18px 28px 14px;column-gap:16px;align-items:start}
+  .room .chead:has(.back[hidden]){grid-template-areas:"ct ct" "ct ct";padding-top:30px}
+  .room .ct,.room.th .ct{max-width:calc(100% - 232px);align-self:center;margin-top:4px}
+  .room .tbar{flex-wrap:wrap;height:auto;row-gap:4px}
+  .room .crest,.room .cfx{right:46px}
+  .sheet{border-radius:30px 30px 0 0}
+  .feed-in{padding:24px 26px 14px}
+  .msg.me{padding-left:8px;padding-right:110px}
+  .msg:not(.me){padding-left:24px;padding-right:76px}
+  .composer{padding:10px 22px 16px}
+  .rows{padding:24px 22px 12px;grid-template-columns:1fr 1fr;gap:20px}
+  .tbox,.band{margin-left:22px;margin-right:22px}
+  .toast{top:22px;max-width:480px}
+  dialog{margin:auto;border-radius:24px}
+}
+@media (min-width:1200px){.app{column-gap:44px;padding:28px 40px}}

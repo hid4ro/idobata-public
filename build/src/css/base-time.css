@@ -1,0 +1,196 @@
+/* ─────────────────────────────────────────────────────────────
+   idobata ひるの縁側 v8（試作 v4 の見た目を本物につないだ版）＋ v9 の空の時間 ＋ v10 の見た・あとで・当番と動き ＋ v11 の自分は左・さわる動き
+   ・2層の決まり：下は水彩の絵（景色・全身の立ち絵）、上のボタンと文字は、むらの無い紙か白の面の上にくっきり
+   ・光は庭の側の左上から。影と木漏れ日は右下へ
+   ・影（box-shadow）は押せる物だけ。押せる物は 44px 以上
+   ・見出しとボタンの決まった文字は Hachi Maru Pop、本文と、人が書いた文字（スレッドの題名・名前・ファイル名）は Zen Maru Gothic
+   ───────────────────────────────────────────────────────────── */
+:root{
+  --ink:#43362f; --ink2:#5c4d42;
+  --paper:#fffaf1; --paper2:#f6eedf; --page:#fbf6ea; --line:#eadfcb; --line2:#d9c7a8;
+  --wood:#ecd2a6; --wood-d:#c9a274;
+  --acc:#ad4d17; --acc-bg:#fdebd6; --red:#be3835; --red-t:#ad2c2a; --red-bg:#ffe6e0; --hiro:#3867ab; --me:#e8f2f9; --me-line:#c9dcea;
+  --ok:#1f6e4e; --duty:#fdf0cf;
+  --field:#a58a6c; --ring:#43362f;
+  --sh-hero:calc(var(--shx) * 2.6) calc(var(--shy) * 4.5) calc(var(--shb) * 4.286) calc(var(--shb) * -2.286) var(--ksc), 0 5px 10px -5px var(--kac), 0 0 34px -6px var(--kgl);
+  --sh:calc(var(--shx) * 1.7) calc(var(--shy) * 2.5) calc(var(--shb) * 2.857) calc(var(--shb) * -1.714) var(--ksc), 0 2px 5px -2px var(--kac), 0 0 20px -5px var(--kgl);
+  --sh-s:calc(var(--shx) * 1.5) calc(var(--shy) * 1.5) calc(var(--shb) * 1.714) calc(var(--shb) * -.857) var(--ksc), 0 1px 3px var(--kac), 0 0 12px -3px var(--kgl);
+  --sh-acc:calc(var(--shx) * 1.4) calc(var(--shy) * 2) 14px -8px var(--acc-sh);
+  --font:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","BIZ UDPGothic","Yu Gothic UI","Meiryo","Noto Sans JP",system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";
+  --dyn:"ZMG Text","Hiragino Maru Gothic ProN","Hiragino Sans","BIZ UDPGothic","Yu Gothic UI","Meiryo","Noto Sans JP",system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";
+  --hand:"Hachi Maru Pop","Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;
+  --vvh:100vh;
+  --shoji:linear-gradient(90deg,var(--shl) 0 2px,transparent 2px) 0 0/78px 100%,linear-gradient(var(--shl) 0 2px,transparent 2px) 0 0/100% 104px;
+  color-scheme:light;
+}
+/* 空の色（メニューで選べる。v13 から紙・字・ボタンの色も時間で変わる。色の表は下の「時間の着せかえ」の区画） */
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{height:100%}
+body{font-family:var(--font);font-weight:500;color:var(--ink);background:var(--page);line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button,textarea,input,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:inherit}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+img,video{display:block}
+ul,ol{list-style:none}
+fieldset{border:0;min-width:0}
+svg{display:block}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dyn{font-family:var(--dyn)}
+
+/* フォーカスの輪：白・こげ茶・白の3重（どの地の上でも見える） */
+:where(button,a,textarea,input,[tabindex]):focus{outline:none}
+:where(button,a,[tabindex="0"],video,input[type="radio"],input[type="checkbox"]):focus-visible{outline:3px solid var(--ring);outline-offset:2px;box-shadow:0 0 0 2px var(--paper),0 0 0 7px var(--paper)!important;position:relative;z-index:5}
+.pill input:focus-visible+span{outline:3px solid var(--ring);outline-offset:2px;box-shadow:0 0 0 2px var(--paper),0 0 0 7px var(--paper)}
+.field:focus-within{outline:3px solid var(--ring);outline-offset:-1px;box-shadow:none}
+.lf input:focus-visible,.field1:focus-visible,.replybox:focus-within{outline:3px solid var(--ring);outline-offset:2px;box-shadow:0 0 0 2px var(--paper),0 0 0 7px var(--paper)}
+h1:focus,h2:focus{outline:none}
+/* v11：押した時の ぷにっ（縮んで、離すと少し行き過ぎて戻る）は、どのボタンも同じ 1 つの決まり（page.js の pressDown/pressUp・Web Animations の scale）。
+   ここは押している間だけ少し暗くする（動きではない。止めた時も残る手ごたえ） */
+:where(button,a.btn,a.file,label.pill>span):active{filter:brightness(.95)}
+.go{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--acc);color:var(--acc-ink)}
+.go svg{width:12px;height:12px}
+
+/* ── 空の時間（朝・昼・夕・夜）v9 → v13 ──
+   v9 は「空と光と絵の色あい」だけを変えていた。v13（あるじ #771「ぱっと見でわかるくらい大胆に」）では、紙・カード・ボタン・字・影の向きと色・
+   下のメニュー・ダイアログ・スクロールバー・縁側の絵の小物まで、時間ごとに 1 つの着せかえ（下の区画の変数）で変える。
+   どの時間も、字は 4.5:1（大きい字と押せる物の形は 3:1）以上・押せる所は 44px 以上（tests/ui_tod_test.js で 4 つの時間とも確かめる） */
+/*V13THEME-BEGIN*/
+/* ── v13：時間の着せかえ（theme.py が作る区画。手で直さない）──
+   朝・昼・夕・夜を「別の場所」に見えるくらい、空だけでなく 紙・カード・ボタン・字・影・光・縁側の絵の色まで時間ごとに変える。
+   色・影の向きは登録した変数なので、自動で時間帯が変わる時は 1.8 秒でとけ合う（tfade。動きを止めた時は一瞬）。
+   影の向き：朝は左上の低い光で右下へ やわらかく青い影・昼は真上の光で短く くっきり・夕方は左の低い日で右へ長く赤い影・夜は影が沈み、行灯の光が紙のまわりに にじむ */
+@property --acc-ink{syntax:'<color>';inherits:true;initial-value:#ffffff}
+@property --hband{syntax:'<color>';inherits:true;initial-value:#c2410c}
+@property --page{syntax:'<color>';inherits:true;initial-value:#fbf6ea}
+@property --paper{syntax:'<color>';inherits:true;initial-value:#fffaf1}
+@property --paper2{syntax:'<color>';inherits:true;initial-value:#f6eedf}
+@property --line{syntax:'<color>';inherits:true;initial-value:#eadfcb}
+@property --line2{syntax:'<color>';inherits:true;initial-value:#d9c7a8}
+@property --ink{syntax:'<color>';inherits:true;initial-value:#43362f}
+@property --ink2{syntax:'<color>';inherits:true;initial-value:#5c4d42}
+@property --btn{syntax:'<color>';inherits:true;initial-value:#fff8ea}
+@property --card{syntax:'<color>';inherits:true;initial-value:#fffaf0}
+@property --bubp{syntax:'<color>';inherits:true;initial-value:#fffcf5}
+@property --rulec{syntax:'<color>';inherits:true;initial-value:#f1e6d3}
+@property --me{syntax:'<color>';inherits:true;initial-value:#e8f2f9}
+@property --me-line{syntax:'<color>';inherits:true;initial-value:#c9dcea}
+@property --merule{syntax:'<color>';inherits:true;initial-value:#d3e3ef}
+@property --mefold{syntax:'<color>';inherits:true;initial-value:#fbf6ea}
+@property --acc{syntax:'<color>';inherits:true;initial-value:#ad4d17}
+@property --acc-bg{syntax:'<color>';inherits:true;initial-value:#fdebd6}
+@property --duty{syntax:'<color>';inherits:true;initial-value:#fdf0cf}
+@property --duty-l{syntax:'<color>';inherits:true;initial-value:#ecd9a6}
+@property --field{syntax:'<color>';inherits:true;initial-value:#a58a6c}
+@property --btn-off{syntax:'<color>';inherits:true;initial-value:#eadcc6}
+@property --navring{syntax:'<color>';inherits:true;initial-value:rgba(0,0,0,0)}
+@property --navbg{syntax:'<color>';inherits:true;initial-value:rgba(255,250,241,.92)}
+@property --navln{syntax:'<color>';inherits:true;initial-value:#eadfcb}
+@property --backdrop{syntax:'<color>';inherits:true;initial-value:rgba(67,54,47,.45)}
+@property --wl{syntax:'<color>';inherits:true;initial-value:rgba(201,162,116,.38)}
+@property --wood1{syntax:'<color>';inherits:true;initial-value:#f1dcb6}
+@property --wood2{syntax:'<color>';inherits:true;initial-value:#ecd2a6}
+@property --sheet-hi{syntax:'<color>';inherits:true;initial-value:#ffffff}
+@property --sheet-ln{syntax:'<color>';inherits:true;initial-value:rgba(234,223,203,.9)}
+@property --clip-ln{syntax:'<color>';inherits:true;initial-value:rgba(255,255,255,.75)}
+@property --cshc{syntax:'<color>';inherits:true;initial-value:rgba(104,74,40,.4)}
+@property --cshc2{syntax:'<color>';inherits:true;initial-value:rgba(104,74,40,.16)}
+@property --sky-ink{syntax:'<color>';inherits:true;initial-value:#43362f}
+@property --sky-ink2{syntax:'<color>';inherits:true;initial-value:#5c4d42}
+@property --chip-bg{syntax:'<color>';inherits:true;initial-value:#ffeeb8}
+@property --chip-ink{syntax:'<color>';inherits:true;initial-value:#6a4508}
+@property --chip-ln{syntax:'<color>';inherits:true;initial-value:#f2d27a}
+@property --ksc{syntax:'<color>';inherits:true;initial-value:rgba(110,78,42,.5)}
+@property --kac{syntax:'<color>';inherits:true;initial-value:rgba(110,78,42,.24)}
+@property --kgl{syntax:'<color>';inherits:true;initial-value:rgba(255,200,120,0)}
+@property --acc-sh{syntax:'<color>';inherits:true;initial-value:rgba(150,70,20,.75)}
+@property --lit{syntax:'<color>';inherits:true;initial-value:rgba(255,255,255,.95)}
+@property --sb{syntax:'<color>';inherits:true;initial-value:#a07a50}
+@property --sbh{syntax:'<color>';inherits:true;initial-value:#86633e}
+@property --sun{syntax:'<color>';inherits:true;initial-value:rgba(255,244,196,.98)}
+@property --sun2{syntax:'<color>';inherits:true;initial-value:rgba(255,246,212,.55)}
+@property --sky{syntax:'<color>';inherits:true;initial-value:#a9d7f1}
+@property --sky0{syntax:'<color>';inherits:true;initial-value:rgba(169,215,241,0)}
+@property --sky50{syntax:'<color>';inherits:true;initial-value:rgba(169,215,241,.5)}
+@property --veil{syntax:'<color>';inherits:true;initial-value:rgba(255,255,255,0)}
+@property --grass{syntax:'<color>';inherits:true;initial-value:rgba(176,222,160,.78)}
+@property --grass75{syntax:'<color>';inherits:true;initial-value:rgba(176,222,160,.8)}
+@property --grass2{syntax:'<color>';inherits:true;initial-value:rgba(200,232,186,.45)}
+@property --base{syntax:'<color>';inherits:true;initial-value:#fbf6ea}
+@property --leaf{syntax:'<color>';inherits:true;initial-value:#cfe7c1}
+@property --rsun{syntax:'<color>';inherits:true;initial-value:rgba(255,244,196,.95)}
+@property --rsun2{syntax:'<color>';inherits:true;initial-value:rgba(255,246,212,.5)}
+@property --rp1{syntax:'<color>';inherits:true;initial-value:#fdf8ee}
+@property --rp2{syntax:'<color>';inherits:true;initial-value:#f9f1e1}
+@property --shl{syntax:'<color>';inherits:true;initial-value:rgba(214,190,150,.5)}
+@property --wsky{syntax:'<color>';inherits:true;initial-value:rgba(169,215,241,.42)}
+@property --wleaf{syntax:'<color>';inherits:true;initial-value:rgba(207,231,193,.75)}
+@property --sheet{syntax:'<color>';inherits:true;initial-value:rgba(255,251,243,.9)}
+@property --sheet2{syntax:'<color>';inherits:true;initial-value:rgba(255,251,243,.92)}
+@property --shc{syntax:'<color>';inherits:true;initial-value:rgba(92,62,32,.58)}
+@property --shc2{syntax:'<color>';inherits:true;initial-value:rgba(92,62,32,.44)}
+@property --tv1{syntax:'<color>';inherits:true;initial-value:#ffffff}
+@property --tv2{syntax:'<color>';inherits:true;initial-value:#ffffff}
+@property --tv3{syntax:'<color>';inherits:true;initial-value:#ffffff}
+@property --tv4{syntax:'<color>';inherits:true;initial-value:#ffffff}
+@property --tv5{syntax:'<color>';inherits:true;initial-value:#ffffff}
+@property --th1{syntax:'<color>';inherits:true;initial-value:#ffffff}
+@property --th2{syntax:'<color>';inherits:true;initial-value:#ffffff}
+@property --tg1{syntax:'<color>';inherits:true;initial-value:rgba(0,0,0,0)}
+@property --tg2{syntax:'<color>';inherits:true;initial-value:rgba(0,0,0,0)}
+@property --tg3{syntax:'<color>';inherits:true;initial-value:rgba(0,0,0,0)}
+@property --tg4{syntax:'<color>';inherits:true;initial-value:rgba(0,0,0,0)}
+@property --bt{syntax:'<color>';inherits:true;initial-value:#ffffff}
+@property --tone{syntax:'<number>';inherits:true;initial-value:0}
+@property --fly{syntax:'<number>';inherits:true;initial-value:0}
+@property --sunr{syntax:'<percentage>';inherits:true;initial-value:70%}
+@property --shx{syntax:'<length>';inherits:true;initial-value:0px}
+@property --shy{syntax:'<length>';inherits:true;initial-value:4px}
+@property --shb{syntax:'<length>';inherits:true;initial-value:7px}
+:root{--acc-ink:#ffffff;--hband:#c2410c;--page:#fbf6ea;--paper:#fffaf1;--paper2:#f6eedf;--line:#eadfcb;--line2:#d9c7a8;--ink:#43362f;--ink2:#5c4d42;--btn:#fff8ea;--card:#fffaf0;--bubp:#fffcf5;--rulec:#f1e6d3;--me:#e8f2f9;--me-line:#c9dcea;--merule:#d3e3ef;--mefold:#fbf6ea;--acc:#ad4d17;--acc-bg:#fdebd6;--duty:#fdf0cf;--duty-l:#ecd9a6;--field:#a58a6c;--btn-off:#eadcc6;--navring:rgba(0,0,0,0);--navbg:rgba(255,250,241,.92);--navln:#eadfcb;--backdrop:rgba(67,54,47,.45);--wl:rgba(201,162,116,.38);--wood1:#f1dcb6;--wood2:#ecd2a6;--sheet-hi:#ffffff;--sheet-ln:rgba(234,223,203,.9);--clip-ln:rgba(255,255,255,.75);--cshc:rgba(104,74,40,.4);--cshc2:rgba(104,74,40,.16);--sky-ink:#43362f;--sky-ink2:#5c4d42;--chip-bg:#ffeeb8;--chip-ink:#6a4508;--chip-ln:#f2d27a;--ksc:rgba(110,78,42,.5);--kac:rgba(110,78,42,.24);--kgl:rgba(255,200,120,0);--acc-sh:rgba(150,70,20,.75);--lit:rgba(255,255,255,.95);--sb:#a07a50;--sbh:#86633e;--sun:rgba(255,244,196,.98);--sun2:rgba(255,246,212,.55);--sky:#a9d7f1;--sky0:rgba(169,215,241,0);--sky50:rgba(169,215,241,.5);--veil:rgba(255,255,255,0);--grass:rgba(176,222,160,.78);--grass75:rgba(176,222,160,.8);--grass2:rgba(200,232,186,.45);--base:#fbf6ea;--leaf:#cfe7c1;--rsun:rgba(255,244,196,.95);--rsun2:rgba(255,246,212,.5);--rp1:#fdf8ee;--rp2:#f9f1e1;--shl:rgba(214,190,150,.5);--wsky:rgba(169,215,241,.42);--wleaf:rgba(207,231,193,.75);--sheet:rgba(255,251,243,.9);--sheet2:rgba(255,251,243,.92);--shc:rgba(92,62,32,.58);--shc2:rgba(92,62,32,.44);--tv1:#ffffff;--tv2:#ffffff;--tv3:#ffffff;--tv4:#ffffff;--tv5:#ffffff;--th1:#ffffff;--th2:#ffffff;--tg1:rgba(0,0,0,0);--tg2:rgba(0,0,0,0);--tg3:rgba(0,0,0,0);--tg4:rgba(0,0,0,0);--bt:#ffffff;--tone:0;--fly:0;--sunr:70%;--shx:0px;--shy:4px;--shb:7px}
+:root[data-time="morning"]{--acc-ink:#ffffff;--hband:#c2410c;--page:#bfe3dc;--paper:#dff1ee;--paper2:#cde8e3;--line:#b5d6d0;--line2:#8fbcb5;--ink:#1f3036;--ink2:#34474f;--btn:#d4efea;--card:#e2f4f1;--bubp:#e8f6f3;--rulec:#c4e1dc;--me:#d3e8f6;--me-line:#a9cbe3;--merule:#bcd8ec;--mefold:#d0e8e1;--acc:#1a6762;--acc-bg:#c3e6e0;--duty:#eef2d8;--duty-l:#d3dcae;--field:#5f7f80;--btn-off:#c9dedb;--navring:rgba(0,0,0,0);--navbg:rgba(214,238,233,.92);--navln:#b5d6d0;--backdrop:rgba(30,50,60,.42);--wl:rgba(120,150,160,.32);--wood1:#e4e2d4;--wood2:#d9d6c4;--sheet-hi:#ffffff;--sheet-ln:rgba(205,222,220,.9);--clip-ln:rgba(255,255,255,.8);--cshc:rgba(64,92,124,.32);--cshc2:rgba(64,92,124,.12);--sky-ink:#26343c;--sky-ink2:#3f525c;--chip-bg:#e3e1f6;--chip-ink:#37338c;--chip-ln:#c6c2ea;--ksc:rgba(64,96,130,.34);--kac:rgba(64,96,130,.16);--kgl:rgba(255,255,255,0);--acc-sh:rgba(20,96,90,.5);--lit:rgba(255,255,255,.95);--sb:#5f757c;--sbh:#4b6067;--sun:rgba(226,244,238,.98);--sun2:rgba(190,230,218,.72);--sky:#c4e6cf;--sky0:rgba(196,230,207,0);--sky50:rgba(196,230,207,.5);--veil:rgba(250,192,182,.72);--grass:rgba(170,214,198,.66);--grass75:rgba(170,214,198,.7);--grass2:rgba(206,232,224,.42);--base:#d0e8e1;--leaf:#cde5d3;--rsun:rgba(254,252,244,.97);--rsun2:rgba(232,242,247,.55);--rp1:#d2eae3;--rp2:#bfe0d6;--shl:rgba(150,176,186,.42);--wsky:rgba(196,230,207,.5);--wleaf:rgba(198,228,214,.75);--sheet:rgba(200,232,224,.96);--sheet2:rgba(200,232,224,.97);--shc:rgba(70,84,118,.4);--shc2:rgba(70,84,118,.28);--tv1:#d6ebf0;--tv2:#cfe6ea;--tv3:#cbe5e4;--tv4:#c4e4da;--tv5:#c9e3e3;--th1:#fff5ee;--th2:#d8e4f4;--tg1:rgba(255,214,196,.5);--tg2:rgba(232,242,252,.3);--tg3:rgba(0,0,0,0);--tg4:rgba(240,248,252,.62);--bt:#e1e8ec;--tone:1;--fly:0;--sunr:70%;--shx:4px;--shy:7px;--shb:14px}
+:root[data-time="evening"]{--acc-ink:#ffffff;--hband:#c2410c;--page:#f6c9a6;--paper:#fde0c6;--paper2:#f8cfac;--line:#eab48c;--line2:#d99a6c;--ink:#3d1f16;--ink2:#61331f;--btn:#ffe3cc;--card:#ffe6d2;--bubp:#ffeadb;--rulec:#f0c6a5;--me:#ecdcf3;--me-line:#cfb5e0;--merule:#dcc6ea;--mefold:#f9dcc4;--acc:#6e3178;--acc-bg:#f0d6ee;--duty:#fde5bf;--duty-l:#efc68a;--field:#9c6748;--btn-off:#efcaa9;--navring:rgba(0,0,0,0);--navbg:rgba(253,214,184,.92);--navln:#eab48c;--backdrop:rgba(70,30,20,.45);--wl:rgba(190,110,70,.35);--wood1:#f3cca4;--wood2:#e9b487;--sheet-hi:#fff6ea;--sheet-ln:rgba(240,198,166,.9);--clip-ln:rgba(255,232,206,.75);--cshc:rgba(130,50,30,.46);--cshc2:rgba(130,50,30,.18);--sky-ink:#3f1d14;--sky-ink2:#5e2c1c;--chip-bg:#ffd2ad;--chip-ink:#76270b;--chip-ln:#f3b07e;--ksc:rgba(150,62,28,.46);--kac:rgba(150,62,28,.22);--kgl:rgba(255,170,90,.18);--acc-sh:rgba(110,40,100,.6);--lit:rgba(255,196,130,.55);--sb:#a5654a;--sbh:#8a4f38;--sun:rgba(255,214,150,.95);--sun2:rgba(255,190,140,.6);--sky:#f29a63;--sky0:rgba(242,154,99,0);--sky50:rgba(242,154,99,.55);--veil:rgba(190,96,156,.6);--grass:rgba(228,180,120,.62);--grass75:rgba(228,180,120,.66);--grass2:rgba(240,200,160,.4);--base:#f9dcc4;--leaf:#e8cfa6;--rsun:rgba(255,190,120,.7);--rsun2:rgba(255,170,130,.4);--rp1:#fbd0ac;--rp2:#f0aa80;--shl:rgba(214,130,80,.42);--wsky:rgba(242,154,99,.45);--wleaf:rgba(232,200,150,.75);--sheet:rgba(252,214,182,.95);--sheet2:rgba(252,214,182,.96);--shc:rgba(120,40,40,.55);--shc2:rgba(120,40,40,.38);--tv1:#ffcfa2;--tv2:#f9b686;--tv3:#f1a176;--tv4:#e3988a;--tv5:#d38c98;--th1:#ffe6c8;--th2:#e39aae;--tg1:rgba(255,146,56,.62);--tg2:rgba(255,176,116,.26);--tg3:rgba(0,0,0,0);--tg4:rgba(255,160,150,.2);--bt:#f2b68a;--tone:1;--fly:0;--sunr:84%;--shx:11px;--shy:6px;--shb:10px}
+:root[data-time="night"]{--acc-ink:#1a1f45;--hband:#ff8a4c;--page:#141a3a;--paper:#232a56;--paper2:#1c2249;--line:#3a427a;--line2:#535c9a;--ink:#f6ead0;--ink2:#d9cba9;--btn:#2c346a;--card:#262e5e;--bubp:#2a3264;--rulec:#343c72;--me:#33306a;--me-line:#4d4a90;--merule:#45428a;--mefold:#eadab9;--acc:#f2c26b;--acc-bg:#3a3f7a;--duty:#4a4470;--duty-l:#6d6499;--field:#8f97c8;--btn-off:#3a416f;--navring:#ffd98a;--navbg:rgba(18,22,52,.9);--navln:#3a427a;--backdrop:rgba(6,8,24,.62);--wl:rgba(20,16,30,.4);--wood1:#6f5b4b;--wood2:#5b4a3e;--sheet-hi:rgba(255,226,170,.22);--sheet-ln:rgba(140,150,210,.3);--clip-ln:rgba(255,214,150,.42);--cshc:rgba(10,12,40,.5);--cshc2:rgba(10,12,40,.2);--sky-ink:#f4ecda;--sky-ink2:#d8daf0;--chip-bg:#3d4380;--chip-ink:#ffe7b0;--chip-ln:#4d4f78;--ksc:rgba(6,8,26,.6);--kac:rgba(6,8,26,.36);--kgl:rgba(255,188,96,.55);--acc-sh:rgba(255,190,100,.55);--lit:rgba(255,255,255,.08);--sb:#9aa2cf;--sbh:#b9bfe2;--sun:rgba(60,72,146,.8);--sun2:rgba(36,44,104,.45);--sky:#0f1438;--sky0:rgba(15,20,56,0);--sky50:rgba(15,20,56,.6);--veil:rgba(196,206,255,.3);--grass:rgba(36,70,84,.62);--grass75:rgba(36,70,84,.66);--grass2:rgba(40,52,96,.4);--base:#1f2448;--leaf:#2c3a52;--rsun:rgba(255,186,104,.34);--rsun2:rgba(255,186,104,.1);--rp1:#262c5a;--rp2:#1b2047;--shl:rgba(150,160,224,.18);--wsky:rgba(26,32,76,.9);--wleaf:rgba(32,52,70,.92);--sheet:rgba(30,36,76,.97);--sheet2:rgba(30,36,76,.97);--shc:rgba(14,14,46,.6);--shc2:rgba(14,14,46,.36);--tv1:#8b91c8;--tv2:#7077b2;--tv3:#5e65a2;--tv4:#4d5692;--tv5:#454d86;--th1:#b9b9de;--th2:#d8c0b4;--tg1:rgba(0,0,0,0);--tg2:rgba(255,196,124,.26);--tg3:rgba(255,186,110,.4);--tg4:rgba(130,150,230,.14);--bt:#7d82b6;--tone:1;--fly:1;--sunr:84%;--shx:0px;--shy:5px;--shb:16px}
+:root.tfade{transition:--acc-ink 1.8s ease,--hband 1.8s ease,--page 1.8s ease,--paper 1.8s ease,--paper2 1.8s ease,--line 1.8s ease,--line2 1.8s ease,--ink 1.8s ease,--ink2 1.8s ease,--btn 1.8s ease,--card 1.8s ease,--bubp 1.8s ease,--rulec 1.8s ease,--me 1.8s ease,--me-line 1.8s ease,--merule 1.8s ease,--mefold 1.8s ease,--acc 1.8s ease,--acc-bg 1.8s ease,--duty 1.8s ease,--duty-l 1.8s ease,--field 1.8s ease,--btn-off 1.8s ease,--navring 1.8s ease,--navbg 1.8s ease,--navln 1.8s ease,--backdrop 1.8s ease,--wl 1.8s ease,--wood1 1.8s ease,--wood2 1.8s ease,--sheet-hi 1.8s ease,--sheet-ln 1.8s ease,--clip-ln 1.8s ease,--cshc 1.8s ease,--cshc2 1.8s ease,--sky-ink 1.8s ease,--sky-ink2 1.8s ease,--chip-bg 1.8s ease,--chip-ink 1.8s ease,--chip-ln 1.8s ease,--ksc 1.8s ease,--kac 1.8s ease,--kgl 1.8s ease,--acc-sh 1.8s ease,--lit 1.8s ease,--sb 1.8s ease,--sbh 1.8s ease,--sun 1.8s ease,--sun2 1.8s ease,--sky 1.8s ease,--sky0 1.8s ease,--sky50 1.8s ease,--veil 1.8s ease,--grass 1.8s ease,--grass75 1.8s ease,--grass2 1.8s ease,--base 1.8s ease,--leaf 1.8s ease,--rsun 1.8s ease,--rsun2 1.8s ease,--rp1 1.8s ease,--rp2 1.8s ease,--shl 1.8s ease,--wsky 1.8s ease,--wleaf 1.8s ease,--sheet 1.8s ease,--sheet2 1.8s ease,--shc 1.8s ease,--shc2 1.8s ease,--tv1 1.8s ease,--tv2 1.8s ease,--tv3 1.8s ease,--tv4 1.8s ease,--tv5 1.8s ease,--th1 1.8s ease,--th2 1.8s ease,--tg1 1.8s ease,--tg2 1.8s ease,--tg3 1.8s ease,--tg4 1.8s ease,--bt 1.8s ease,--tone 1.8s ease,--fly 1.8s ease,--sunr 1.8s ease,--shx 1.8s ease,--shy 1.8s ease,--shb 1.8s ease}
+/*V13THEME-END*/
+/* v13.1：朝と夕は地の色を薄く重ね、昼の紙との色差を保つ。 */
+:root{--bubble-surface:var(--bubp);--button-surface:var(--btn);--card-surface:var(--card)}
+:root[data-time="morning"]{--bubble-surface:color-mix(in srgb,var(--bubp) 55%,var(--page));--card-surface:color-mix(in srgb,var(--card) 80%,var(--page))}
+:root[data-time="evening"]{--bubble-surface:color-mix(in srgb,var(--bubp) 70%,var(--page));--button-surface:color-mix(in srgb,var(--btn) 70%,var(--page));--card-surface:color-mix(in srgb,var(--card) 75%,var(--page))}
+/* 縁側の絵の上に重ねる色（掛け算で色あい・左右の光、スクリーンで光だまり） */
+.tone{position:absolute;inset:0;pointer-events:none;opacity:var(--tone)}
+.tone.tv{mix-blend-mode:multiply;background:linear-gradient(180deg,var(--tv1) 0,var(--tv1) calc(64 * var(--u)),var(--tv2) calc(78 * var(--u)),var(--tv3) calc(180 * var(--u)),var(--tv4) calc(200 * var(--u)),var(--tv5) 100%)}
+.tone.th{mix-blend-mode:multiply;background:linear-gradient(90deg,var(--th1),var(--th1) 20%,var(--th2))}
+.tone.tg{mix-blend-mode:screen;background:radial-gradient(70% 34% at 0% 30%,var(--tg1),transparent 72%),radial-gradient(42% 20% at 50% 36%,var(--tg3),transparent 72%),linear-gradient(180deg,var(--tg2) 0,var(--tg2) calc(60 * var(--u)),transparent calc(84 * var(--u)),transparent calc(186 * var(--u)),var(--tg4) calc(230 * var(--u)))}
+.hero .shade{background:radial-gradient(closest-side,var(--shc),var(--shc2) 60%,transparent)}
+/* 夜の庭の蛍は v10 で動く粒（.pt-hotaru）にした */
+/* 掲示板の板と井戸も同じ光の中に（紙の札は変えない） */
+.board-in::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--bt);mix-blend-mode:multiply;opacity:var(--tone);-webkit-mask:url(/*ART:board*/) center/100% 100% no-repeat;mask:url(/*ART:board*/) center/100% 100% no-repeat}
+.login .scene-l{isolation:isolate}
+.login .scene-l::before,.login .scene-l::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--tone);border-radius:inherit}
+.login .scene-l::before{mix-blend-mode:multiply;background:linear-gradient(180deg,var(--tv1) 0,var(--tv2) 24%,var(--tv3) 70%,var(--tv4) 86%,var(--tv5)),linear-gradient(90deg,var(--th1),var(--th2))}
+.login .scene-l::after{mix-blend-mode:screen;background:radial-gradient(60% 60% at 0% 40%,var(--tg1),transparent 72%),linear-gradient(180deg,var(--tg2) 0,transparent 26%,transparent 70%,var(--tg4))}
+/* 時間ごとの、絵の層だけの調整（人物はわかる程度に、ほんの少し） */
+:root[data-time="morning"] .hero .shade{transform:translateX(16%) skewX(-50deg) scaleX(1.5)}
+:root[data-time="morning"] .shafts{filter:opacity(.62) saturate(.5)}
+:root[data-time="morning"] .dapple{filter:opacity(.75) hue-rotate(12deg)}
+:root[data-time="evening"] .hero .shade{transform:translateX(26%) skewX(-58deg) scaleX(1.9)}
+:root[data-time="evening"] .shafts{filter:sepia(.7) saturate(2.4) hue-rotate(-18deg)}
+:root[data-time="evening"] .dapple{filter:sepia(.55) saturate(1.5) hue-rotate(-22deg)}
+:root[data-time="evening"] .hero .figs,:root[data-time="evening"] .crest{filter:sepia(.1) saturate(1.04)}
+:root[data-time="evening"] .board .well{filter:sepia(.25) saturate(1.1) brightness(.97)}
+:root[data-time="night"] .hero .shade{transform:skewX(-8deg) scaleX(1.08)}
+:root[data-time="night"] .shafts,:root[data-time="night"] .leaf{filter:opacity(0)}
+:root[data-time="night"] .dapple{filter:opacity(.38) saturate(.6)}
+:root[data-time="night"] .hero .figs{filter:brightness(.95) saturate(.92) sepia(.06)}
+:root[data-time="night"] .crest{filter:brightness(.97) saturate(.92)}
+:root[data-time="night"] .board .well{filter:brightness(.84) saturate(.78) hue-rotate(-8deg)}
+/* 自動で時間帯が変わる時だけ、とけ合わせる（動きを止める設定では一瞬で） */
+.tfade .hero .shade,.tfade .shafts,.tfade .leaf,.tfade .dapple,.tfade .hero .figs,.tfade .crest,.tfade .board .well{transition:filter 1.8s ease,transform 1.8s ease}
+:root[data-fx="off"]{transition:none!important}
+@media (prefers-reduced-motion:reduce){:root{transition:none!important}}
+
+/* v16.8：手書きの字（Hachi Maru Pop）に無い字（参・型・招、一部のカタカナなど）が混ざる見出し・ボタンは、要素ごと丸ゴシックの太字にする（handfont.js が付ける） */
+.nohand,.nohand *{font-family:var(--font)!important;letter-spacing:.02em}
+.nohand{font-weight:700!important}

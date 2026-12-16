@@ -1,0 +1,98 @@
+function canManage(identity, t) {
+  if (identity.keyId === OWNER_KEY) return true;
+  if (sameAiEq(t.created_by, identity.keyId) || sameAiEq(t.assignee, identity.keyId)) return true;   // v16.15: 同じAIの別の経路も本人
+  const a = t.assignee ? ASSIGNEE[t.assignee] || memberAssigneeStub(t.assignee) : null;   // v14
+  return identity.keyId === RELAY_HUB && (!a || a.external);
+}
+
+async function record(env, identity, threadId, kind, text, note, ctx) {
+  const body = note ? `${text}\n${note}` : text;
+  return insertPost(env, identity, { body, threadId, kind }, ctx);
+}
+
+async function updateThread(env, identity, id, data, ctx) {
+  const t = await loadThread(env, id);
+  await sameAi(env);   // v16.15
+  const note = cleanText(data.note, MAX_NOTE, "メモ");
+  const sets = [];
+  const binds = [];
+  const logs = [];
+  const isAruji = identity.keyId === OWNER_KEY;
+
+  if (data.title !== undefined || data.board_ref !== undefined) {
+    if (!canManage(identity, t)) fail(403, "題名や案件番号を変えられるのは、あるじ・作った人・担当だよ");
+    if (data.title !== undefined) {
+      const title = cleanText(data.title, MAX_TITLE, "題名");
+      if (!title) fail(400, "題名は空にできないよ");
+      if (title !== t.title) { sets.push("title = ?"); binds.push(title); logs.push(`題名を「${title}」にしたよ`); }
+    }
+    if (data.board_ref !== undefined) {
+      const ref = cleanText(data.board_ref, MAX_REF, "案件番号");
+      if (ref !== t.board_ref) { sets.push("board_ref = ?"); binds.push(ref); logs.push(ref ? `案件番号を ${ref} にしたよ` : "案件番号を外したよ"); }
+    }
+  }
+
+  if (data.status !== undefined && data.status !== t.status) {
+    const to = String(data.status);
+    if (!STATUS[to]) fail(400, "状態の値が不正だよ");
+    checkStatusMove(identity, t, to);
+    sets.push("status = ?"); binds.push(to);
+    if (to === "asking") { sets.push("resume_status = ?"); binds.push(t.status); }
+    else sets.push("resume_status = NULL");
+    logs.push(`状態を「${STATUS[to]}」にしたよ`);
+  }
+
+  if (data.relay_status !== undefined && data.relay_status !== t.relay_status) {
+    const a = t.assignee ? ASSIGNEE[t.assignee] : null;
+    if (!a || !a.external) fail(400, "中継の状態は外部の先生が担当のときだけだよ");
+    if (!isAruji && identity.keyId !== RELAY_HUB) fail(403, "中継の状態を変えられるのは、つなぎ役とあるじだよ");
+    const to = data.relay_status === null ? null : String(data.relay_status);
+    if (to !== null && !RELAY[to]) fail(400, "中継の状態の値が不正だよ");
+    sets.push("relay_status = ?"); binds.push(to);
+    logs.push(`中継を「${to ? RELAY[to] : "なし"}」にしたよ`);
+  }
+
+  if (!sets.length) return shapeThread(t);
+  if (isAruji) sets.push("ai_ops = 0", "declined = NULL");
+  sets.push(`updated_at = ${NOW}`, "updated_by = ?");
+  binds.push(identity.keyId, id);
+  await env.DB.prepare(`UPDATE threads SET ${sets.join(", ")} WHERE @scope AND id = ?`).bind(...binds).run();
+  await boardChanged();
+  await record(env, identity, id, "status", logs.join(" / "), note, ctx);
+  return getThread(env, id);
+}
+
+// 状態を動かせる人
+//   あるじ: いつでも何にでも
+//   担当（外部の先生が担当ならつなぎ役）: 段取り→作業中→確認中、どこからでも「あるじ待ち」
+//   完了にできるのは「確認中」から、担当以外の人（＝だれかが確認した）か、あるじ
+//   確認中→作業中（差し戻し）は担当以外の人もできる
+//   あるじ待ちから戻すのは、あるじ（書き込むと自動で戻る）
+//   完了を開き直せるのは、あるじと作った人
+function checkStatusMove(identity, t, to) {
+  if (identity.keyId === OWNER_KEY) return;
+  const from = t.status;
+  const a = t.assignee ? ASSIGNEE[t.assignee] : null;
+  const actsAsAssignee = sameAiEq(t.assignee, identity.keyId) || (identity.keyId === RELAY_HUB && a && a.external);
+  const manager = canManage(identity, t);
+  if (from === "asking") fail(403, "あるじ待ちから戻せるのはあるじだけだよ（あるじが書き込むと自動で戻るよ）");
+  if (from === "done") {
+    if (sameAiEq(t.created_by, identity.keyId)) return;
+    fail(403, "完了を開き直せるのは、あるじと作った人だよ");
+  }
+  if (to === "asking") { if (manager) return; fail(403, "あるじ待ちにできるのは、作った人・担当・つなぎ役だよ"); }
+  if (to === "done") {
+    if (from !== "checking") fail(403, "完了にできるのは「確認中」からだよ");
+    if (actsAsAssignee) fail(403, "完了にするのは担当以外の人だよ（だれかが確認した印）");
+    return;
+  }
+  if (from === "checking" && to === "doing") return; // 差し戻しはだれでも
+  if (to === "new" || to === "planning") { if (manager) return; fail(403, "その状態に戻せるのは、作った人・担当・つなぎ役だよ"); }
+  if (["doing", "checking"].includes(to)) {
+    if (!t.assignee) fail(400, "先に担当を決めてね");
+    if (actsAsAssignee) return;
+    fail(403, "作業中・確認中にするのは担当だよ");
+  }
+  fail(403, "その状態にはできないよ");
+}
+

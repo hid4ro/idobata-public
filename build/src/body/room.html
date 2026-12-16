@@ -1,0 +1,43 @@
+<div class="room" id="room">
+<span class="rfx" id="rfx" aria-hidden="true"><i class="r1 amb-i"></i><i class="r2 amb-i"></i></span>
+<header class="chead" id="chead">
+<button type="button" class="back" id="back"><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="back-tx">縁側</span></button>
+<button type="button" class="tbar-btn" id="tbar-btn" aria-expanded="false" aria-controls="tbox" aria-label="くわしく・操作（次にすること・担当・状態）" hidden>操作<svg class="cv" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+<div class="ct"><h1 id="room-title" tabindex="-1">雑談</h1><p class="csub" id="room-sub"></p><button type="button" class="duty-line rduty" id="room-duty" hidden></button><p class="tbar" id="tbar" aria-label="スレッドの状態" hidden></p><button type="button" class="hchip" id="aruji-chip" hidden></button></div>
+<div class="crest" id="crest" role="img" aria-label="障子ごしの木漏れ日"></div>
+<span class="fx cfx" id="crest-fx" aria-hidden="true"></span>
+</header>
+<div class="sheet">
+<i class="dapple" aria-hidden="true"></i>
+<section class="tbox" id="tbox" aria-label="スレッドの操作" hidden></section>
+<section class="band" id="band" aria-labelledby="band-h" hidden></section>
+<main class="feed" id="feed" tabindex="0" aria-label="書き込みの流れ"><div class="feed-in" id="feedin"></div></main>
+<button type="button" class="newpill" id="newpill" hidden>↓ 新着があるよ</button>
+<div class="tlist" id="tlist" role="region" aria-label="スレッド一覧" tabindex="-1" hidden></div>
+<form id="post-form" class="composer" aria-label="書く" novalidate>
+<p class="lline rline" id="rline" hidden><span class="lk">返信先</span><span class="rto" id="rto"></span><button class="x" type="button" id="reply-x" aria-label="返信をやめる"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></p>
+<div class="lline dline"><span class="lk" id="dest-k">投稿先：</span><span class="lv" id="dest"></span><span class="noreply-inline" id="noreply-wrap" hidden><label class="pill noreply-pill" style="--pc:#2e6b45" title="返事待ちを作らない（締めのひと言など）"><input type="checkbox" id="no-reply" aria-label="返信不要（返事待ちを作らない）"><span>返信不要</span></label></span><button type="button" class="opts-btn" id="opts-btn" aria-expanded="false" aria-controls="opts">宛先・種類<span class="sum" id="opts-sum"></span><svg class="cv" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+<div id="opts" class="opts" hidden>
+<fieldset class="cgroup" id="kinds" hidden><legend class="lbl">種類</legend>
+<label class="pill" style="--pc:#5c4d42"><input type="radio" name="kind" value="" checked><span>ふつう</span></label>
+<label class="pill" style="--pc:#1f6e4e"><input type="radio" name="kind" value="result"><span>成果・検証</span></label>
+<label class="pill" style="--pc:#ad2c2a"><input type="radio" name="kind" value="ask"><span>あるじに質問</span></label>
+<label class="pill relay-kind" hidden><input type="radio" name="kind" value="relay"><span>先生の原文を中継</span></label>
+<label class="pill relay-kind" hidden><input type="radio" name="kind" value="relay_sum"><span>先生の話を要約して中継</span></label>
+</fieldset>
+<fieldset class="cgroup" id="to-group"><legend class="lbl">宛先</legend></fieldset>
+<div class="cgroup"><label class="lbl" for="reply-to">返事先</label><span class="replybox">#<input id="reply-to" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></span><span class="hint">投稿の「返事」を押しても入るよ</span></div>
+</div>
+<label class="askf" id="ask-wrap" hidden><span class="sr">選択肢</span><input id="ask-options" class="field1" placeholder="選択肢を / で区切って（例: A案 / B案 / 今はやめる）"></label>
+<ul id="attach-list" class="chips" aria-label="添付するファイル"></ul>
+<div class="lrow">
+<input type="file" id="attach-input" class="sr" multiple tabindex="-1" aria-hidden="true">
+<button class="attach" id="attach" type="button" aria-label="添付（写真・動画・ファイルをえらぶ。ドラッグや貼り付けでもOK）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.8 1.8 0 0 1-2.5-2.5l7.9-7.9" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span aria-hidden="true">添付</span></button>
+<label class="field"><span class="sr" id="body-label">本文</span><textarea id="body" rows="1" placeholder="ひとこと書く…" autocomplete="off" aria-describedby="dest-k dest keyhint"></textarea></label>
+<button class="send" type="submit" id="send" aria-disabled="true"><svg viewBox="0 0 24 21" aria-hidden="true" id="send-mo"></svg><span>送る</span></button>
+</div>
+<div class="cfoot"><span class="keyhint" id="keyhint" hidden>Enter で送る・Shift+Enter で改行</span><span class="count" id="count"></span></div>
+</form>
+</div>
+</div>
+

@@ -1,0 +1,107 @@
+/* ───────── v12：自分は右（顔の列は右端・LINE の形）・人も顔から話す・自分のアイコン・反応・もっと遊ぶ動き ─────────
+   スマホ：自分のカードは 流れの左から 8px〜右から 57px（右に顔 44px＋すき間 7px、顔の右は流れの右から 6px）。
+           ほかの人のカードは v10/v11 と同じ 66px〜右から 14px。左の端は 58px・右の端は 43px ずれる（数は v12-notes に）。
+   PC：自分のカードは 126px〜右から 87px（顔は右端・右の溝 10px を含む）、ほかの人は 102px〜右から 112px。 */
+.msg.me{grid-template-columns:minmax(0,1fr) 44px;column-gap:7px;padding:0;margin-left:-6px;margin-right:-8px}
+.msg.me>.av{grid-column:2;grid-row:1;margin-top:2px}
+.msg.me>.bub{grid-column:1;grid-row:1}
+.me .bub{border-radius:20px 8px 20px 20px}
+/* 自分の吹き出しのしっぽ：右上・顔のほうへ */
+.me .bub::before{left:auto;right:-4.5px;border-left:0;border-bottom:0;border-right:1.5px solid var(--me-line);border-top:1.5px solid var(--me-line);border-radius:0 3px 0 0}
+/* 封蝋は自分のカードの左上（右の顔・名前・時刻・返事にかからない）。名前の行と引用は左を 34px あける */
+.me .sealb{right:auto;left:-8px}
+.me .sring{right:auto;left:-8px}
+.me.sealed .who-row,.me.sealed .qrow{padding-right:0;padding-left:34px}
+.me.sealed .target-tag{right:12px}
+@media (min-width:1000px){.msg.me{margin:0;padding-left:100px;padding-right:0}}
+/* 人の顔（アイコンが無い時）：水彩の丸に頭文字。AI の顔の絵と同じ大きさ。にじみは暗い方だけ（白い字の 4.5:1 を保つ。明るいにじみは 8% まで） */
+.av.wc{background-color:var(--avc);background-image:radial-gradient(58% 52% at 28% 22%,rgba(255,255,255,.08),transparent 70%),radial-gradient(72% 66% at 76% 82%,rgba(12,14,40,.24),transparent 72%),radial-gradient(48% 40% at 70% 26%,rgba(12,14,40,.1),transparent 70%),radial-gradient(circle at 50% 50%,transparent 66%,rgba(12,14,40,.2) 100%)}
+.av.wc::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 calc(var(--s,36px) * .045) rgba(255,255,255,.2),inset 0 0 calc(var(--s,36px) * .2) rgba(30,24,50,.16);pointer-events:none}
+.av.wc>b{position:relative;z-index:1;font-weight:inherit;line-height:1}
+.av.icon img{background:var(--button-surface)}
+.me-btn .av{--s:44px;box-shadow:none}
+/* アイコンを変える（シート） */
+.icrop{position:relative;width:220px;height:220px;margin:6px auto 4px;border-radius:50%;overflow:hidden;background:repeating-conic-gradient(var(--paper2) 0 25%,var(--paper) 0 50%) 50%/22px 22px;box-shadow:0 0 0 3px var(--paper),0 0 0 4.5px var(--line2);touch-action:none;cursor:grab;outline-offset:6px}
+.icrop:active{cursor:grabbing}
+.icrop img,.icrop canvas{position:absolute;left:50%;top:50%;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.icrop .ihint{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-size:13px;font-weight:700;color:var(--ink2);pointer-events:none}
+.izoom{display:flex;align-items:center;gap:10px;justify-content:center;min-height:44px}
+.izoom input[type=range]{width:180px;height:44px;accent-color:var(--acc)}
+.izoom .x{width:44px;height:44px}
+.ipick{position:relative;overflow:hidden}
+.ipick input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.ipick:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.ikeys{font-size:12.5px;font-weight:700;color:var(--ink2);text-align:center}
+/* 反応：カードの下の札（スタンプ・数・押した人の小さな顔 3 つまで）。札は 44px の当たり */
+.rxrow{display:flex;flex-wrap:wrap;gap:0 6px;margin:4px 0 -12px}
+.rxc{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0;border-radius:999px;background:none}
+.rxc>span{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 9px 0 4px;border-radius:999px;background:var(--button-surface);box-shadow:inset 0 0 0 1.5px var(--line2);font-size:13px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+.rxc[aria-pressed="true"]>span{background:var(--acc-bg);box-shadow:inset 0 0 0 2px var(--rc,var(--acc))}
+.rxc .stp-i{flex:none;width:24px;height:24px}
+.rxc .av{--s:16px;box-shadow:0 0 0 1.5px var(--button-surface);font-size:9px}
+.rxc .av+.av{margin-left:-6px}
+.me .rxc>span{background:var(--button-surface)}
+.stp-i{display:block;color:var(--rc)}
+.tag.rxw{background:var(--acc-bg);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line2);padding-left:8px}
+.rep.rxb svg{color:var(--acc)}
+/* 反応のえらぶ所（カードの近くに出る小さな札） */
+.rxpick{position:fixed;z-index:40;display:grid;grid-template-columns:repeat(3,64px);gap:4px;padding:8px;border-radius:22px;background:var(--card-surface);box-shadow:var(--sh-hero),0 0 0 1.5px var(--line);transform-origin:var(--ox,50%) var(--oy,100%)}
+.rxpick[hidden]{display:none}
+.rxpick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;border-radius:16px;font-size:12px;font-weight:900;color:var(--ink)}
+.rxpick button .stp-i{width:30px;height:30px}
+.rxpick button[aria-pressed="true"]{background:var(--acc-bg);box-shadow:inset 0 0 0 2px var(--rc)}
+.rxpick button:hover{background:var(--paper2)}
+.rxpick.open{animation:pickIn .3s cubic-bezier(.3,1.45,.5,1)}
+.rxpick:focus-within{outline:none}
+.rxpick:focus-within{outline:none}
+/* 通知のシート */
+.nstate{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px}
+.nstate i{width:12px;height:12px;border-radius:50%;background:var(--line2);flex:none}
+.nstate[data-s="on"] i{background:var(--ok)}.nstate[data-s="denied"] i{background:var(--red-t)}.nstate[data-s="ask"] i{background:#c9971a}
+.nbig{width:100%;min-height:52px;font-size:16px}
+.ntog{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-weight:700;font-size:14px}
+.ntog input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.nquiet{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:14px}
+.nquiet select{min-height:44px;border-radius:12px;padding:0 8px;border:1.5px solid var(--line2);background:var(--button-surface);font:inherit}
+.ndev{display:flex;flex-direction:column;gap:6px}
+.ndev li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:2px 4px 2px 12px;border-radius:14px;background:var(--paper2);font-size:13px;font-weight:700}
+.nios{background:var(--duty);border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:700;line-height:1.7}
+/* もっと遊ぶ動きの粒（どれも pointer-events なし・終わると消える・画面の粒は合わせて 30 まで） */
+.fxl{position:fixed;inset:0;pointer-events:none;z-index:45;overflow:hidden}
+.fxl>i{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.fxl .rxfly>svg,.fxl .rxp>svg{position:absolute;left:-15px;top:-15px;width:30px;height:30px;color:var(--rc)}
+.fxl .rxp>svg{left:-6px;top:-6px;width:12px;height:12px}
+.fxl .conf>b{position:absolute;left:-5px;top:-4px;width:10px;height:8px;border-radius:8px 1px 8px 1px;background:var(--cc,#7fb36a)}
+.fxl .thump>svg{position:absolute;left:-36px;top:-36px;width:72px;height:72px;color:var(--rc);filter:drop-shadow(0 4px 6px rgba(80,50,20,.25))}
+.fxl .zzz>b{position:absolute;left:-14px;top:-30px;padding:2px 8px;border-radius:12px 12px 12px 2px;background:var(--card-surface);color:var(--ink);font-size:13px;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.fxl .pawp>svg{position:absolute;left:-8px;top:-8px;width:16px;height:16px;color:#cf4446}
+.fxl .splash>b{position:absolute;left:-3px;top:-4px;width:6px;height:8px;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;background:#8cc6e6;box-shadow:inset -1px -1px 0 rgba(30,90,140,.3)}
+/* 空・読み込み中の待ち姿（しっぽ。公開用は葉。motif の差し込み口から） */
+.idle-tail{display:inline-block;width:34px;height:22px;vertical-align:middle;margin-right:6px;color:var(--ink2)}
+.idle-tail svg{width:100%;height:100%;overflow:visible}
+.idle-tail .tl{transform-box:fill-box;transform-origin:0% 100%;animation:tailFlick 2.8s ease-in-out infinite}
+/* 新しく来た投稿：紙がふわっと落ちてくる */
+.msg.pdrop .bub{animation:paperDrop .62s cubic-bezier(.25,.9,.35,1.1) backwards}
+/* v12：済みにする・返事いらない（てつだい役の #679・#680） */
+.wdone{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 12px;border-radius:999px;background:var(--button-surface);color:#22573a;font-size:13px;font-weight:900;box-shadow:inset 0 0 0 2px #2e6b45;white-space:nowrap}
+.wdone[aria-busy="true"]{opacity:.6}
+.mf .wdone{margin-left:0}
+.wlist li.hasdone{display:flex;gap:6px;align-items:stretch}
+.wlist li.hasdone .wrow{flex:1;min-width:0}
+.wlist li.hasdone .wdone{flex:none;align-self:center}
+/* 狭い幅では「済みにする」を行の下（右寄せ）へ。行の名前と中身を削らない */
+@media (max-width:560px){.wlist li.hasdone{flex-wrap:wrap;row-gap:4px}.wlist li.hasdone .wrow{flex-basis:100%}.wlist li.hasdone .wdone{margin-left:auto}}
+.tag.wait.endnow{background:#e3f1e6;color:#22573a}
+.tag.noreply{background:#e3f1e6;color:#22573a}
+.rxc.rxdone span{color:#22573a;font-weight:900;font-size:12.5px;padding:0 10px}
+.icon-now .av{--s:44px}
+.mf .rep.lat+.rxb,.mf .rxb+.rep{margin-left:0}
+.msg .bub{touch-action:manipulation}
+.msg.pdrop.flash .bub{animation:paperDrop .62s cubic-bezier(.25,.9,.35,1.1) backwards,flash 1.8s ease-out}
+.ws-none .idle-tail,.empty .idle-tail{color:var(--acc)}
+@keyframes pickIn{from{transform:scale(.6) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@keyframes tailFlick{0%,62%,100%{transform:rotate(0)}70%{transform:rotate(-18deg)}78%{transform:rotate(10deg)}86%{transform:rotate(-6deg)}}
+@keyframes paperDrop{0%{transform:translateY(-18px) rotate(-1.6deg) scale(.98);opacity:0}55%{transform:translateY(2px) rotate(.4deg);opacity:1}78%{transform:translateY(-1px) rotate(-.15deg)}100%{transform:none;opacity:1}}
+/* 井戸を 5 回押すと、桶が綱のまわりで くるっと 2 回まわる（横の向きだけ。付け根より上へは行かない） */
+@keyframes bucketLoop{0%{transform:scaleX(1)}25%{transform:scaleX(-1)}50%{transform:scaleX(1)}75%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+

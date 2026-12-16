@@ -1,0 +1,47 @@
+<section id="passkey-box" hidden>
+<style>
+#passkey-box{display:grid;gap:12px}
+#passkey-box h3{margin:0}
+#passkey-box .dnote{margin:0;line-height:1.7}
+#passkey-box form{display:grid;gap:12px;margin:0}
+#passkey-box .lf{line-height:1.6}
+#passkey-box .lf input{margin-top:2px}
+#passkey-box .pk-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#passkey-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#passkey-list:empty::before{content:"まだパスキーは登録していないよ";display:block;padding:10px 14px;border:1.5px dashed var(--field);border-radius:14px;font-size:13px;font-weight:700;color:var(--ink2)}
+#passkey-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;border:1.5px solid var(--field);border-radius:14px;background:var(--button-surface);font-size:13px;font-weight:800;color:var(--ink2)}
+#passkey-list li .btn{min-height:36px;padding:0 14px}
+#passkey-box details{border-top:1.5px dashed var(--field);padding-top:12px}
+#passkey-box summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:900;color:var(--ink);list-style:none}
+#passkey-box summary::-webkit-details-marker{display:none}
+#passkey-box summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+#passkey-box details[open] summary::before{transform:rotate(45deg)}
+#passkey-box summary:focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:10px}
+#passkey-box details form{margin-top:6px}
+#passkey-box .pk-check{display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:800;color:var(--ink2);line-height:1.6}
+#passkey-box .pk-check input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--acc)}
+#passkey-box [role=status]:empty{display:none}
+@media (prefers-reduced-motion:reduce){#passkey-box summary::before{transition:none}}
+</style>
+<h3>パスキー</h3>
+<p class="dnote">次からは顔認証や指紋、端末の暗証番号でログインできるよ。合言葉も引き続き使えるよ。</p>
+<form id="passkey-form" method="post">
+<label class="lf" for="passkey-password">登録するときも消すときも、今の合言葉を入れてね
+<input id="passkey-password" type="password" autocomplete="current-password" maxlength="200" required></label>
+<ul id="passkey-list"></ul>
+<div class="pk-row"><button class="btn ghost" type="submit" id="passkey-add">パスキーを登録</button></div>
+<p class="dnote" role="status" id="passkey-result"></p>
+</form>
+<details>
+<summary>合言葉を変える</summary>
+<form id="account-password" method="post">
+<p class="dnote">合言葉を変えると、ほかの端末ではログアウトするよ。今の画面と、参加者のログインはそのままだよ。</p>
+<label class="lf" for="password-current">今の合言葉<input id="password-current" type="password" autocomplete="current-password" maxlength="200" required></label>
+<label class="lf" for="password-next">新しい合言葉（12〜200文字）<input id="password-next" type="password" autocomplete="new-password" minlength="12" maxlength="200" required></label>
+<label class="lf" for="password-confirm">新しい合言葉（もう一度）<input id="password-confirm" type="password" autocomplete="new-password" minlength="12" maxlength="200" required></label>
+<label class="pk-check"><input id="password-remove-passkeys" type="checkbox"><span>登録したパスキーもすべて消す</span></label>
+<div class="pk-row"><button class="btn" type="submit" id="password-change">合言葉を変える</button></div>
+<p class="dnote" role="status" id="password-result"></p>
+</form>
+</details>
+</section>

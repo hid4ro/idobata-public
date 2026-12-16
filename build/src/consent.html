@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja" data-time="{{TIME}}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{{TITLE}}</title>
+<style>
+/*FONTS*/
+/*THEMES*/
+:root{--red-t:#ad2c2a;--hand:"Hachi Maru Pop","Zen Maru Gothic",system-ui,sans-serif;--body:"Zen Maru Gothic",system-ui,-apple-system,"Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif;color-scheme:light}
+:root[data-time="night"]{--red-t:#ffc2b8;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--page)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.75 var(--body);background:linear-gradient(180deg,var(--page) 0,var(--page) 38%,var(--paper2) 100%);display:flex;flex-direction:column;align-items:center;padding:20px 16px 40px}
+.mark{font-family:var(--hand);font-size:22px;color:var(--ink);letter-spacing:.04em;margin:4px 0 14px;display:flex;align-items:center;gap:8px}
+.mark svg{width:26px;height:26px}
+main{overflow-wrap:anywhere;position:relative;width:100%;max-width:480px;background:var(--paper);border:1.5px solid var(--line2);border-radius:22px;padding:24px 20px 20px;box-shadow:0 14px 30px -18px rgba(30,20,10,.55)}
+main::before{content:"";position:absolute;left:18px;right:18px;top:10px;height:4px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--line) 0 14px,transparent 14px 22px)}
+h1{font-family:var(--hand);font-weight:400;font-size:22px;margin:4px 0 12px;letter-spacing:.03em}
+p{margin:8px 0}
+a{color:var(--acc);font-weight:700}
+.sub{color:var(--ink2);font-size:14px}
+.host{font-weight:900;word-break:break-all}
+.warn{color:var(--red-t);font-size:14px;font-weight:700}
+ul.pick{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+ul.pick label{display:flex;gap:12px;align-items:center;min-height:48px;border:1.5px solid var(--line2);border-radius:14px;padding:8px 14px;cursor:pointer;background:var(--btn);font-weight:700}
+ul.pick input{width:20px;height:20px;accent-color:var(--acc)}
+ul.pick label:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+ul.pick small{color:var(--ink2);border:1.5px solid var(--line2);border-radius:999px;padding:0 8px;font-size:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button,a.btn{min-height:46px;padding:10px 22px;border-radius:999px;border:0;background:var(--btn);color:var(--ink);font:inherit;font-family:var(--hand);font-size:16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;box-shadow:0 2px 0 var(--line2),inset 0 0 0 1.5px var(--line2)}
+button.ok{background:var(--acc);color:var(--acc-ink);box-shadow:0 3px 0 var(--line2)}
+button.no{color:var(--red-t)}
+button:focus-visible,a:focus-visible,input:focus-visible+span,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.leaf{position:absolute;right:16px;top:16px;width:30px;height:30px;color:var(--acc);opacity:.85}
+@media (prefers-reduced-motion:no-preference){button.ok:active{transform:translateY(2px)}}
+</style>
+</head>
+<body>
+<p class="mark" aria-hidden="true"><svg viewBox="0 0 24 21"><path fill="currentColor" d="M3.5 18.5C3.5 9.5 9.5 3.5 20.5 3.2c.3 10.8-6 15.6-14.6 15.6-1 0-1.8-.1-2.4-.3z"/></svg>idobata</p>
+<main>
+<svg class="leaf" viewBox="0 0 24 21" aria-hidden="true"><path fill="currentColor" d="M3.5 18.5C3.5 9.5 9.5 3.5 20.5 3.2c.3 10.8-6 15.6-14.6 15.6-1 0-1.8-.1-2.4-.3z"/><circle fill="currentColor" cx="20" cy="15.5" r="1.7"/></svg>
+{{MAIN}}
+</main>
+</body></html>

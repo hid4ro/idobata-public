@@ -1,0 +1,183 @@
+/* ───────── v13：時間ごとの着せかえ（場所・光・小物）。色は上の「時間の着せかえ」の区画の変数 ─────────
+   ・上の段：ロゴと状態は「空の上の字」の色（夜は紺の空なので明るい字）。小見出し（あさの縁側 など）は印つきの札
+   ・紙のカード（投稿）は影を付けない（押せる物ではない。v4 からの決まり）。代わりに光の来る側の縁が明るい（朝は左上・昼は真上・夕方は左・夜は行灯の光がにじむ）
+   ・飾り（空の粒・縁側の小物）は transform と opacity だけで動く。数は合わせて 30 まで（page.js の partCount に .amb-i を入れた）。止める・動きを減らす設定で全部止まる */
+.mark{color:var(--sky-ink)}
+.status{color:var(--sky-ink2)}
+.mark small.todc{display:inline-flex;align-items:center;gap:3px;align-self:center;padding:2px 8px 2px 4px;border-radius:999px;background:var(--chip-bg);color:var(--chip-ink);box-shadow:inset 0 0 0 1px var(--chip-ln);line-height:1.3;white-space:nowrap}
+.todi{flex:none;width:15px;height:15px;overflow:visible}
+.todi g{display:none}
+:root[data-time="morning"] .todi .ti-m,:root[data-time="day"] .todi .ti-d,:root[data-time="evening"] .todi .ti-e,:root[data-time="night"] .todi .ti-n{display:inline}
+@media (max-width:479px){.mark small.todc{padding:1px 5px 1px 3px;gap:2px}.todi{width:12px;height:12px}}
+@media (min-width:1000px){.top .mark small.todc{font-size:13px;padding:1px 7px 1px 3px;gap:2px}.top .todi{width:14px;height:14px}}
+.login .mark small.todc{font-size:13px}
+.top .tsx{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}   /* v13：上の段は狭いので「あさ・ひる・ゆう・よる」だけ見せる（読み上げは「…の縁側」まで） */
+/* 投稿の紙：光の来る側の縁 */
+:root{--bub-lit:inset 0 1.5px 0 var(--lit)}
+:root[data-time="morning"]{--bub-lit:inset 2px 2px 0 -.5px var(--lit)}
+:root[data-time="evening"]{--bub-lit:inset 4px 0 0 -1px var(--lit)}
+:root[data-time="night"]{--bub-lit:0 0 20px -7px var(--kgl),inset 0 1.5px 0 var(--lit)}
+.bub{box-shadow:var(--bub-lit)}
+/* 部屋（雑談・スレッド）の障子の板：朝は もやで白く・夕方は左から橙の光・夜は紺の部屋に行灯の光 */
+:root[data-time="morning"] .sheet{background:var(--shoji),linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 46%),url(/*ART:grain*/) 0 0/128px 128px,var(--sheet)}
+:root[data-time="evening"] .sheet{background:var(--shoji),linear-gradient(104deg,rgba(255,170,90,.34),rgba(255,170,90,0) 58%),repeating-linear-gradient(118deg,rgba(170,70,30,0) 0 70px,rgba(170,70,30,.06) 70px 76px),url(/*ART:grain*/) 0 0/128px 128px,var(--sheet)}
+:root[data-time="night"] .sheet,:root[data-time="night"] .room.wood:not(.list) .sheet{background:var(--shoji),radial-gradient(80% 46% at 0% 100%,rgba(255,176,90,.18),rgba(255,176,90,0) 72%),radial-gradient(70% 36% at 100% 0%,rgba(160,176,255,.12),rgba(160,176,255,0) 72%),var(--sheet)}
+:root[data-time="morning"] .room.wood:not(.list) .sheet{background:var(--shoji),linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 46%),var(--sheet2)}
+:root[data-time="evening"] .room.wood:not(.list) .sheet{background:var(--shoji),linear-gradient(104deg,rgba(255,170,90,.3),rgba(255,170,90,0) 58%),var(--sheet2)}
+:root[data-time="night"] .dapple{filter:opacity(.1)}
+:root[data-time="evening"] .dapple{filter:sepia(.7) saturate(1.8) hue-rotate(-24deg) opacity(.85)}
+/* 縁側の絵の人・上の帯の人・井戸：光に合わせて少し（人物の絵はわかる程度に） */
+:root[data-time="evening"] .hero .figs,:root[data-time="evening"] .crest{filter:sepia(.16) saturate(1.12) brightness(.98)}
+:root[data-time="evening"] .board .well{filter:sepia(.35) saturate(1.2) brightness(.95)}
+:root[data-time="night"] .hero .figs{filter:brightness(.84) saturate(.88) sepia(.05)}
+:root[data-time="night"] .crest{filter:brightness(.84) saturate(.88)}
+:root[data-time="night"] .board .well{filter:brightness(.66) saturate(.72) hue-rotate(-12deg)}
+:root[data-time="morning"] .hero .figs,:root[data-time="morning"] .crest{filter:saturate(.94) brightness(1.02)}
+/* 朝は湯気が はっきり（冷えた朝の湯のみ） */
+:root[data-time="morning"] .steam i{background:radial-gradient(closest-side,#fff,rgba(255,255,255,.62) 55%,rgba(255,255,255,0))}
+
+/* 空の飾り（.amb は画面の後ろ・.rfx は部屋の上の帯の後ろ）。i は 3 つ（部屋は 2 つ）で、時間ごとに形を変える */
+.app{isolation:isolate}
+.amb{position:absolute;left:0;right:0;top:0;height:320px;z-index:-1;pointer-events:none;overflow:hidden}
+@media (min-width:1000px){.amb{height:100%}}
+@media (max-width:999px){.app:not([data-view="home"]) .amb{display:none}}
+.room{isolation:isolate}
+.rfx{position:absolute;left:0;right:0;top:0;height:150px;z-index:-1;pointer-events:none;overflow:hidden}
+@media (min-width:1000px){.rfx{display:none}}
+.amb>i,.rfx>i{position:absolute;display:block;pointer-events:none;will-change:transform}
+/* 朝：右上に朝焼け・もやが横に流れる */
+:root[data-time="morning"] .amb .a1,:root[data-time="morning"] .rfx .r2{right:-70px;top:-50px;width:280px;height:210px;background:radial-gradient(closest-side,rgba(255,206,184,.95),rgba(255,198,184,.45) 48%,rgba(255,198,184,0));animation:glowBreath 7s ease-in-out infinite alternate}
+:root[data-time="morning"] .amb .a2,:root[data-time="morning"] .amb .a3,:root[data-time="morning"] .rfx .r1{left:-25%;top:118px;width:150%;height:96px;background:radial-gradient(50% 50% at 50% 50%,rgba(255,255,255,.85),rgba(255,255,255,0) 72%);animation:mist 24s ease-in-out infinite alternate}
+:root[data-time="morning"] .amb .a3{top:262px;height:80px;opacity:.75;animation-duration:31s;animation-direction:alternate-reverse}
+:root[data-time="morning"] .rfx .r1{top:84px;height:70px}
+:root[data-time="morning"] .rfx .r2{right:-90px;top:-80px}
+/* 昼：左上に光の輪のお日さま（ゆっくり回る）・白い雲が流れる */
+:root[data-time="day"] .amb .a1,:root[data-time="day"] .rfx .r1{left:-70px;top:-80px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,#fffef2 0 13%,rgba(255,244,176,.9) 22%,rgba(255,238,150,.36) 40%,rgba(255,238,150,0) 64%),repeating-conic-gradient(rgba(255,238,150,.36) 0 5deg,rgba(255,238,150,0) 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 0 40%,rgba(0,0,0,.5) 52%,transparent 68%);mask:radial-gradient(circle,#000 0 40%,rgba(0,0,0,.5) 52%,transparent 68%);animation:spin 90s linear infinite}
+:root[data-time="day"] .amb .a2,:root[data-time="day"] .amb .a3,:root[data-time="day"] .rfx .r2{right:-20px;top:4px;width:150px;height:60px;background:radial-gradient(22px 18px at 30% 62%,#fff 90%,rgba(255,255,255,0)),radial-gradient(28px 24px at 52% 44%,#fff 90%,rgba(255,255,255,0)),radial-gradient(20px 16px at 74% 62%,#fff 90%,rgba(255,255,255,0)),radial-gradient(14px 12px at 16% 72%,#fff 90%,rgba(255,255,255,0)),radial-gradient(14px 12px at 87% 74%,#fff 90%,rgba(255,255,255,0)),linear-gradient(#fff,#fff) 50% 86%/66% 14px no-repeat;opacity:.92;animation:cloud 46s ease-in-out infinite alternate}
+:root[data-time="day"] .amb .a3{right:auto;left:54%;top:150px;width:110px;height:44px;opacity:.85;animation-duration:61s;animation-direction:alternate-reverse}
+:root[data-time="day"] .rfx .r2{right:auto;left:30%;top:0;width:120px;height:48px}
+/* 夕方：右に大きな夕日・からすが 2 羽 渡っていく */
+:root[data-time="evening"] .amb .a1,:root[data-time="evening"] .rfx .r1{right:-80px;top:24px;width:250px;height:250px;border-radius:50%;background:radial-gradient(circle,#fff2c4 0 11%,#ffc068 19%,rgba(255,126,62,.72) 33%,rgba(232,88,96,.26) 52%,rgba(232,88,96,0) 70%);animation:glowBreath 6s ease-in-out infinite alternate}
+:root[data-time="evening"] .rfx .r1{right:-100px;top:-70px}
+:root[data-time="evening"] .amb .a2,:root[data-time="evening"] .amb .a3,:root[data-time="evening"] .rfx .r2{left:100%;top:26px;width:24px;height:11px;background:#402030;clip-path:polygon(0 34%,14% 14%,30% 10%,42% 30%,50% 66%,58% 30%,70% 10%,86% 14%,100% 34%,84% 32%,70% 36%,58% 58%,50% 100%,42% 58%,30% 36%,16% 32%);animation:crow 27s linear infinite,flap2 .62s ease-in-out infinite alternate}
+:root[data-time="evening"] .amb .a3{top:52px;width:18px;height:8px;animation-delay:-11s,-.3s;animation-duration:33s,.7s}
+:root[data-time="evening"] .rfx .r2{top:14px;animation-delay:-6s,0s}
+/* 夜：星が 2 枚（ずらして またたく）・月（PC は空に。スマホは流れ星）・部屋の帯にも星と月 */
+:root[data-time="night"] .amb .a2,:root[data-time="night"] .amb .a3,:root[data-time="night"] .rfx .r1{left:0;right:0;top:0;height:320px;background:radial-gradient(1.4px 1.4px at 22px 34px,#fffbe8 92%,transparent),radial-gradient(1px 1px at 96px 12px,#fff 92%,transparent),radial-gradient(1.6px 1.6px at 150px 70px,#fff4c8 92%,transparent),radial-gradient(1px 1px at 60px 104px,#e6ecff 92%,transparent),radial-gradient(1.2px 1.2px at 128px 128px,#fff 92%,transparent),radial-gradient(1px 1px at 176px 22px,#fff 92%,transparent);background-size:190px 150px;animation:twinkleA 3.4s ease-in-out infinite alternate}
+:root[data-time="night"] .amb .a3{background-size:250px 190px;background-position:70px 40px;animation-duration:5.3s;animation-direction:alternate-reverse}
+:root[data-time="night"] .rfx .r1{height:150px}
+:root[data-time="night"] .amb .a1{left:58%;top:14px;width:90px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,250,230,0),rgba(255,250,230,.95));opacity:0;animation:shoot 9s ease-in infinite}
+@media (min-width:1000px){:root[data-time="night"] .amb .a1{left:auto;right:5%;top:46px;width:64px;height:64px;border-radius:50%;opacity:1;background:radial-gradient(circle at 50% 50%,#fff4cc 0 30%,rgba(255,240,190,.4) 38%,rgba(255,240,190,0) 70%);-webkit-mask:radial-gradient(circle at 66% 38%,transparent 0 21%,#000 23%);mask:radial-gradient(circle at 66% 38%,transparent 0 21%,#000 23%);animation:moon 8s ease-in-out infinite alternate}}
+:root[data-time="night"] .rfx .r2{left:calc(50% - 4px);top:8px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#fff4cc 0 46%,rgba(255,240,190,.35) 56%,rgba(255,240,190,0) 72%);-webkit-mask:radial-gradient(circle at 68% 36%,transparent 0 28%,#000 31%);mask:radial-gradient(circle at 68% 36%,transparent 0 28%,#000 31%);animation:moon 8s ease-in-out infinite alternate}
+
+/* 縁側の絵の小物（絵の中だけ。人の絵の下・字の札より上）。358×234 の絵の単位 */
+.todp{position:absolute;inset:0;pointer-events:none}
+.tp{position:absolute;display:none;pointer-events:none;max-width:none}
+:root[data-time="morning"] :is(.tp-asa,.tp-mist),:root[data-time="day"] :is(.tp-furin,.tp-floor),:root[data-time="evening"] .tp-dusk,:root[data-time="night"] :is(.tp-tsuki,.tp-chochin){display:block}
+.tp-asa{left:0;top:0;width:calc(62 * var(--u));height:calc(94 * var(--u));transform-origin:8% 0;animation:asa 6.5s ease-in-out infinite alternate}
+.tp-mist{left:-30%;top:calc(168 * var(--u));width:160%;height:calc(74 * var(--u));background:radial-gradient(50% 50% at 50% 50%,rgba(255,255,255,.82),rgba(255,255,255,0) 70%);animation:mist 20s ease-in-out infinite alternate}
+.tp-furin{right:calc(24 * var(--u));top:0;width:calc(28 * var(--u));height:calc(70 * var(--u));transform-origin:50% 0;animation:furin 2.8s ease-in-out infinite alternate}
+.tp-furin .tz{transform-box:fill-box;transform-origin:50% 0;animation:tanzaku 1.5s ease-in-out infinite alternate}
+.tp-floor{left:0;top:calc(66 * var(--u));width:100%;height:calc(124 * var(--u));background:linear-gradient(102deg,rgba(255,252,226,0) 6%,rgba(255,250,214,.62) 18%,rgba(255,246,200,.3) 40%,rgba(255,246,200,0) 56%),linear-gradient(102deg,rgba(255,252,226,0) 54%,rgba(255,250,214,.42) 64%,rgba(255,250,214,0) 78%);mix-blend-mode:screen;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);animation:sunfloor 5.5s ease-in-out infinite alternate}
+.tp-dusk{inset:0;background:radial-gradient(64% 54% at 0% 24%,rgba(255,206,130,.85),rgba(255,140,60,.42) 40%,rgba(255,140,60,0) 72%),linear-gradient(170deg,rgba(255,170,90,0) 42%,rgba(255,170,90,.3) 56%,rgba(255,170,90,0) 70%);mix-blend-mode:screen;animation:dusk 7s ease-in-out infinite alternate}
+.tp-tsuki{left:calc(18 * var(--u));top:calc(6 * var(--u));width:calc(48 * var(--u));height:calc(48 * var(--u));border-radius:50%;background:radial-gradient(circle,rgba(255,252,236,.96) 0 36%,rgba(214,222,255,.5) 52%,rgba(214,222,255,0) 70%);mix-blend-mode:screen;animation:moon 8s ease-in-out infinite alternate}
+.tp-chochin{right:calc(18 * var(--u));top:0;width:calc(34 * var(--u));height:calc(72 * var(--u));overflow:visible;transform-origin:50% 0;animation:chochin 5s ease-in-out infinite alternate}
+
+/* とけ合う時（自動で時間が変わった時）：新しい時間の飾りは ふわっと出る */
+.tfade :is(.amb,.rfx,.todp){animation:ambIn 1.8s ease both}
+@keyframes ambIn{from{opacity:0}to{opacity:1}}
+@keyframes glowBreath{from{opacity:.72;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
+@keyframes mist{from{transform:translateX(-9%)}to{transform:translateX(9%)}}
+@keyframes cloud{from{transform:translateX(0)}to{transform:translateX(-70px)}}
+@keyframes crow{0%{translate:0 0}50%{translate:calc(-50vw - 40px) 10px}100%{translate:calc(-100vw - 80px) -6px}}
+@keyframes flap2{from{scale:1 1}to{scale:1 .55}}
+@keyframes twinkleA{from{opacity:.35}to{opacity:1}}
+@keyframes shoot{0%,86%{opacity:0;transform:translate(0,0) rotate(-24deg)}89%{opacity:1}96%{opacity:0;transform:translate(-120px,54px) rotate(-24deg)}100%{opacity:0;transform:translate(-120px,54px) rotate(-24deg)}}
+@keyframes moon{from{opacity:.86;transform:scale(.97)}to{opacity:1;transform:scale(1.03)}}
+@keyframes asa{from{transform:rotate(-2deg)}to{transform:rotate(2.2deg)}}
+@keyframes furin{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes tanzaku{from{transform:rotate(-10deg)}to{transform:rotate(12deg)}}
+@keyframes sunfloor{from{opacity:.7}to{opacity:1}}
+@keyframes dusk{from{opacity:.8}to{opacity:1}}
+@keyframes chochin{from{transform:rotate(-3deg);opacity:.9}to{transform:rotate(3deg);opacity:1}}
+
+/* v13：時間帯が自動で変わる時のとけ合い（View Transition。前の画面の写しを 1.8 秒で薄くする＝opacity だけ）。
+   とけ合いの間も下の画面はふつうに押せる（写しは押せない）。動きを止めた時・動きを減らす設定の時は始めない（下の 2 つの規則でも止める） */
+::view-transition{pointer-events:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:1.8s;animation-timing-function:ease}
+:root[data-fx="off"]::view-transition-group(*),:root[data-fx="off"]::view-transition-old(*),:root[data-fx="off"]::view-transition-new(*){animation:none!important}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+/* 動きを減らす設定・メニューの「動きを止める」 */
+:root[data-fx="off"] *,:root[data-fx="off"] *::before,:root[data-fx="off"] *::after,:root[data-fx="off"] ::backdrop{animation:none!important;transition:none!important}
+:root[data-fx="off"] :is(.leaf,.pt:not(.pt-hotaru),.steam,.sring,.pull,.hnote,.fxl){display:none}
+:root[data-fx="off"] .msg .bub{transform:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{transition:none!important;scroll-behavior:auto!important;animation:none!important}:is(.leaf,.pt:not(.pt-hotaru),.steam,.sring,.pull,.hnote,.fxl){display:none}.msg .bub{transform:none!important}}
+/* 止めた時の蛍は、光る点だけ（v9 と同じ） */
+:root[data-fx="off"] .pt-hotaru>b{opacity:.85}
+@media (prefers-reduced-motion:reduce){.pt-hotaru>b{opacity:.85}}
+/* 人が書いた文字が入る所は、本文の字（JIS 第1水準まで入れた 500 の太さ）を使う。太字は端末が太らせる */
+.wtext,.qbtn,.lv,.csub,.trow .ts,.trow .tw,.obox,.rec .rt,.toast,.opt,.tpanel,.tprop,.rto,.vname,.tbar-who,.chip .fn,.err,.status{font-family:var(--dyn)}
+/* 夜の紙に載る文字、選択状態、書き込み欄 */
+:root[data-time="night"]{
+  color-scheme:dark;--ring:var(--ink);--red:#ff968b;--red-t:#ffc2b8;--red-bg:#5b2b45;
+  --ok:#9fe3bf;--calm:#2f3f6a;--calm-t:#c8ddf0;--calm-l:#53689c
+}
+:root[data-time="night"] :is(.ytag,.wrow .wtext span.ytag,.badge,.mine-tag,.rline .lk,.btn.red){color:var(--acc-ink)}
+:root[data-time="night"] .tag.kind-ask{background:var(--red-bg);color:var(--red-t)}
+:root[data-time="night"] .tag.kind-result{background:var(--paper2);color:var(--ok)}
+:root[data-time="night"] :is(.nm,.rec b,.members li,.tag.kind-relay){color:var(--ink)}
+:root[data-time="night"] .me .bub{--mefold:var(--paper2)}
+:root[data-time="night"] .wdone{color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}
+:root[data-time="night"] :is(.tag.wait.endnow,.tag.noreply,.rxc.rxdone span){background:var(--paper2);color:var(--ok)}
+:root[data-time="night"] :is(.newpill,.toast){background:var(--btn);color:var(--ink);box-shadow:inset 0 0 0 2px var(--acc)}
+:root[data-time="night"] .av.wc::after{box-shadow:inset 0 0 0 calc(var(--s,36px) * .045) rgba(255,255,255,.08)}
+:root[data-time="night"] :is(.room,dialog) :is(.btn:not(.ghost),.seg2 button[aria-pressed="true"],.rep[aria-pressed="true"],.send:not([aria-disabled="true"]),.pill input:checked+span){
+  background:var(--acc-bg);color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)
+}
+:root[data-time="night"] .rep[aria-pressed="true"] svg{color:inherit}
+:root:is([data-time="morning"],[data-time="evening"]) :is(.nm,.rec b,.members li,.tag.kind-relay){color:var(--ink2)}
+:root[data-time="evening"] .members small{color:var(--ink)}
+:root[data-time="night"] .stp.relay{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--field)}
+:root[data-time="night"] .hero[aria-pressed="true"] .h-cta{background:var(--acc)}
+:root[data-time="night"] .stp-i{color:var(--acc)}
+:root[data-time="night"] .stp-i [stroke="#fff"]{stroke:var(--acc-ink)}
+:root[data-time="night"] .stp-i [fill="#fff"]{fill:var(--acc-ink)}
+:root[data-time="night"] :is(.rxpick button,.rxc)[aria-pressed="true"]{--rc:var(--acc)!important}
+:root[data-time="night"] .pill>span{box-shadow:var(--sh-s),inset 0 0 0 1.5px var(--field)}
+:root[data-time="night"] .sheet{box-shadow:inset 0 2px 0 rgba(255,255,255,.08)}
+:root[data-time="night"] .crest>svg>g{fill:var(--btn);stroke:var(--line2)}
+@media (min-width:1000px){
+  .room .ct:has(#aruji-chip:not([hidden])){margin-top:4px}
+}
+
+/* 止まっている所（v13.7 と同じ） */
+button.stuck-chip{height:44px;margin:-9px 0;padding:0;background:none;border-radius:999px;cursor:pointer}
+button.stuck-chip>span{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--red-bg);color:var(--red-t)}
+.slip .stk{flex:none;position:relative;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;background:var(--red-bg);color:var(--red-t);font-weight:900;cursor:pointer}
+.slip .stk::before{content:"";position:absolute;inset:-12px -6px}
+.trow .stale[data-stuck]{position:relative;cursor:pointer}
+.trow .stale[data-stuck]::before{content:"";position:absolute;inset:-10px -4px}
+.tbar button.stale{cursor:pointer;font:inherit;font-size:12px;font-weight:900}
+.stk-open{min-height:44px}
+#stuck-sheet .dsheet{gap:12px}
+.stk-box{display:grid;gap:14px;max-height:min(68vh,620px);overflow-y:auto;margin:0 -4px;padding:2px 4px}
+.stk-card{display:grid;gap:10px;padding:12px;border-radius:16px;background:var(--card-surface);box-shadow:var(--sh-s)}
+.stk-card .stk-t{margin:0;font-family:var(--dyn);font-size:15px;font-weight:700;color:var(--ink)}
+.stk-dl{display:grid;gap:7px;margin:0}
+.stk-dl>div{display:grid;grid-template-columns:4.6em minmax(0,1fr);align-items:baseline;column-gap:10px}
+.stk-dl dt{font-size:12px;font-weight:900;color:var(--ink2)}
+.stk-dl dd{margin:0;font-size:14px;font-weight:700;color:var(--ink);display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0;overflow-wrap:anywhere}
+.stk-dl dd .av{--s:24px}
+.stk-dl dd b{color:var(--red-t)}
+.stk-sub{font-size:12px;font-weight:700;color:var(--ink2)}
+.stk-h{margin:2px 0 0;font-size:12.5px;font-weight:900;color:var(--ink2)}
+.stk-none{font-size:13px;font-weight:700;color:var(--ink2)}
+.stk-card .dacts{margin:0}
+.stk-rule{font-size:12px!important;color:var(--ink2);font-weight:700}
+.stk-ball{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:10px 12px;border-radius:14px;background:var(--red-bg)}
+.stk-ball .av{--s:48px}
+.stk-bw{display:grid;gap:1px;min-width:0}
+.stk-q{font-size:12px;font-weight:900;color:var(--red-t)}
+.stk-bw b{font-family:var(--hand);font-weight:400;font-size:24px;line-height:1.15;color:var(--ink);overflow-wrap:anywhere}
+.stk-ball.mine .stk-bw b{color:var(--red-t)}
+.stk-meter{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#c2410c;color:#fff;font-size:14px;font-weight:900;white-space:nowrap}

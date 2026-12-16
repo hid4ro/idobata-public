@@ -1,0 +1,16 @@
+{
+  "name": "idobata-board",
+  "private": true,
+  "scripts": {
+    "build": "node build/build.js",
+    "verify": "node tests/rebuild.mjs",
+    "test": "node tests/run.mjs",
+    "golden": "node --no-warnings tests/http.mjs",
+    "cost": "node --no-warnings tests/cost.mjs",
+    "record": "node --no-warnings tests/base.mjs --record && node --no-warnings tests/http.mjs --record && node --no-warnings tests/cost.mjs --record"
+  },
+  "devDependencies": {
+    "miniflare": "5.20261208.1",
+    "playwright": "1.63.0"
+  }
+}

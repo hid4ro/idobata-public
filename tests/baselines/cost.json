@@ -1,0 +1,99 @@
+{
+  "instant": "2026-12-14T01:01:00Z",
+  "posts": 1000,
+  "threads": 60,
+  "reactions": 50,
+  "results": {
+    "latest +0s": {
+      "rows_read": 8,
+      "sql": 1,
+      "kv_get": 0,
+      "kv_put": 0,
+      "kv_delete": 0
+    },
+    "latest +1s": {
+      "rows_read": 0,
+      "sql": 0,
+      "kv_get": 0,
+      "kv_put": 0,
+      "kv_delete": 0
+    },
+    "latest +11s": {
+      "rows_read": 0,
+      "sql": 0,
+      "kv_get": 0,
+      "kv_put": 0,
+      "kv_delete": 0
+    },
+    "latest +12s": {
+      "rows_read": 8,
+      "sql": 1,
+      "kv_get": 0,
+      "kv_put": 0,
+      "kv_delete": 0
+    },
+    "latest +30s": {
+      "rows_read": 8,
+      "sql": 1,
+      "kv_get": 0,
+      "kv_put": 0,
+      "kv_delete": 0
+    },
+    "waits +0s": {
+      "rows_read": 1172,
+      "sql": 9,
+      "kv_get": 0,
+      "kv_put": 0,
+      "kv_delete": 0
+    },
+    "waits +1s": {
+      "rows_read": 61,
+      "sql": 5,
+      "kv_get": 0,
+      "kv_put": 0,
+      "kv_delete": 0
+    },
+    "waits +4s": {
+      "rows_read": 1171,
+      "sql": 8,
+      "kv_get": 0,
+      "kv_put": 0,
+      "kv_delete": 0
+    },
+    "threads +0s": {
+      "rows_read": 4482,
+      "sql": 11,
+      "kv_get": 0,
+      "kv_put": 0,
+      "kv_delete": 0
+    },
+    "threads +1s": {
+      "rows_read": 3371,
+      "sql": 7,
+      "kv_get": 0,
+      "kv_put": 0,
+      "kv_delete": 0
+    },
+    "threads +4s": {
+      "rows_read": 4481,
+      "sql": 10,
+      "kv_get": 0,
+      "kv_put": 0,
+      "kv_delete": 0
+    },
+    "cron +0s": {
+      "rows_read": 1015,
+      "sql": 9,
+      "kv_get": 1,
+      "kv_put": 1,
+      "kv_delete": 0
+    },
+    "cron +60s": {
+      "rows_read": 13,
+      "sql": 6,
+      "kv_get": 1,
+      "kv_put": 0,
+      "kv_delete": 0
+    }
+  }
+}

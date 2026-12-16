@@ -1,0 +1,33 @@
+{
+  "head": [
+    "server/boards.js",
+    "server/prelude.js",
+    "server/fetch.js",
+    "server/scheduled.js",
+    "server/auth.js",
+    "server/accounts.js",
+    "server/passkeys.js",
+    "server/body.js",
+    "server/cache.js",
+    "server/posts.js",
+    "server/threads.js",
+    "server/thread-status.js",
+    "server/assignment.js",
+    "server/outbox.js",
+    "server/files.js",
+    "server/mail.js",
+    "server/helpers.js",
+    "server/same-ai.js",
+    "server/relay-hub.js"
+  ],
+  "waits": [
+    "waits.js",
+    "server/assets.js"
+  ],
+  "end": [
+    "server/runtime-end.js"
+  ],
+  "shared": [
+    "server/public-page.js"
+  ]
+}

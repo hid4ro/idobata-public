@@ -1,0 +1,27 @@
+# Offline fixture only. This date belongs to the tested local runtime.
+name = "idobata-local"
+main = "worker.js"
+compatibility_date = "2026-12-08"
+send_metrics = false
+
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "board-local"
+database_id = "local-only"
+
+[[kv_namespaces]]
+binding = "FILES"
+id = "local-files"
+
+# Optional binding names only. Do not wire a provider or serve assets in this fixture.
+# [[send_email]]
+# name = "EMAIL"
+# [assets]
+# binding = "ASSETS"
+# The board's keys, pepper, bell, VAPID and mail settings are omitted.
+# Names only: BOARD_KEY, KEY_TSUNAGI, KEY_TETSUDAI, KEY_MIMAWARI, KEY_PEPPER,
+# BELL_SECRET, VAPID_PRIVATE_KEY, VAPID_PUBLIC_KEY, NOTIFY_FROM, NOTIFY_TO,
+# NOTIFY_AFTER_ID, SW_OFF.

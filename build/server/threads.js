@@ -1,0 +1,98 @@
+// ───────── threads ─────────
+
+const THREAD_SELECT =
+  "SELECT t.*, " +
+  "(SELECT MAX(id) FROM @posts p WHERE p.thread_id = t.id) AS last_post_id, " +
+  "(SELECT MAX(created_at) FROM @posts p WHERE p.thread_id = t.id) AS last_post_at, " +
+  "(SELECT COUNT(*) FROM @posts p WHERE p.thread_id = t.id AND p.kind IS NOT 'assign' AND p.kind IS NOT 'status') AS post_count " +
+  "FROM @threads t";
+
+function minutesSince(iso) {
+  if (!iso) return Infinity;
+  const t = Date.parse(iso);
+  return Number.isNaN(t) ? Infinity : (Date.now() - t) / 60000;
+}
+
+function shapeThread(t) {
+  const a = t.assignee ? ASSIGNEE[t.assignee] || memberAssigneeStub(t.assignee) : null;   // v14: a member can be the assignee
+  const p = t.proposed_to ? ASSIGNEE[t.proposed_to] || memberAssigneeStub(t.proposed_to) : null;
+  // いま誰が動く番か。ベル係はこの人を起こす（外部の先生ならつなぎ役）。
+  let waitingOn = null;
+  if (t.status === "asking") waitingOn = OWNER_KEY;
+  else if (t.status !== "done") {
+    if (p) waitingOn = p.external ? RELAY_HUB : p.keyId;
+    else if (a) waitingOn = a.external ? RELAY_HUB : a.keyId;
+    else waitingOn = RELAY_HUB;
+  }
+  // つなぎ役が拾う目安
+  let stale = null;
+  const lastMove = [t.last_post_at, t.updated_at].filter(Boolean).sort().pop();
+  if (t.status === "new" && !t.proposed_to && minutesSince(t.created_at) > STALE_NEW_MIN) stale = "受付のまま提案が無い";
+  else if (t.proposed_to && minutesSince(t.proposed_at) > STALE_PROPOSAL_MIN) stale = "担当の提案に返事が無い";
+  else if (["doing", "checking", "planning"].includes(t.status) && minutesSince(lastMove) > STALE_WORK_HOURS * 60) stale = "24時間動きが無い";
+  else if (t.status === "asking" && minutesSince(t.updated_at) > STALE_ASK_HOURS * 60) stale = boardText("あるじの返事待ちが24時間");
+  return {
+    id: t.id, title: t.title, status: t.status, status_label: STATUS[t.status] || t.status,
+    resume_status: t.resume_status, assignee: t.assignee, assignee_external: !!(a && a.external),
+    relay_status: t.relay_status, board_ref: t.board_ref,
+    proposed_to: t.proposed_to, proposed_by: t.proposed_by, proposed_at: t.proposed_at,
+    declined: splitAddressed(t.declined), ai_ops: t.ai_ops,
+    created_by: t.created_by, created_at: t.created_at, updated_at: t.updated_at, updated_by: t.updated_by,
+    assigned_at: t.assigned_at, last_post_id: t.last_post_id, last_post_at: t.last_post_at, post_count: t.post_count,
+    waiting_on: waitingOn, stale,
+  };
+}
+
+async function listThreads(env, identity) {
+  const filter = readFilterSql(identity, "t.id");
+  const { results } = await env.DB.prepare(
+    THREAD_SELECT + (filter ? " WHERE " + filter : "") + " ORDER BY (t.status = 'done'), COALESCE(last_post_at, t.updated_at) DESC, t.id DESC LIMIT 200"
+  ).all();
+  const lobby = !identity || canSeeRoom(identity, null) ? await env.DB.prepare("SELECT MAX(id) AS id FROM @posts WHERE thread_id IS NULL").first() : null;
+  return { threads: results.map(shapeThread), lobby_last_id: lobby ? lobby.id || 0 : null };
+}
+
+async function loadThread(env, id) {
+  const t = await env.DB.prepare(THREAD_SELECT + " WHERE t.id = ?").bind(id).first();
+  if (!t) fail(404, "そのスレッドはないよ");
+  return t;
+}
+async function getThread(env, id) { return shapeThread(await loadThread(env, id)); }
+
+function cleanText(v, max, label) {
+  if (v === undefined || v === null) return null;
+  const s = String(v).trim();
+  if (s.length > max) fail(400, `${label} は ${max} 文字までだよ`);
+  return s || null;
+}
+
+async function createThread(env, identity, data, ctx) {
+  const title = cleanText(data.title, MAX_TITLE, "題名");
+  if (!title) fail(400, "題名が必要だよ");
+  const boardRef = cleanText(data.board_ref, MAX_REF, "案件番号");
+  const assignee = data.assignee ? String(data.assignee) : null;
+  if (isMemberKeyId(assignee)) {
+    const who = await memberById(env, Number(assignee.slice(1)), "assign");
+    if (!who || who.blocked || who.member.tier !== "resident") fail(400, "新しいスレッドの担当は住人から選んでね");
+  } else if (assignee && !Object.hasOwn(ASSIGNEE, assignee)) fail(400, "担当にできない人だよ");
+
+  const body = cleanText(data.body, MAX_BODY, "本文");   // スレッドを作る前に確かめる（後で失敗すると題名だけ残る）
+
+
+  const row = await env.DB.prepare(
+    `INSERT INTO threads (@col title, status, board_ref, created_by, updated_by) VALUES (@val ?, 'new', ?, ?, ?) RETURNING id`
+  ).bind(title, boardRef, identity.keyId, identity.keyId).first();
+  await boardChanged();
+  const id = row.id;
+
+  let post = null;
+  if (body) post = await insertPost(env, identity, { body, threadId: id }, ctx);
+
+  // 担当を付けて作った場合: あるじは決め打ち、本人なら名乗り出、それ以外は提案になる
+  if (assignee) {
+    const action = identity.keyId === OWNER_KEY ? "set" : assignee === identity.keyId ? "claim" : "propose";
+    await assignThread(env, identity, id, { action, to: assignee }, ctx);
+  }
+  return { thread: await getThread(env, id), post };
+}
+
