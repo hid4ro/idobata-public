@@ -32,7 +32,7 @@ function seatHtml(scr, x, i, q, said) {
   var zw = hb * 0.62, zh = zw * 52 / 120;
   var h = '<img class="zabu" src="' + art(f.zabu) + '" alt="" draggable="false" style="left:' + q(s.x - zw / 2) + ';top:' + q(s.y - zh * 0.64) + ';width:' + q(zw) + '">';
   var fh = hb * s.scale * (f.tall || 1), fw = fh * f.w / f.h, flip = s.flip && !f.noFlip, ax = flip ? 1 - f.ax : f.ax;
-  h += '<span class="fw' + (flip ? ' flip' : '') + '" style="left:' + q(s.x - ax * fw) + ';top:' + q(s.y - fh) + ';width:' + q(fw) + ';height:' + q(fh) + '"><img class="fig" data-fig="' + k + '" data-slot="' + s.id + '" src="' + art(f.a) + '" alt="" draggable="false" style="--ax:' + f.ax + ';--d:' + (scr === 'home' ? -i * 0.9 : -i * 2.2).toFixed(1) + 's"></span>';
+  h += '<span class="fw' + (flip ? ' flip' : '') + '" style="left:' + q(s.x - ax * fw) + ';top:' + q(s.y - fh + (f.drop || 0)) + ';width:' + q(fw) + ';height:' + q(fh) + '"><img class="fig" data-fig="' + k + '" data-slot="' + s.id + '" src="' + art(f.a) + '" alt="" draggable="false" style="--ax:' + f.ax + ';--d:' + (scr === 'home' ? -i * 0.9 : -i * 2.2).toFixed(1) + 's"></span>';
   if (said) h += '<span class="said" style="left:' + q(s.x - 13) + ';top:' + q(s.y - fh - 14) + '">♪</span>';
   var out = '<span class="seat" data-seat="' + k + '" data-slot="' + s.id + '" style="z-index:' + z + '">' + h + '</span>';
   if (f.item) out += propHtml(scr, f.item, s.x + s.item[0], s.y + s.item[1], 1, q);

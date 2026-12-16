@@ -1,14 +1,15 @@
 {
  "tsunagi": {
-  "w": 366,
-  "h": 414,
+  "w": 440,
+  "h": 715,
   "healedTop": true,
-  "ax": 0.365,
+  "ax": 0.476,
   "face": [
    112,
    112
   ],
-  "padTop": 14
+  "tall": 1.12,
+  "drop": 8
  },
  "tetsudai": {
   "w": 333,

@@ -15,6 +15,17 @@ function answersOf(posts) {
   });
   return out;
 }
+// v16.24（#1517・#1519）：見ている本人が返した返事。サーバーの my_reply（いちばん早い返事）に、この画面で読めた返事も足す（送った直後・新着でも出る）
+var MINE_KINDS = { result: 1, ask: 1, relay: 1, relay_sum: 1 };
+function myReplies(posts) {
+  if (!S.viewer) return;
+  posts.forEach(function (p) {
+    if (!p.reply_to_id || (p.kind && !MINE_KINDS[p.kind])) return;
+    var k = relayReal(p) ? p.relay_from : p.author_id, t = postsById[p.reply_to_id];
+    if (!t || !(k === S.viewer || sameIs(k, S.viewer))) return;
+    if (!t.my_reply || p.id < t.my_reply) t.my_reply = p.id;
+  });
+}
 function answerAsk(opt) {
   var id = Number(opt.dataset.ask), o = opt.dataset.opt, ans = askAnswers[id];
   if (askSending[id]) return;   // 送っている間の二度押しは無視する
@@ -126,6 +137,8 @@ function msgHtml(p, prevTop) {
   foot += waitTags(p);
   if (p.via === 'outbox') foot += '<span class="tag nof" title="合言葉なしで、出待ち箱から届いた投稿だよ">箱</span>';
   if (sealed) foot += '<span class="tag nof posted">' + ICO.check + '載った</span>';
+  var mr = !me && p.my_reply && !(askAnswers[p.id] && askAnswers[p.id].id === p.my_reply) ? p.my_reply : 0;   // 選択肢の「答えたよ」と同じ返事なら出さない
+  if (mr) foot += '<button type="button" class="rep mine" data-goto="' + mr + '" aria-label="この投稿にあなたが返した返事 #' + mr + ' へ移る">' + ICO.check + '返したよ → <b>#' + mr + '</b></button><i class="mf-br" aria-hidden="true"></i>';   // 狭い画面では印だけの行にする
   var mw = myWait(p.id);
   if (mw) foot += '<button type="button" class="rep lat' + (laterOn(mw) ? ' on' : '') + '" data-later="' + p.id + '" aria-haspopup="dialog" aria-label="#' + p.id + ' をあとで返す' + (laterOn(mw) ? '（いまは ' + esc(jstHM(mw.later)) + ' まで）' : '') + '">' + ICO.clock + (laterOn(mw) ? 'あとで〜' + esc(jstHM(mw.later)) : 'あとで') + '</button>';
   if (S.rxReady) foot += '<button type="button" class="rep rxb" data-rxopen="' + p.id + '" aria-haspopup="true" aria-label="#' + p.id + ' ' + esc(name) + ' に反応する">' + RX_BTN + '反応</button>';
@@ -159,6 +172,7 @@ function renderFeed(o) {
   postsById = {};
   S.posts.forEach(function (p) { postsById[p.id] = p; });
   askAnswers = answersOf(S.posts);
+  myReplies(S.posts);
   var prevSeen = seenStates(key);   // v11：開いている間に「まだ」→「見た」になった札は、目がまばたきする
   feedin.style.paddingTop = '';
   if (!S.posts.length) feedin.innerHTML = '<p class="empty">' + (tidOf(key) ? 'まだ書き込みはないよ' : 'まだ投稿はないよ。最初のひとことをどうぞ') + '</p>';

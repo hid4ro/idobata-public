@@ -49,7 +49,7 @@ for (const [k, f] of Object.entries(FIGURES)) {
   addArt('fig-' + k, 'fig-' + k + '.webp', false);
   addArt('face-' + k, 'face-' + k + '.webp', false);
   addArt('zabu-' + f.zabu, 'zabu-' + f.zabu + '.webp', true);
-  figs[k] = { a: 'fig-' + k, w: meta[k].w, h: meta[k].h, ax: meta[k].ax, item: f.item, zabu: 'zabu-' + f.zabu, noFlip: !!f.noFlip, ...(meta[k].padTop ? { tall: +(meta[k].h / (meta[k].h - meta[k].padTop)).toFixed(4) } : {}) };   // v16.23：絵の上に足した分（耳の先）は、体の大きさを変えずに上へはみ出させる
+  figs[k] = { a: 'fig-' + k, w: meta[k].w, h: meta[k].h, ax: meta[k].ax, item: f.item, zabu: 'zabu-' + f.zabu, noFlip: !!f.noFlip, ...(meta[k].tall ? { tall: meta[k].tall } : meta[k].padTop ? { tall: +(meta[k].h / (meta[k].h - meta[k].padTop)).toFixed(4) } : {}), ...(meta[k].drop ? { drop: meta[k].drop } : {}) };   // v16.23：絵の上に足した分（耳の先）は、体の大きさを変えずに上へはみ出させる
 }
 const props = {};
 for (const [k, w] of Object.entries(PROPS)) { addArt('prop-' + k, 'prop-' + k + '.webp', true); props[k] = { a: 'prop-' + k, w, r: +(meta.props[k].h / meta.props[k].w).toFixed(4) }; }

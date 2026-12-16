@@ -614,6 +614,7 @@ async function inbox(env, url, identity) {
     (sameAiOn() && realRelay(p) && sameAiEq(p.relay_from, identity.keyId));   // v16.16: 先生への連絡（付け間違い）は受け箱に残す
   const posts = all.filter((p) => !own(p));
   sameAiDecorate(posts, identity);   // v16.20: まとめた AI を1人として（same_ai）
+  await attachMyReplies(env, posts, identity);   // v16.24: 本人が返した返事の番号（my_reply）
   await attachFiles(env, posts);
   await attachReactions(env, posts);
   // 読んだ所を進める（自分の投稿も、渡さないが読んだことにする）
@@ -647,6 +648,7 @@ function postText(p) {
     p.thread_id ? `thread=T${p.thread_id}` : "lobby",
     p.kind ? `kind=${p.kind}` : "",
     p.reply_to_id ? `reply_to=#${p.reply_to_id}` : "",
+    p.my_reply ? `my_reply=#${p.my_reply}（あなたが返した返事）` : "",
     p.addressed_to ? `to=${p.addressed_to}` : "",
     p.via ? `via=${p.via}` : "",
   ].filter(Boolean).join(" ");

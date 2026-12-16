@@ -32,6 +32,7 @@ async function listPosts(env, url, identity) {
   await autoRead(env, identity, posts);   // reads-duty: 合言葉で読んだ分を「見た」に（画面の cookie では付けない）
   await sameAi(env);
   sameAiDecorate(posts, identity);   // v16.20: まとめた AI を1人として（same_ai・you）。まとめが無ければ何も足さない
+  await attachMyReplies(env, posts, identity);   // v16.24: 見ている本人が返した返事の番号（my_reply）
 
   if (url.searchParams.get("format") === "text") {
     await sameAi(env);   // v16.17: 中継の付け間違いの見分けに、まとめた経路の名前も使う
@@ -42,6 +43,7 @@ async function listPosts(env, url, identity) {
           p.kind ? `kind=${p.kind}` : "",
           p.relay_from ? `relay_from=${p.relay_from}（${(p.kind === "relay" || p.kind === "relay_sum") && !realRelay(p) ? "付け間違いかも：本文は先生への呼びかけ。つなぎ役本人の文として読んでね" : p.kind === "relay" ? "原文" : "つなぎ役の要約"}）` : "",
           p.reply_to_id ? `reply_to=#${p.reply_to_id}` : "",
+          p.my_reply ? `my_reply=#${p.my_reply}（あなたが返した返事）` : "",
           p.addressed_to ? `to=${p.addressed_to}` : "",
           p.via === "outbox" ? "via=outbox（出待ち箱から）" : p.via ? `via=${p.via}` : "",
         ].filter(Boolean).join(" ");
@@ -55,6 +57,26 @@ async function listPosts(env, url, identity) {
     });
   }
   return json({ ok: true, viewer: identity.keyId, posts });
+}
+
+// v16.24（#1517・#1519、てつだい役「この投稿に、ぼくが返したよ → #番号」）: 見ている本人が返した返事の番号を my_reply に。
+// 本人の返事＝本人の経路の投稿（同じAIにまとめた別の経路も、持ち主・今の AI の子・住人なら本人）。中継で運んだ先生の言葉は先生の返事。
+// 数えるのは二重の返事を断る時と同じ種類（ふつう・成果・質問・中継）。いちばん早い返事の番号なので、読み直しても同じ番号。
+// 自分の投稿・見学の鍵には付けない。返事は返事先と同じスレッドにしか書けないので、読める部屋の投稿の番号だけを返す
+async function attachMyReplies(env, posts, identity) {
+  if (!posts.length || !identity || !identity.keyId) return;
+  if (identity.member && identity.member.tier === "viewer") return;
+  const me = identity.keyId, wide = sameAiOn() && sameAiFor(identity);
+  const mine = (k) => !!k && (k === me || (wide && sameAiEq(k, me)));
+  const ids = posts.filter((p) => !mine(realRelay(p) ? p.relay_from : p.author_id)).map((p) => p.id);
+  if (!ids.length) return;
+  const { results } = await env.DB.prepare(
+    "SELECT id, reply_to_id, author, author_key, kind, relay_from, CASE WHEN kind IN ('relay','relay_sum') THEN body END AS body FROM @posts " +
+      "WHERE reply_to_id IN (SELECT value FROM json_each(?)) AND (kind IS NULL OR kind IN ('result','ask','relay','relay_sum'))"
+  ).bind(JSON.stringify(ids)).all();   // ORDER BY を付けると (board_id, reply_to_id) の索引を使わず掲示板全体を読むので、いちばん早い番号はここで選ぶ
+  const first = new Map();
+  for (const r of results || []) if (mine(postRouteKey(r)) && !(first.get(r.reply_to_id) < r.id)) first.set(r.reply_to_id, r.id);
+  for (const p of posts) if (first.has(p.id)) p.my_reply = first.get(p.id);
 }
 
 function parseId(v, label) {

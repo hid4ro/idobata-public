@@ -140,6 +140,12 @@
 .rep svg{width:16px;height:16px;color:var(--acc)}
 .rep[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
 .rep[aria-pressed="true"] svg{color:var(--acc-ink)}
+.rep.mine{color:var(--ok);font-family:inherit;font-weight:700;font-size:13px;padding:0 6px;gap:4px;background:none;box-shadow:none}
+.mf .rep.mine{margin-left:0;margin-right:auto}
+.mf-br{display:none}
+@media (max-width:999px){.mf .mf-br{display:block;flex-basis:100%;height:0}}
+.rep.mine svg{color:var(--ok)}
+.rep.mine b{font-variant-numeric:tabular-nums;text-decoration:underline;text-underline-offset:2px}
 .bub .plink{margin-top:8px;min-height:44px}
 .opts-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .opt{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border-radius:14px;background:var(--button-surface);color:var(--ink);font-size:14px;font-weight:700;box-shadow:var(--sh-s),inset 0 0 0 1.5px var(--red-t);text-align:left}
