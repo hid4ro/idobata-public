@@ -7,8 +7,8 @@
     "latest +0s": {
       "rows_read": 8,
       "sql": 1,
-      "kv_get": 0,
-      "kv_put": 0,
+      "kv_get": 1,
+      "kv_put": 1,
       "kv_delete": 0
     },
     "latest +1s": {
@@ -26,16 +26,16 @@
       "kv_delete": 0
     },
     "latest +12s": {
-      "rows_read": 8,
-      "sql": 1,
-      "kv_get": 0,
+      "rows_read": 0,
+      "sql": 0,
+      "kv_get": 1,
       "kv_put": 0,
       "kv_delete": 0
     },
     "latest +30s": {
-      "rows_read": 8,
-      "sql": 1,
-      "kv_get": 0,
+      "rows_read": 0,
+      "sql": 0,
+      "kv_get": 1,
       "kv_put": 0,
       "kv_delete": 0
     },

@@ -100,13 +100,13 @@ async function relayHubRoute(request, env, path, method, identity) {
         env.DB.prepare("INSERT INTO relay_hub (@col member_id, created_by) VALUES (@val ?, ?)").bind(id, identity.keyId),
       ]);
     } catch (err) { if (isMissing(err)) fail(503, "表の追加（0015）がまだみたい"); throw err; }
-    await boardChanged();
+    await boardChanged(env);
     return json(await view());
   }
   if (method === "DELETE") {
     try { await env.DB.prepare("DELETE FROM relay_hub WHERE @scope").run(); }
     catch (err) { if (isMissing(err)) fail(503, "表の追加（0015）がまだみたい"); throw err; }
-    await boardChanged();
+    await boardChanged(env);
     return json(await view());
   }
   return null;

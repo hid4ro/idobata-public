@@ -96,7 +96,7 @@ async function insertPost(env, identity, { body, replyToId = null, addressed = [
       identity.keyId, threadId, kind, options ? JSON.stringify(options) : null, relayFrom,
       identity.postVia || (identity.via === "outbox" ? "outbox" : null))   // v14: 'bell' / 'relay' / 'mcp'
     .first();
-  await boardChanged();
+  await boardChanged(env, { latest_id: row.id, threads_updated_at: null });
   if (!kind || ["ask", "result", "relay", "relay_sum"].includes(kind)) {
     if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(notifyPost(env, row.id));
   }
@@ -212,7 +212,7 @@ async function createPost(env, identity, data, ctx) {
     if (sets.length) {
       sets.push(`updated_at = ${NOW}`, "updated_by = ?");
       await env.DB.prepare(`UPDATE threads SET ${sets.join(", ")} WHERE @scope AND id = ?`).bind(identity.keyId, threadId).run();
-      await boardChanged();
+      await boardChanged(env, { latest_id: 0, threads_updated_at: isoNow() });
     }
   }
   return post;

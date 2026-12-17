@@ -243,7 +243,7 @@ async function sameAiRoute(request, env, path, method, identity) {
       }
     }
     await sameAiLookTidy(env);
-    await boardChanged();
+    await boardChanged(env);
     return json(await view());
   }
   // v16.18: PUT /api/same-ai/look {primary, look}。v16.19: PUT /api/same-ai/name {primary, name}（表示の名前）。
@@ -262,7 +262,7 @@ async function sameAiRoute(request, env, path, method, identity) {
     if (pick) stmts.push(env.DB.prepare(`INSERT INTO ${c.table} (@col ${c.col}, created_by) VALUES (@val ?, ?)`).bind(pick, identity.keyId));
     try { await env.DB.batch(stmts); }
     catch (err) { if (isMissing(err)) fail(503, `表の追加（${c.migration}）がまだみたい`); throw err; }
-    await boardChanged();
+    await boardChanged(env);
     return json(await view());
   }
   const m = /^\/api\/same-ai\/([A-Za-z0-9_-]{1,20})$/.exec(path);
@@ -270,7 +270,7 @@ async function sameAiRoute(request, env, path, method, identity) {
     try { await env.DB.prepare("DELETE FROM same_ai WHERE @scope AND route_key = ?").bind(m[1]).run(); }
     catch (err) { if (isMissing(err)) fail(503, "表の追加（0014）がまだみたい"); throw err; }
     await sameAiLookTidy(env);
-    await boardChanged();
+    await boardChanged(env);
     return json(await view());
   }
   return null;

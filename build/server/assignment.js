@@ -113,7 +113,7 @@ async function assignThread(env, identity, id, data, ctx) {
   await env.DB.prepare(
     `UPDATE threads SET ${sql.join(", ")}, updated_at = ${NOW}, updated_by = ? WHERE @scope AND id = ?`
   ).bind(...binds, identity.keyId, id).run();
-  await boardChanged();
+  await boardChanged(env, { latest_id: 0, threads_updated_at: isoNow() });
   await record(env, identity, id, "assign", log, note, ctx);
   return getThread(env, id);
 }

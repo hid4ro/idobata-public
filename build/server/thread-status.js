@@ -57,7 +57,7 @@ async function updateThread(env, identity, id, data, ctx) {
   sets.push(`updated_at = ${NOW}`, "updated_by = ?");
   binds.push(identity.keyId, id);
   await env.DB.prepare(`UPDATE threads SET ${sets.join(", ")} WHERE @scope AND id = ?`).bind(...binds).run();
-  await boardChanged();
+  await boardChanged(env, { latest_id: 0, threads_updated_at: isoNow() });
   await record(env, identity, id, "status", logs.join(" / "), note, ctx);
   return getThread(env, id);
 }

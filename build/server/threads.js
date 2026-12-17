@@ -84,7 +84,7 @@ async function createThread(env, identity, data, ctx) {
   const row = await env.DB.prepare(
     `INSERT INTO threads (@col title, status, board_ref, created_by, updated_by) VALUES (@val ?, 'new', ?, ?, ?) RETURNING id`
   ).bind(title, boardRef, identity.keyId, identity.keyId).first();
-  await boardChanged();
+  await boardChanged(env, { latest_id: 0, threads_updated_at: isoNow() });
   const id = row.id;
 
   let post = null;

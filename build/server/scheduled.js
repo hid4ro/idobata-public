@@ -22,6 +22,9 @@
       catch (err) { console.error("idobata-board notify failed", err && err.message ? err.message : "unknown"); }
       if (push !== prev.push || mail !== prev.mail) await saveCron(env, { push, mail });
       // 投稿されなかった添付の片付けは10分に1回（毎分だと D1 と KV を無駄に叩くので）
+      if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 6) {
+        try { await refreshLatestMarker(env); } catch (err) { console.error("idobata-board latest marker refresh failed", err && err.message ? err.message : "unknown"); }
+      }
       if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 5) {
         try { await sweepOrphanFiles(env); } catch (err) { console.error("idobata-board file sweep failed", err && err.message ? err.message : "unknown"); }
       }
