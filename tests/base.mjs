@@ -39,7 +39,7 @@ for f in json.loads((folder/"fonts.json").read_text()):
     faces.setdefault(f["family"]+str(f["weight"]),set()).update(face.getBestCmap())
 print(json.dumps({k:[len(v),sha256(str(sorted(v)).encode()).hexdigest()] for k,v in faces.items()}))
 `]))
-assert.match(worker,/Worker v16(\.\d+)* — /)   // v16.28: 見出しに版の番号（v16.28）が入っても通す
+assert.match(worker,/Worker v16(\.\d+)* — /)   // v16.29: 見出しに版の番号（v16.28・v16.29）が入っても通す
 assert.doesNotMatch(worker,/demo-key-for-recording|publicOwner|forcePublic|demo-midori-leaf/)
 assert.ok(constant('PAGE_TAIL').includes('S.arujiWaits = tl.aruji_waits'))
 // Pin the board-scoped icon store and the reviewed S5 service worker even when recording.

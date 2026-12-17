@@ -77,6 +77,28 @@ async function computeWaits(env, nowMs, marker) {
   return { items, byPost, duty };
 }
 
+// v16.29: 7日分の投稿（本文なし）は、掲示板ごとのメモに持っておき、前に読んだ最後の番号より後ろだけを読み足す。
+// 投稿は消えず、番号・created_at・宛先・kind・返事先も変わらない（posts への UPDATE は notified_at だけ）ので、
+// 「前の分＋新しい分から、今の7日の境より古いものを外す」と、前の「created_at が7日以内を全部読む」と同じ行が同じ順で残る。
+// 7日の境は前と同じく D1 の時計で決める（表を読まない文なので読み取りは0行、siteDB で聞く）。5000件を超えたら前と同じ読み方に戻す。
+const WAIT_COLS = "id, author, author_key, addressed_to, thread_id, created_at, kind, relay_from, reply_to_id, CASE WHEN kind IN ('relay','relay_sum') THEN body END AS body";   // v16.16: 中継の付け間違いを見分けるため、中継の本文だけ
+async function waitRecent(env, top) {
+  const { cut } = await siteDB.prepare(`SELECT strftime('%Y-%m-%dT%H:%M:%SZ','now','-${WAIT_DAYS} days') AS cut`).first();   // 表を読まない文なので、掲示板の絞り込み（@表）は要らない
+  const old = memoStore.waitRecent;
+  if (old) {
+    const { results } = await env.DB.prepare("SELECT " + WAIT_COLS + " FROM @posts WHERE id > ? ORDER BY id LIMIT 5001").bind(old.top).all();
+    const rows = old.rows.filter(p => p.created_at > cut).concat(results.filter(p => p.created_at > cut));
+    if (results.length <= 5000 && rows.length <= 5000) {
+      memoStore.waitRecent = { top: results.length ? results.at(-1).id : old.top, rows };
+      return rows.slice();
+    }
+  }
+  const { results } = await env.DB.prepare("SELECT " + WAIT_COLS + " FROM @posts WHERE created_at > ? ORDER BY id LIMIT 5001").bind(cut).all();
+  // 次に読み足す起点は、読めた最後の番号と、見張りの最新番号（それより前の投稿は全部この読み取りで見えている）の大きい方。
+  memoStore.waitRecent = results.length <= 5000 ? { top: Math.max(top || 0, results.length ? results.at(-1).id : 0), rows: results } : null;
+  return results;
+}
+
 // 日付に索引がないので、7日分の走査で返事と雑談の材料も取る（本文なし）。
 // 番号が最新まで連続していれば後続の投稿が全部そろっている。穴・古い日付の
 // 書き込み・5000件超のときは従来の番号順の範囲を読む。別の部屋からの返信も有効。
@@ -88,10 +110,7 @@ async function buildWaits(env, duty, top) {
     "SELECT id, title, status, assignee, created_by, proposed_to, proposed_by, proposed_at, updated_at FROM @threads"
   ).all();
   const threadMap = new Map(threads.map(t => [t.id, t]));
-  const { results: recent } = await env.DB.prepare(
-    "SELECT id, author, author_key, addressed_to, thread_id, created_at, kind, relay_from, reply_to_id, CASE WHEN kind IN ('relay','relay_sum') THEN body END AS body FROM @posts " +   // v16.16: 中継の付け間違いを見分けるため、中継の本文だけ
-      `WHERE created_at > strftime('%Y-%m-%dT%H:%M:%SZ','now','-${WAIT_DAYS} days') ORDER BY id LIMIT 5001`
-  ).all();
+  const recent = await waitRecent(env, top);
   const complete = recent.length <= 5000;
   const rx = await waitReactions(env, complete && recent.length ? recent : null);
   const contiguous = complete && recent.length && top - recent[0].id + 1 === recent.length && recent.at(-1).id === top;

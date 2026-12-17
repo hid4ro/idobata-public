@@ -41,7 +41,7 @@
     },
     "waits +0s": {
       "rows_read": 1172,
-      "sql": 9,
+      "sql": 10,
       "kv_get": 0,
       "kv_put": 0,
       "kv_delete": 0
@@ -54,15 +54,15 @@
       "kv_delete": 0
     },
     "waits +4s": {
-      "rows_read": 1171,
-      "sql": 8,
+      "rows_read": 172,
+      "sql": 9,
       "kv_get": 0,
       "kv_put": 0,
       "kv_delete": 0
     },
     "threads +0s": {
       "rows_read": 3380,
-      "sql": 12,
+      "sql": 13,
       "kv_get": 0,
       "kv_put": 0,
       "kv_delete": 0
@@ -75,8 +75,8 @@
       "kv_delete": 0
     },
     "threads +4s": {
-      "rows_read": 1292,
-      "sql": 10,
+      "rows_read": 293,
+      "sql": 11,
       "kv_get": 0,
       "kv_put": 0,
       "kv_delete": 0
