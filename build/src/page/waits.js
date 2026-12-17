@@ -40,7 +40,7 @@ function waitRow(w, i, withTime) {
   var m = since(w.since), el = m == null ? '' : dur(m), st = mine ? null : seenState(w);   // 自分の待ちに「見た」は出さない
   var lt = lat ? '<span class="ltag">' + ICO.clock + 'あとで〜' + esc(jstHM(lat)) + '</span>' : '';
   var label = waiterNames(w) + 'が' + waitForText(w) + 'を待っている：' + w.what + (withTime ? '（' + hhmm(w.since) + 'から）' : '') + '・' + el +
-    (st ? '・' + seenAria(st) : '') + (lat ? '・あとで（' + jstHM(lat) + 'まで）' : '') + '。押すと' + (w.ref.post_id ? '#' + w.ref.post_id + ' へ' : placeText(w) + 'へ') + '移るよ';
+    (st ? '・' + seenAria(st) : '') + (lat ? '・あとで（' + jstHM(lat) + 'まで）' : '') + '。押すと' + (waitJump(w) ? '#' + waitJump(w) + ' へ' : placeText(w) + 'へ') + '移るよ';
   var ws = []; it.forEach(function (x) { if (!ws.some(function (y) { return y.keyId === x.waiter.keyId; })) ws.push(x.waiter); });
   var faces = ws.length > 1 ? '<span class="wstack">' + ws.slice(0, 2).map(function (x) { return av(x.keyId, 26, x.name); }).join('') + '</span>' : av(w.waiter.keyId, 26, w.waiter.name);
   var head = w.group ? (mine ? (hot ? '<span class="ytag">あなた待ち</span>' : lt) + '当番の返事待ち ' + it.length + '件' : '当番の' + esc(waitForText(w)) + 'を待つ ' + it.length + '件' + (lt ? ' ' + lt : ''))
@@ -156,10 +156,13 @@ document.addEventListener('click', function (e) {
   if (!e.target.closest('#boardowner-chip')) return;
   var list = boardownerWaits(); if (!list.length) return;
   var w = list[boardownerChipIdx % list.length]; boardownerChipIdx++;
-  var target = w.place && w.place.thread_id ? 'T' + w.place.thread_id : 'lobby';
-  if (!w.ref || !w.ref.post_id) S.tpanel = true;
-  goTo(target, { post: (w.ref && w.ref.post_id) || null, longFlash: true });
+  var target = w.place && w.place.thread_id ? 'T' + w.place.thread_id : 'lobby', post = waitJump(w);
+  if (!post) S.tpanel = true;
+  goTo(target, { post: post, longFlash: true });
 });
+// v16.38（オーナー #1943）：押した時に飛ぶ投稿。投稿の無い待ち（担当の提案・オーナー待ち）は、サーバーが付けた記録の投稿（jump）へ。
+// 無ければ今までどおりスレッドの札をひらく。同じ部屋にいても、その投稿まで流れを動かして光らせる
+function waitJump(w) { return (w.ref && w.ref.post_id) || w.jump || null; }
 // ふだんは 1 行（「待っている人 2件：てつだい役 → あなた・#15 ほか1件」）。押すと一覧がひらく。一覧の行を押すとその投稿へ
 function waitRefText(w) { return w.group ? '#' + w.items[0].ref.post_id + '〜#' + w.items[w.items.length - 1].ref.post_id : w.ref.post_id ? '#' + w.ref.post_id : placeText(w); }
 function renderBand() {
@@ -202,9 +205,9 @@ document.addEventListener('click', function (e) {
   if (!b) return;
   var key = b.dataset.wait, w = key[0] === 'b' ? bandWaits[Number(key.slice(1))] : key[0] === 's' ? stuckWaits[Number(key.slice(1))] : shownWaits[Number(key)];
   if (!w) return;
-  var target = w.place && w.place.thread_id ? 'T' + w.place.thread_id : 'lobby';
-  if (!w.ref.post_id) S.tpanel = true;
+  var target = w.place && w.place.thread_id ? 'T' + w.place.thread_id : 'lobby', post = waitJump(w);
+  if (!post) S.tpanel = true;
   if (key[0] === 'b') S.bandAll = false;
-  goTo(target, { post: w.ref.post_id || null, longFlash: true });
+  goTo(target, { post: post, longFlash: true });
 });
 

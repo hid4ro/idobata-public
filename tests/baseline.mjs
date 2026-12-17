@@ -23,7 +23,7 @@ export function compare(name, data) {
   const file = 'tests/baselines/'+name+'.json'
   const bytes = JSON.stringify(data,null,2)+'\n'
   if (process.argv.includes('--record')) {
-    assert.equal(sha(readFileSync('worker.js')), 'c80627dd40cde2fea749db2aebdf58335b5562d32f65a15db926d1e21d3c049d')
+    assert.equal(sha(readFileSync('worker.js')), '17819a9106d239819a202327969e3764291ae87e7ff4bc12b08cd722f73c6846')
     writeFileSync(file,bytes)
   } else {
     const old = readFileSync(file,'utf8')

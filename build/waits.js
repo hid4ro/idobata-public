@@ -189,6 +189,30 @@ async function buildWaits(env, duty, top) {
     }
   }
 
+  // v16.38（オーナー #1943）：投稿の無い待ち（担当の提案・オーナー待ち）にも、押した時に飛ぶ先の投稿（jump）を付ける。
+  // 提案はそのスレッドの一番新しい担当の記録（assign）、オーナー待ちは一番新しい状態の記録（status）か答え待ちの投稿（ask。これでもオーナー待ちになる）。
+  // 投稿は消えず後ろに足されるだけなので、7日分の手持ちに無い時だけそのスレッドを新しい方から1件読み、memoStore に覚えておく
+  // （次からは読まない。手持ちに新しい記録があればそちらが勝ち、覚えも進める）。ref.post_id は変えない（見た・あとで・外すは今までどおり）。
+  // 待ちになった時刻（提案の時刻・スレッドの更新時刻）が7日の内なら、その時の記録は手持ちにあるはずなので、無ければ読まずに「無し」。
+  const lastRec = new Map();
+  for (const p of recent) {
+    const kind = p.kind === "assign" ? "assign" : p.kind === "status" || p.kind === "ask" ? "asking" : null;
+    if (p.thread_id && kind) lastRec.set(p.thread_id + "|" + kind, p.id);
+  }
+  const jumpMemo = (memoStore.waitJump ||= new Map());
+  const fresh = Date.now() - WAIT_DAYS * DAY_MS + 3600e3;   // 時計のずれに1時間の余裕
+  const jumpOf = async (tid, kind, since) => {
+    const k = tid + "|" + kind, near = lastRec.get(k) || 0;
+    if (!jumpMemo.has(k) && !near) {
+      if (complete && Date.parse(since) > fresh) return null;
+      const row = await env.DB.prepare("SELECT id FROM @posts WHERE thread_id = ? AND kind IN (" + (kind === "assign" ? "'assign'" : "'status','ask'") + ") ORDER BY id DESC LIMIT 1").bind(tid).first();
+      jumpMemo.set(k, row ? row.id : 0);
+    }
+    const id = Math.max(near, jumpMemo.get(k) || 0);
+    jumpMemo.set(k, id);
+    return id || null;
+  };
+  const jumpField = (id) => (id ? { jump: id } : {});
   for (const t of threads) {
     if (t.status === "done" || (t.proposed_to == null && t.status !== "asking")) continue;
     const place = waitPlace(t.id, t.title);
@@ -197,6 +221,7 @@ async function buildWaits(env, duty, top) {
         kind: "proposal", waiter: waitWho(canon(t.proposed_by)), waiting_for: waitWho(canon(t.proposed_to)),
         what: `担当の提案（スレ『${waitTitle(t.title)}』）`, short: "担当の返事待ち",
         ref: { post_id: null, thread_id: t.id }, place, since: t.proposed_at || t.updated_at,
+        ...jumpField(await jumpOf(t.id, "assign", t.proposed_at || t.updated_at)),
       });
     }
     if (t.status === "asking" && !askThreads.has(t.id)) {
@@ -206,6 +231,7 @@ async function buildWaits(env, duty, top) {
           kind: "asking", waiter: waitWho(waiterKey), waiting_for: waitWho(OWNER_KEY),
           what: `${boardText("オーナー")}の答え（スレ『${waitTitle(t.title)}』）`, short: "OK待ち",
           ref: { post_id: null, thread_id: t.id }, place, since: t.updated_at,
+          ...jumpField(await jumpOf(t.id, "asking", t.updated_at)),
         });
       }
     }
@@ -306,11 +332,11 @@ async function listWaits(env, identity) {
   }
   return {
     ...(identity?.member ? { my_waits: items.filter(w => sameAiEq(w.waiting_for.keyId, identity.keyId) || hubKeys.has(w.waiting_for.keyId))
-      .map(({ kind, ref, place, since, waiting_for }) => ({ kind, ref, place, since, ...(hubKeys.has(waiting_for.keyId) ? { for: { keyId: waiting_for.keyId, name: hubKeys.get(waiting_for.keyId) } } : {}) })) } : {}),
+      .map(({ kind, ref, place, since, waiting_for, jump }) => ({ kind, ref, place, since, ...(jump ? { jump } : {}), ...(hubKeys.has(waiting_for.keyId) ? { for: { keyId: waiting_for.keyId, name: hubKeys.get(waiting_for.keyId) } } : {}) })) } : {}),
     waits: markSettle(identity, items.slice(0, WAIT_CAP), hubKeys), waits_total: items.length, waits_by_post: byPost,
     // 以前の改修#818：上部チップ用。40件の表示上限で切らず、オーナー待ちだけ全部返す
     [boardId === 1 ? "boardowner_waits" : "owner_waits"]: items.filter((w) => w.waiting_for.keyId === OWNER_KEY)
-      .map((w) => ({ kind: w.kind, ref: w.ref, place: w.place, since: w.since })),
+      .map((w) => ({ kind: w.kind, ref: w.ref, place: w.place, since: w.since, ...(w.jump ? { jump: w.jump } : {}) })),
     duty: duty && duty.today ? { ...duty.today, mode: duty.mode, next_switch_at: duty.next_switch_at } : null,
   };
 }
