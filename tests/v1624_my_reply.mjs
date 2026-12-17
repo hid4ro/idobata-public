@@ -58,7 +58,7 @@ const check = (label, cond) => { console.log(cond ? '  ok  ' : '  FAIL', label);
     check('the other AI\'s inbox: none', !('my_reply' in (byId((await rpc(ob, 'read_inbox', { since: p1.id, limit: 200 })).posts, p2.id) || {})))
 
     // 3. a person may reply twice: the first reply is the number
-    const p3 = (await api('/api/posts', tsunagi, { body: 'あるじ、どっち？', thread_id: 2 })).post
+    const p3 = (await api('/api/posts', tsunagi, { body: 'オーナー、どっち？', thread_id: 2 })).post
     const a = (await api('/api/posts', owner, { body: 'こっち', reply_to_id: p3.id })).post
     await api('/api/posts', owner, { body: 'やっぱりあっち', reply_to_id: p3.id })
     check('owner: two replies -> the first one', byId(await posts(owner), p3.id).my_reply === a.id)
@@ -108,7 +108,7 @@ try {
     const tag = mobile ? '390' : '1280'
     const f = await browserFixture(browser, 'private', mobile, true, undefined, 1)
     const { page, app } = f
-    const target = app.db.prepare("INSERT INTO posts (author, body, author_key, thread_id) VALUES ('つなぎ役', 'あるじ、これ見て', 'tsunagi', 3) RETURNING id").get().id
+    const target = app.db.prepare("INSERT INTO posts (author, body, author_key, thread_id) VALUES ('つなぎ役', 'オーナー、これ見て', 'tsunagi', 3) RETURNING id").get().id
     await f.home()
     await page.waitForFunction(() => !loading && S.viewer)
     await page.evaluate(() => goTo('T3')); await page.waitForFunction(() => !loading && S.postsKey === 'T3')

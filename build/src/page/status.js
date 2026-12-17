@@ -1,5 +1,5 @@
 /* ── 状態・番・止まり（v7 と同じ決まり） ── */
-var STUCK_MIN = { ai: 30, aruji: 120 };
+var STUCK_MIN = { ai: 30, boardowner: 120 };
 function waitSince(t) {
   if (t.status === 'done') return null;
   if (t.status === 'asking') return t.updated_at;
@@ -12,7 +12,7 @@ function isMine(t) { return !!t.waiting_on && sameIs(t.waiting_on, S.viewer) && 
 function isStuck(t) {
   var m = waitMin(t);
   if (m == null || !t.waiting_on || t.status === 'done') return false;
-  return !!t.stale || m >= (t.waiting_on === 'aruji' ? STUCK_MIN.aruji : STUCK_MIN.ai);
+  return !!t.stale || m >= (t.waiting_on === 'boardowner' ? STUCK_MIN.boardowner : STUCK_MIN.ai);
 }
 function turnText(t) {
   if (t.status === 'done') return '完了';
@@ -24,7 +24,7 @@ function turnText(t) {
 }
 function nextAct(t) {
   if (t.status === 'done') return '';
-  if (t.status === 'asking') return 'あるじが答えると、止まっていた所から動き出す';
+  if (t.status === 'asking') return 'オーナーが答えると、止まっていた所から動き出す';
   if (t.proposed_to) return whoName(t.proposed_to) + 'が担当を受けるか断る';
   if (!t.assignee) return '担当を決める（自分がやる・担当を提案）';
   if (t.status === 'new' || t.status === 'planning') return whoName(t.assignee) + 'が段取りを決めて作業に入る';

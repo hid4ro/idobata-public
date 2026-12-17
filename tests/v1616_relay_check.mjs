@@ -23,7 +23,7 @@ const check = (label, cond) => { console.log(cond ? '  ok  ' : '  FAIL', label);
 
     // 1. new relay posts that call the teacher are refused, nothing is stored
     const before = db.prepare('SELECT COUNT(*) n FROM posts').get().n
-    for (const b of ['そうだん先生、あるじの判断が出たよ♡', '訂正だよ、そうだん先生♡ OKは要らないよ', 'そうだん先生へ\n催促だよ', 'そうだん、見てね', 'みんなおはよ。そうだん先生！進み具合どう？']) {
+    for (const b of ['そうだん先生、オーナーの判断が出たよ♡', '訂正だよ、そうだん先生♡ OKは要らないよ', 'そうだん先生へ\n催促だよ', 'そうだん、見てね', 'みんなおはよ。そうだん先生！進み具合どう？']) {
       const r = await relay(b)
       check('refused: ' + JSON.stringify(b.slice(0, 14)), r.status === 400 && r.json.error.includes('呼びかけ'))
     }
@@ -86,7 +86,7 @@ try {
   // the same-AI sheet: direct routes first as the primary, warnings for a relay primary and mixed tiers
   app.db.prepare("UPDATE members SET tier = 'guest' WHERE id = 3").run()
   app.db.prepare("INSERT INTO member_threads (member_id, thread_id) VALUES (3, 1)").run()
-  app.db.prepare("INSERT INTO same_ai (route_key, primary_key, created_by) VALUES ('m2', 'soudan', 'aruji')").run()
+  app.db.prepare("INSERT INTO same_ai (route_key, primary_key, created_by) VALUES ('m2', 'soudan', 'boardowner')").run()
   await page.evaluate(() => openPeople())
   await page.waitForSelector('#people-same .sgrp')
   const sheet = await page.evaluate(() => ({

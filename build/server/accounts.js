@@ -126,7 +126,7 @@ async function verifySignup(request, token) {
   }
   if (!result || typeof result !== "object") {
     console.error("idobata-board turnstile no result", status);
-    // 状態コードだけ添える（あるじの画面から原因を分けるため。秘密の値は入らない）
+    // 状態コードだけ添える（オーナーの画面から原因を分けるため。秘密の値は入らない）
     fail(503, "本人確認につながらなかったよ。もう一度試してね" + (status ? "（" + status + "）" : ""));
   }
   if (result.success !== true) {

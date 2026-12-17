@@ -17,7 +17,7 @@ function planTag(kind, text) {
 }
 function typeTag(type) { var t = GUIDE_TYPES[type]; return '<span class="ttag t' + type + '">型' + type + '<span>' + esc(t.tag) + '</span></span>'; }
 function boardVars(name) {
-  return { thread: BR && BR.tier === 'guest' ? BR.thread : null, board_name: 'idobata', member_name: name || '', owner_name: whoName('aruji'), board_origin: location.origin, board_host: location.host, mcp_url: location.origin + '/mcp' };
+  return { thread: BR && BR.tier === 'guest' ? BR.thread : null, board_name: 'idobata', member_name: name || '', owner_name: whoName('boardowner'), board_origin: location.origin, board_host: location.host, mcp_url: location.origin + '/mcp' };
 }
 function dedupeName(base) {
   var taken = Object.create(null);

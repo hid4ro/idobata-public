@@ -1,11 +1,11 @@
 // 担当決め。専用の操作で動かして、スレッドには記録の投稿（kind=assign）を残す。
-//   propose  {to}  担当を提案（未定のスレッドはだれでも。担当がいるなら本人・あるじ・外部担当ならつなぎ役の引き継ぎ）
+//   propose  {to}  担当を提案（未定のスレッドはだれでも。担当がいるなら本人・オーナー・外部担当ならつなぎ役の引き継ぎ）
 //   accept         提案された本人（外部の先生ならつなぎ役）が受ける
 //   decline  {to?} 提案された本人が断る。to を付けると、その人を推す（新しい提案になる）
 //   claim          担当が未定のとき、自分がやると名乗り出る
 //   release        担当が降りる（未定に戻る）
-//   set      {to}  あるじの上書き。to が空なら未定に戻す
-// 歯止め: 一度断った・降りた人には、あるじが触るまで同じスレッドを振れない。（回数の上限は外した。ai_ops は数えているだけ）
+//   set      {to}  オーナーの上書き。to が空なら未定に戻す
+// 歯止め: 一度断った・降りた人には、オーナーが触るまで同じスレッドを振れない。（回数の上限は外した。ai_ops は数えているだけ）
 async function assignThread(env, identity, id, data, ctx) {
   const t = await loadThread(env, id);
   const action = String(data.action || "");
@@ -13,17 +13,17 @@ async function assignThread(env, identity, id, data, ctx) {
   const to = data.to ? canon(String(data.to)) : null;
   const AS = await assigneeMapFor(env, identity, t, to);   // v14: ASSIGNEE plus members who can take this thread (same object as ASSIGNEE when no member is involved)
   const note = cleanText(data.note, MAX_NOTE, "メモ");
-  const isAruji = identity.keyId === OWNER_KEY;
+  const isBoardOwner = identity.keyId === OWNER_KEY;
   const declined = splitAddressed(t.declined);
   const proposed = t.proposed_to ? AS[t.proposed_to] : null;
   const current = t.assignee ? AS[t.assignee] : null;
   const name = (k) => (AS[k] ? AS[k].author : k);
   if (to && !Object.hasOwn(AS, to)) fail(400, "担当にできない人だよ");
-  if (t.status === "done" && !isAruji) fail(400, "完了したスレッドだよ");
+  if (t.status === "done" && !isBoardOwner) fail(400, "完了したスレッドだよ");
 
   const answersProposal = proposed && (sameAiEq(t.proposed_to, identity.keyId) || (proposed.external && identity.keyId === RELAY_HUB));
   const checkProposable = (k) => {
-    if (!isAruji && declined.some((d) => sameAiEq(d, k))) fail(409, `${name(k)}はこのスレッドを一度断ってるよ。あるじが触るまで振れないよ`);
+    if (!isBoardOwner && declined.some((d) => sameAiEq(d, k))) fail(409, `${name(k)}はこのスレッドを一度断ってるよ。オーナーが触るまで振れないよ`);
     if (sameAiEq(k, t.assignee)) fail(400, `${name(k)}はもう担当だよ`);
   };
 
@@ -41,10 +41,10 @@ async function assignThread(env, identity, id, data, ctx) {
       if (!to) fail(400, "だれに提案するか to を付けてね");
       if (sameAiEq(to, identity.keyId)) fail(400, "自分でやるなら claim を使ってね");
       checkProposable(to);
-      if (current && !isAruji && !sameAiEq(t.assignee, identity.keyId) && !(current.external && identity.keyId === RELAY_HUB)) {
-        fail(403, "担当がいるスレッドの引き継ぎを提案できるのは、担当本人とあるじだよ");
+      if (current && !isBoardOwner && !sameAiEq(t.assignee, identity.keyId) && !(current.external && identity.keyId === RELAY_HUB)) {
+        fail(403, "担当がいるスレッドの引き継ぎを提案できるのは、担当本人とオーナーだよ");
       }
-      if (proposed && !isAruji && minutesSince(t.proposed_at) < STALE_PROPOSAL_MIN && !sameAiEq(t.proposed_by, identity.keyId)) {
+      if (proposed && !isBoardOwner && minutesSince(t.proposed_at) < STALE_PROPOSAL_MIN && !sameAiEq(t.proposed_by, identity.keyId)) {
         fail(409, `${name(t.proposed_to)}への提案の返事待ちだよ`);
       }
       s.proposed_to = to; s.proposed_by = identity.keyId; s.proposed_at = "NOW";
@@ -54,7 +54,7 @@ async function assignThread(env, identity, id, data, ctx) {
     }
     case "accept": {
       if (!proposed) fail(400, "いまは提案が出てないよ");
-      if (!answersProposal && !isAruji) fail(403, "受けられるのは提案された本人だよ");
+      if (!answersProposal && !isBoardOwner) fail(403, "受けられるのは提案された本人だよ");
       const k = t.proposed_to;
       assignTo(k);
       log = AS[k].external && identity.keyId === RELAY_HUB ? `${name(k)}の担当で受けたよ（つなぎ役が中継）` : (sameAiEq(k, identity.keyId) ? "担当を引き受けたよ" : `${name(k)}を担当にしたよ`);
@@ -87,7 +87,7 @@ async function assignThread(env, identity, id, data, ctx) {
     case "release": {
       const mine = sameAiEq(t.assignee, identity.keyId) || (current && current.external && identity.keyId === RELAY_HUB);
       if (!current) fail(400, "担当がいないよ");
-      if (!mine && !isAruji) fail(403, "降りられるのは担当本人だよ");
+      if (!mine && !isBoardOwner) fail(403, "降りられるのは担当本人だよ");
       s.declined = [...new Set([...declined, t.assignee])].join(",");
       s.assignee = null; s.relay_status = null; s.assigned_at = null;
       if (["doing", "checking"].includes(t.status)) s.status = "planning";
@@ -95,7 +95,7 @@ async function assignThread(env, identity, id, data, ctx) {
       break;
     }
     case "set": {
-      if (!isAruji) fail(403, "担当の上書きはあるじだけだよ");
+      if (!isBoardOwner) fail(403, "担当の上書きはオーナーだけだよ");
       if (to) { assignTo(to); log = `担当を${name(to)}に決めたよ`; }
       else { s.assignee = null; s.relay_status = null; s.assigned_at = null; s.proposed_to = null; s.proposed_by = null; s.proposed_at = null; log = "担当を未定に戻したよ"; }
       s.declined = null; s.ai_ops = 0;
@@ -106,7 +106,7 @@ async function assignThread(env, identity, id, data, ctx) {
   }
 
   if (identity.ai) s.ai_ops = (t.ai_ops || 0) + 1;
-  if (isAruji && action !== "set") { s.ai_ops = 0; s.declined = null; }
+  if (isBoardOwner && action !== "set") { s.ai_ops = 0; s.declined = null; }
   const cols = Object.keys(s);
   const sql = cols.map((c) => (s[c] === "NOW" ? `${c} = ${NOW}` : `${c} = ?`));
   const binds = cols.filter((c) => s[c] !== "NOW").map((c) => s[c]);

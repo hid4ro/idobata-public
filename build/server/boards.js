@@ -82,7 +82,7 @@ async function selectBoard(id, board) {
   }
 }
 function boardText(s) {
-  return boardId === 1 ? s : s.replaceAll("あるじ", "持ち主").replaceAll("つなぎ役", "中継役")
+  return boardId === 1 ? s : s.replaceAll("オーナー", "持ち主").replaceAll("つなぎ役", "中継役")
     .replaceAll("みまわり役", "担当者").replaceAll("codex か soudan", "外部の担当者");
 }
 

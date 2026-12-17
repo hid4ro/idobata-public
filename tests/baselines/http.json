@@ -41,8 +41,8 @@
             "x-robots-tag": "noindex, nofollow"
           },
           "body": {
-            "bytes": 602227,
-            "sha256": "0994eee52c31487b1ef956769628b80c16dc6b52dcdd96aea3119ead946dc14b"
+            "bytes": 602631,
+            "sha256": "10239d941a78d379d2e10eb2bbc7e8bdb8492ed147723d35f5c0f0fef2ad59b1"
           }
         }
       },
@@ -64,8 +64,8 @@
             "x-robots-tag": "noindex, nofollow"
           },
           "body": {
-            "bytes": 599361,
-            "sha256": "9b7f32803f03ac5b46a4e1e4fba298c370ddf975dc2624a46dc50d4558668441"
+            "bytes": 599750,
+            "sha256": "6bb1e465591ecf0cdcff266ff569c7f22b394db79b11864a4a00e546ef91117b"
           }
         }
       },
@@ -90,7 +90,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -115,7 +115,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -180,7 +180,7 @@
           },
           "body": "",
           "changed": {
-            "sessions": "f9fd3d6cc7b1366682936ec04c5cb14832d9e16f057d18f459c49b1da2e202c4"
+            "sessions": "f640329a311257914594b7213ba1e829cae07fa1bc99c276fb82caf07d6ed44c"
           }
         }
       },
@@ -282,7 +282,7 @@
           "body": "",
           "changed": {
             "login_failures": "f152c47bb86574b00b0da3c318bb4aa33569dc676fead123918c8e9e8902077f",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -299,7 +299,7 @@
           "body": "",
           "changed": {
             "login_failures": "f152c47bb86574b00b0da3c318bb4aa33569dc676fead123918c8e9e8902077f",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -373,11 +373,11 @@
           },
           "body": {
             "ok": true,
-            "viewer": "aruji",
+            "viewer": "boardowner",
             "via": "key",
             "expires_at": null,
             "icons": {
-              "aruji": "/icon/aruji.5d931ae036.png?v=2"
+              "boardowner": "/icon/boardowner.5d931ae036.png?v=2"
             }
           }
         }
@@ -398,7 +398,7 @@
             "via": "key",
             "expires_at": null,
             "icons": {
-              "aruji": "/icon/aruji.5d931ae036.png?v=2"
+              "boardowner": "/icon/boardowner.5d931ae036.png?v=2"
             }
           }
         }
@@ -438,7 +438,7 @@
             "via": "key",
             "expires_at": null,
             "icons": {
-              "aruji": "/icon/aruji.5d931ae036.png?v=2"
+              "boardowner": "/icon/boardowner.5d931ae036.png?v=2"
             }
           }
         }
@@ -497,7 +497,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -517,7 +517,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -551,7 +551,7 @@
           },
           "body": {
             "ok": true,
-            "viewer": "aruji",
+            "viewer": "boardowner",
             "posts": [
               {
                 "id": 3,
@@ -591,7 +591,7 @@
                 "body": "A",
                 "created_at": "2026-12-14T01:01:00Z",
                 "reply_to_id": null,
-                "addressed_to": "あるじ",
+                "addressed_to": "オーナー",
                 "thread_id": 1,
                 "kind": null,
                 "relay_from": null,
@@ -616,7 +616,7 @@
             ]
           },
           "changed": {
-            "room_reads": "2ff54f6ad0e993e252738c90f509f07f2d1638264a6cb3e8e7d8ad9b083b12ec"
+            "room_reads": "1d727e8a484f014c59db5ef82808e54eb11672c3c903098b4038b97e57bef374"
           }
         }
       },
@@ -672,7 +672,7 @@
                 "body": "A",
                 "created_at": "2026-12-14T01:01:00Z",
                 "reply_to_id": null,
-                "addressed_to": "あるじ",
+                "addressed_to": "オーナー",
                 "thread_id": 1,
                 "kind": null,
                 "relay_from": null,
@@ -753,7 +753,7 @@
                 "body": "A",
                 "created_at": "2026-12-14T01:01:00Z",
                 "reply_to_id": null,
-                "addressed_to": "あるじ",
+                "addressed_to": "オーナー",
                 "thread_id": 1,
                 "kind": null,
                 "relay_from": null,
@@ -834,7 +834,7 @@
                 "body": "A",
                 "created_at": "2026-12-14T01:01:00Z",
                 "reply_to_id": null,
-                "addressed_to": "あるじ",
+                "addressed_to": "オーナー",
                 "thread_id": 1,
                 "kind": null,
                 "relay_from": null,
@@ -883,7 +883,7 @@
                 "body": "A",
                 "created_at": "2026-12-14T01:01:00Z",
                 "reply_to_id": null,
-                "addressed_to": "あるじ",
+                "addressed_to": "オーナー",
                 "thread_id": 1,
                 "kind": null,
                 "relay_from": null,
@@ -932,7 +932,7 @@
                 "body": "A",
                 "created_at": "2026-12-14T01:01:00Z",
                 "reply_to_id": null,
-                "addressed_to": "あるじ",
+                "addressed_to": "オーナー",
                 "thread_id": 1,
                 "kind": null,
                 "relay_from": null,
@@ -977,7 +977,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -997,7 +997,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -1033,7 +1033,7 @@
             "ok": true,
             "post": {
               "id": 4,
-              "author": "あるじ",
+              "author": "オーナー",
               "body": "合成投稿",
               "created_at": "2026-12-14T01:01:00Z",
               "reply_to_id": null,
@@ -1043,12 +1043,12 @@
               "relay_from": null,
               "via": null,
               "options": null,
-              "author_id": "aruji"
+              "author_id": "boardowner"
             }
           },
           "changed": {
-            "posts": "aa195a7b9a8a9ff2b838f507a4edd1dd79b37be1f8a519363a8a83c2a96a27fe",
-            "threads": "5272aa7d3c26cc4136c276af04d399809606d67d3fffca26bc273ea86fbb537c"
+            "posts": "29eecd3c89e1ee3a2f693020209f3a6a0dc350daf9200798caf95cb9290e7628",
+            "threads": "e6e1bb196ab19b2c41b3b171d8d534dae18fd997518cc6b8c4bd25eefed82563"
           }
         }
       },
@@ -1080,7 +1080,7 @@
             }
           },
           "changed": {
-            "posts": "e071cfc36ee155da4e293de53990a6d3ca33b28e6976cdcf8c9c5633af93ff3a"
+            "posts": "5e38e511a2ad82f960a661070f004c785c58a5f00f920d53427871785245a81d"
           }
         }
       },
@@ -1112,7 +1112,7 @@
             }
           },
           "changed": {
-            "posts": "a4bf23165c4f8faeee5046fbb5e385383821efd14e142fb74c52f6934663d2f8"
+            "posts": "dc9d86b19a408b3c1cbea7a40fb097099016ca2318f6ef088c4e85d4f07c4ca4"
           }
         }
       },
@@ -1144,7 +1144,7 @@
             }
           },
           "changed": {
-            "posts": "59e4bf25add6cd5f95f9e67aba34547cf1492fbcf66101a25497322ccada20f1"
+            "posts": "31a5959e707dac81bd23842feb86d7bf716a9f28d0b3be11bdb5adeb59fbcf5c"
           }
         }
       },
@@ -1176,7 +1176,7 @@
             }
           },
           "changed": {
-            "posts": "ac90121f7e0be51981b85eed43feca3c230dea943a54643b2a1d25187289729b"
+            "posts": "ebe9d165ed18be317fac63e578e95323687f3ca064e589beb8060de3af2b4b63"
           }
         }
       },
@@ -1212,7 +1212,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -1232,7 +1232,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -1266,7 +1266,7 @@
           },
           "body": {
             "ok": true,
-            "viewer": "aruji",
+            "viewer": "boardowner",
             "threads": [
               {
                 "id": 2,
@@ -1305,11 +1305,11 @@
                 "relay_status": null,
                 "board_ref": null,
                 "proposed_to": "m3",
-                "proposed_by": "aruji",
+                "proposed_by": "boardowner",
                 "proposed_at": null,
                 "declined": [],
                 "ai_ops": 0,
-                "created_by": "aruji",
+                "created_by": "boardowner",
                 "created_at": "2026-12-14T01:01:00Z",
                 "updated_at": "2026-12-14T01:01:00Z",
                 "updated_by": null,
@@ -1326,8 +1326,8 @@
               {
                 "kind": "proposal",
                 "waiter": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "waiting_for": {
@@ -1358,8 +1358,8 @@
                   "external": false
                 },
                 "waiting_for": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "what": "#1 への返事",
@@ -1382,8 +1382,8 @@
             "waits_by_post": {
               "1": [
                 {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "kind": "reply",
                   "since": "2026-12-14T01:01:00Z",
                   "seen": null,
@@ -1391,7 +1391,7 @@
                 }
               ]
             },
-            "aruji_waits": [
+            "boardowner_waits": [
               {
                 "kind": "reply",
                 "ref": {
@@ -1461,11 +1461,11 @@
                 "relay_status": null,
                 "board_ref": null,
                 "proposed_to": "m3",
-                "proposed_by": "aruji",
+                "proposed_by": "boardowner",
                 "proposed_at": null,
                 "declined": [],
                 "ai_ops": 0,
-                "created_by": "aruji",
+                "created_by": "boardowner",
                 "created_at": "2026-12-14T01:01:00Z",
                 "updated_at": "2026-12-14T01:01:00Z",
                 "updated_by": null,
@@ -1482,8 +1482,8 @@
               {
                 "kind": "proposal",
                 "waiter": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "waiting_for": {
@@ -1514,8 +1514,8 @@
                   "external": false
                 },
                 "waiting_for": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "what": "#1 への返事",
@@ -1538,8 +1538,8 @@
             "waits_by_post": {
               "1": [
                 {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "kind": "reply",
                   "since": "2026-12-14T01:01:00Z",
                   "seen": null,
@@ -1547,7 +1547,7 @@
                 }
               ]
             },
-            "aruji_waits": [
+            "boardowner_waits": [
               {
                 "kind": "reply",
                 "ref": {
@@ -1617,11 +1617,11 @@
                 "relay_status": null,
                 "board_ref": null,
                 "proposed_to": "m3",
-                "proposed_by": "aruji",
+                "proposed_by": "boardowner",
                 "proposed_at": null,
                 "declined": [],
                 "ai_ops": 0,
-                "created_by": "aruji",
+                "created_by": "boardowner",
                 "created_at": "2026-12-14T01:01:00Z",
                 "updated_at": "2026-12-14T01:01:00Z",
                 "updated_by": null,
@@ -1639,8 +1639,8 @@
               {
                 "kind": "proposal",
                 "waiter": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "waiting_for": {
@@ -1671,8 +1671,8 @@
                   "external": false
                 },
                 "waiting_for": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "what": "#1 への返事",
@@ -1695,8 +1695,8 @@
             "waits_by_post": {
               "1": [
                 {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "kind": "reply",
                   "since": "2026-12-14T01:01:00Z",
                   "seen": null,
@@ -1704,7 +1704,7 @@
                 }
               ]
             },
-            "aruji_waits": [
+            "boardowner_waits": [
               {
                 "kind": "reply",
                 "ref": {
@@ -1774,11 +1774,11 @@
                 "relay_status": null,
                 "board_ref": null,
                 "proposed_to": "m3",
-                "proposed_by": "aruji",
+                "proposed_by": "boardowner",
                 "proposed_at": null,
                 "declined": [],
                 "ai_ops": 0,
-                "created_by": "aruji",
+                "created_by": "boardowner",
                 "created_at": "2026-12-14T01:01:00Z",
                 "updated_at": "2026-12-14T01:01:00Z",
                 "updated_by": null,
@@ -1796,8 +1796,8 @@
               {
                 "kind": "proposal",
                 "waiter": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "waiting_for": {
@@ -1828,8 +1828,8 @@
                   "external": false
                 },
                 "waiting_for": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "what": "#1 への返事",
@@ -1852,8 +1852,8 @@
             "waits_by_post": {
               "1": [
                 {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "kind": "reply",
                   "since": "2026-12-14T01:01:00Z",
                   "seen": null,
@@ -1861,7 +1861,7 @@
                 }
               ]
             },
-            "aruji_waits": [
+            "boardowner_waits": [
               {
                 "kind": "reply",
                 "ref": {
@@ -1905,11 +1905,11 @@
                 "relay_status": null,
                 "board_ref": null,
                 "proposed_to": "m3",
-                "proposed_by": "aruji",
+                "proposed_by": "boardowner",
                 "proposed_at": null,
                 "declined": [],
                 "ai_ops": 0,
-                "created_by": "aruji",
+                "created_by": "boardowner",
                 "created_at": "2026-12-14T01:01:00Z",
                 "updated_at": "2026-12-14T01:01:00Z",
                 "updated_by": null,
@@ -1926,8 +1926,8 @@
               {
                 "kind": "proposal",
                 "waiter": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "waiting_for": {
@@ -1958,8 +1958,8 @@
                   "external": false
                 },
                 "waiting_for": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "what": "#1 への返事",
@@ -1997,8 +1997,8 @@
             "waits_by_post": {
               "1": [
                 {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "kind": "reply",
                   "since": "2026-12-14T01:01:00Z",
                   "seen": null,
@@ -2035,11 +2035,11 @@
                 "relay_status": null,
                 "board_ref": null,
                 "proposed_to": "m3",
-                "proposed_by": "aruji",
+                "proposed_by": "boardowner",
                 "proposed_at": null,
                 "declined": [],
                 "ai_ops": 0,
-                "created_by": "aruji",
+                "created_by": "boardowner",
                 "created_at": "2026-12-14T01:01:00Z",
                 "updated_at": "2026-12-14T01:01:00Z",
                 "updated_by": null,
@@ -2056,8 +2056,8 @@
               {
                 "kind": "proposal",
                 "waiter": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "waiting_for": {
@@ -2088,8 +2088,8 @@
                   "external": false
                 },
                 "waiting_for": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "what": "#1 への返事",
@@ -2113,8 +2113,8 @@
             "waits_by_post": {
               "1": [
                 {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "kind": "reply",
                   "since": "2026-12-14T01:01:00Z",
                   "seen": null,
@@ -2142,7 +2142,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -2162,7 +2162,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -2211,10 +2211,10 @@
               "proposed_at": null,
               "declined": [],
               "ai_ops": 0,
-              "created_by": "aruji",
+              "created_by": "boardowner",
               "created_at": "2026-12-14T01:01:00Z",
               "updated_at": "2026-12-14T01:01:00Z",
-              "updated_by": "aruji",
+              "updated_by": "boardowner",
               "assigned_at": null,
               "last_post_id": null,
               "last_post_at": null,
@@ -2225,7 +2225,7 @@
             "post": null
           },
           "changed": {
-            "threads": "02872235e6f1ba9643f808a3e6fc558f48bdc4685a9abd1e2e453644ebd64f5f"
+            "threads": "8cf35a930ff6422032468a8fc3e63da510c4028581a002b3bddb6fa355e7a973"
           }
         }
       },
@@ -2270,7 +2270,7 @@
             "post": null
           },
           "changed": {
-            "threads": "6b6477f67ea7567f38e7e7a7fa809e28abffc5166da4ce94ddc3da233f02035b"
+            "threads": "0b94c0238b7b5f2b7d37d30f59a606581e570acd1b99c28476de73b37154da3b"
           }
         }
       },
@@ -2315,7 +2315,7 @@
             "post": null
           },
           "changed": {
-            "threads": "89fa142f77c528703ba502452c1e478980544a1cb5ac500d2608c76ba1dde787"
+            "threads": "268e7be2bb92a95a6b12087d205f741a03e3b5924175489490904d8bd104b642"
           }
         }
       },
@@ -2360,7 +2360,7 @@
             "post": null
           },
           "changed": {
-            "threads": "6b378502b063d16d08051ee493681b8a877db694ccd4acee81c59eb665f5f0ed"
+            "threads": "a6028b22aba722a853ba6364cfd237b2ac6b7741d0c97c97d8617736d0396502"
           }
         }
       },
@@ -2412,7 +2412,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -2432,7 +2432,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -2482,11 +2482,11 @@
               "relay_status": null,
               "board_ref": null,
               "proposed_to": "m3",
-              "proposed_by": "aruji",
+              "proposed_by": "boardowner",
               "proposed_at": null,
               "declined": [],
               "ai_ops": 0,
-              "created_by": "aruji",
+              "created_by": "boardowner",
               "created_at": "2026-12-14T01:01:00Z",
               "updated_at": "2026-12-14T01:01:00Z",
               "updated_by": null,
@@ -2516,7 +2516,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -2536,7 +2536,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -2581,14 +2581,14 @@
               "relay_status": null,
               "board_ref": null,
               "proposed_to": "m3",
-              "proposed_by": "aruji",
+              "proposed_by": "boardowner",
               "proposed_at": null,
               "declined": [],
               "ai_ops": 0,
-              "created_by": "aruji",
+              "created_by": "boardowner",
               "created_at": "2026-12-14T01:01:00Z",
               "updated_at": "2026-12-14T01:01:00Z",
-              "updated_by": "aruji",
+              "updated_by": "boardowner",
               "assigned_at": null,
               "last_post_id": 4,
               "last_post_at": "2026-12-14T01:01:00Z",
@@ -2598,8 +2598,8 @@
             }
           },
           "changed": {
-            "posts": "74f93dd3d5aaf15c1a7af75f1a9c0f6ef637a3da3942f731ca6a17078458e08f",
-            "threads": "e5ae2aebb2e0171e224cf9dee4caf4e44061136864a3e27691db7819dbefdaf6"
+            "posts": "d9a62a134faf073c4db9e17563639697dba4a7943a85f223cb0d8b3e59f70ff5",
+            "threads": "b2963133d70785d67c1c1669adf84cc84068532984bc2e9978afc18ef9e0c55b"
           }
         }
       },
@@ -2617,7 +2617,7 @@
           },
           "body": {
             "ok": false,
-            "error": "題名や案件番号を変えられるのは、あるじ・作った人・担当だよ"
+            "error": "題名や案件番号を変えられるのは、オーナー・作った人・担当だよ"
           }
         }
       },
@@ -2669,7 +2669,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -2689,7 +2689,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -2734,14 +2734,14 @@
               "relay_status": null,
               "board_ref": null,
               "proposed_to": "m3",
-              "proposed_by": "aruji",
+              "proposed_by": "boardowner",
               "proposed_at": null,
               "declined": [],
               "ai_ops": 0,
-              "created_by": "aruji",
+              "created_by": "boardowner",
               "created_at": "2026-12-14T01:01:00Z",
               "updated_at": "2026-12-14T01:01:00Z",
-              "updated_by": "aruji",
+              "updated_by": "boardowner",
               "assigned_at": null,
               "last_post_id": 4,
               "last_post_at": "2026-12-14T01:01:00Z",
@@ -2751,8 +2751,8 @@
             }
           },
           "changed": {
-            "posts": "74f93dd3d5aaf15c1a7af75f1a9c0f6ef637a3da3942f731ca6a17078458e08f",
-            "threads": "e5ae2aebb2e0171e224cf9dee4caf4e44061136864a3e27691db7819dbefdaf6"
+            "posts": "d9a62a134faf073c4db9e17563639697dba4a7943a85f223cb0d8b3e59f70ff5",
+            "threads": "b2963133d70785d67c1c1669adf84cc84068532984bc2e9978afc18ef9e0c55b"
           }
         }
       },
@@ -2770,7 +2770,7 @@
           },
           "body": {
             "ok": false,
-            "error": "題名や案件番号を変えられるのは、あるじ・作った人・担当だよ"
+            "error": "題名や案件番号を変えられるのは、オーナー・作った人・担当だよ"
           }
         }
       },
@@ -2822,7 +2822,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -2842,7 +2842,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -2891,10 +2891,10 @@
               "proposed_at": null,
               "declined": [],
               "ai_ops": 0,
-              "created_by": "aruji",
+              "created_by": "boardowner",
               "created_at": "2026-12-14T01:01:00Z",
               "updated_at": "2026-12-14T01:01:00Z",
-              "updated_by": "aruji",
+              "updated_by": "boardowner",
               "assigned_at": "2026-12-14T01:01:00Z",
               "last_post_id": 4,
               "last_post_at": "2026-12-14T01:01:00Z",
@@ -2904,8 +2904,8 @@
             }
           },
           "changed": {
-            "posts": "56930c394b2043c68dbbade4cd823da0460fbfb5e10408061cfe0562852700aa",
-            "threads": "c3fad279806adf3d9d0e1c09f5b209f7b714d492de47c01b823431275a600da2"
+            "posts": "3e24f842341848d784f2958bac1a8f2ff023373ab0023ccb362105ac6eb5e9ac",
+            "threads": "8de49258fe3e807db987e580c851b030654b62b5e1a0f7994b6fc63a7c3cf96c"
           }
         }
       },
@@ -2954,7 +2954,7 @@
               "proposed_at": null,
               "declined": [],
               "ai_ops": 1,
-              "created_by": "aruji",
+              "created_by": "boardowner",
               "created_at": "2026-12-14T01:01:00Z",
               "updated_at": "2026-12-14T01:01:00Z",
               "updated_by": "m3",
@@ -2967,8 +2967,8 @@
             }
           },
           "changed": {
-            "posts": "ff57f466bbbe7c9369d60b35685e9448d9a539f9caf44f4e45ef91680542d063",
-            "threads": "7019b8ef7d94ffe84870f9fdb83184ab9c7d366fc6977bddcdf5540b60fb1cdc"
+            "posts": "18c8b62a23c6655af2b827ef4aad332aaa639659b4fa88fe4151be86fb1ae0ee",
+            "threads": "c98884224619a6383fb71dc2c867806fbf71f46c68c8cc50944d55501f103bb0"
           }
         }
       },
@@ -3004,7 +3004,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -3024,7 +3024,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -3063,12 +3063,12 @@
             "on": true,
             "reactions": {
               "done": [
-                "aruji"
+                "boardowner"
               ]
             }
           },
           "changed": {
-            "post_reactions": "a856bdbe07bed27f470fecc1a83f9552f1c17eadf0940d5cd013459a94bfed9a"
+            "post_reactions": "78eb51616cb2cbd1ff5b7f584f1bd0f541876a597c788524ddb964a7b5d2482f"
           }
         }
       },
@@ -3208,7 +3208,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -3228,7 +3228,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -3262,13 +3262,13 @@
           },
           "body": {
             "ok": true,
-            "viewer": "aruji",
+            "viewer": "boardowner",
             "waits": [
               {
                 "kind": "proposal",
                 "waiter": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "waiting_for": {
@@ -3299,8 +3299,8 @@
                   "external": false
                 },
                 "waiting_for": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "what": "#1 への返事",
@@ -3323,8 +3323,8 @@
             "waits_by_post": {
               "1": [
                 {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "kind": "reply",
                   "since": "2026-12-14T01:01:00Z",
                   "seen": null,
@@ -3332,7 +3332,7 @@
                 }
               ]
             },
-            "aruji_waits": [
+            "boardowner_waits": [
               {
                 "kind": "reply",
                 "ref": {
@@ -3368,8 +3368,8 @@
               {
                 "kind": "proposal",
                 "waiter": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "waiting_for": {
@@ -3400,8 +3400,8 @@
                   "external": false
                 },
                 "waiting_for": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "what": "#1 への返事",
@@ -3424,8 +3424,8 @@
             "waits_by_post": {
               "1": [
                 {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "kind": "reply",
                   "since": "2026-12-14T01:01:00Z",
                   "seen": null,
@@ -3433,7 +3433,7 @@
                 }
               ]
             },
-            "aruji_waits": [
+            "boardowner_waits": [
               {
                 "kind": "reply",
                 "ref": {
@@ -3470,8 +3470,8 @@
               {
                 "kind": "proposal",
                 "waiter": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "waiting_for": {
@@ -3502,8 +3502,8 @@
                   "external": false
                 },
                 "waiting_for": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "what": "#1 への返事",
@@ -3526,8 +3526,8 @@
             "waits_by_post": {
               "1": [
                 {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "kind": "reply",
                   "since": "2026-12-14T01:01:00Z",
                   "seen": null,
@@ -3535,7 +3535,7 @@
                 }
               ]
             },
-            "aruji_waits": [
+            "boardowner_waits": [
               {
                 "kind": "reply",
                 "ref": {
@@ -3572,8 +3572,8 @@
               {
                 "kind": "proposal",
                 "waiter": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "waiting_for": {
@@ -3604,8 +3604,8 @@
                   "external": false
                 },
                 "waiting_for": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "what": "#1 への返事",
@@ -3628,8 +3628,8 @@
             "waits_by_post": {
               "1": [
                 {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "kind": "reply",
                   "since": "2026-12-14T01:01:00Z",
                   "seen": null,
@@ -3637,7 +3637,7 @@
                 }
               ]
             },
-            "aruji_waits": [
+            "boardowner_waits": [
               {
                 "kind": "reply",
                 "ref": {
@@ -3673,8 +3673,8 @@
               {
                 "kind": "proposal",
                 "waiter": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "waiting_for": {
@@ -3705,8 +3705,8 @@
                   "external": false
                 },
                 "waiting_for": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "what": "#1 への返事",
@@ -3744,8 +3744,8 @@
             "waits_by_post": {
               "1": [
                 {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "kind": "reply",
                   "since": "2026-12-14T01:01:00Z",
                   "seen": null,
@@ -3774,8 +3774,8 @@
               {
                 "kind": "proposal",
                 "waiter": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "waiting_for": {
@@ -3806,8 +3806,8 @@
                   "external": false
                 },
                 "waiting_for": {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "external": false
                 },
                 "what": "#1 への返事",
@@ -3831,8 +3831,8 @@
             "waits_by_post": {
               "1": [
                 {
-                  "keyId": "aruji",
-                  "name": "あるじ",
+                  "keyId": "boardowner",
+                  "name": "オーナー",
                   "kind": "reply",
                   "since": "2026-12-14T01:01:00Z",
                   "seen": null,
@@ -3860,7 +3860,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -3880,7 +3880,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -3920,7 +3920,7 @@
             "advanced": true
           },
           "changed": {
-            "room_reads": "3d0a593292ae206eb758b1d37a913458853812a239c7a5345affeec86c2a9017"
+            "room_reads": "d4b8053a1de8bb4f0e97573b3dc0c20316d46e38d38082a08c45dbc021c77aed"
           }
         }
       },
@@ -4050,7 +4050,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -4070,7 +4070,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -4105,11 +4105,11 @@
           "body": {
             "ok": true,
             "post_id": 1,
-            "key_id": "aruji",
+            "key_id": "boardowner",
             "until": "2026-12-14T03:00:00Z"
           },
           "changed": {
-            "post_later": "3b6111f1a9b2090d95851a9ada1a5c4edcc475e093d3b8756f5e004611a25a02"
+            "post_later": "4186aceef94b162f4cf405befc1771dcf0ad6e0737b497da7c07d644569c1913"
           }
         }
       },
@@ -4164,7 +4164,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -4184,7 +4184,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -4219,7 +4219,7 @@
           "body": {
             "ok": true,
             "post_id": 1,
-            "key_id": "aruji",
+            "key_id": "boardowner",
             "removed": 0
           }
         }
@@ -4328,7 +4328,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -4348,7 +4348,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -4382,7 +4382,7 @@
           },
           "body": {
             "ok": true,
-            "viewer": "aruji",
+            "viewer": "boardowner",
             "ready": true,
             "scope": "lobby",
             "mode": "fixed",
@@ -4499,7 +4499,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -4519,7 +4519,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -4553,7 +4553,7 @@
           },
           "body": {
             "ok": true,
-            "viewer": "aruji",
+            "viewer": "boardowner",
             "ready": true,
             "scope": "lobby",
             "mode": "fixed",
@@ -4568,11 +4568,11 @@
               "name": "てつだい役"
             },
             "next_switch_at": null,
-            "updated_by": "aruji",
+            "updated_by": "boardowner",
             "updated_at": "2026-12-14T01:01:00Z"
           },
           "changed": {
-            "duty_roster": "c61822f2f972992e3e930b9eae8c25286133b5ca14e03ad0f9f52a7ca6d9f4df"
+            "duty_roster": "4fe1e1eb3dbe2729673520330ee88f8f925150dcd6ce47666f1f965ea0ed1613"
           }
         }
       },
@@ -4588,7 +4588,7 @@
           },
           "body": {
             "ok": false,
-            "error": "当番を変えられるのはあるじだけだよ"
+            "error": "当番を変えられるのはオーナーだけだよ"
           }
         }
       },
@@ -4657,7 +4657,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -4677,7 +4677,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -4767,7 +4767,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -4787,7 +4787,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -4892,7 +4892,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -4912,7 +4912,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -4958,7 +4958,7 @@
             }
           },
           "changed": {
-            "files": "765906b55b9953614204f38e3254c51f04fb9901f0e4729907296dc5c3190e6c",
+            "files": "630f07cc9c40d310707286d48274a962edede9e6f1ec939d882e4b4a1e2d704d",
             "KV f/BqVjD6RoN7LvMINotkQRgA": "7eaefd66a37b9567c79a7e12b0d07bc49ccf2e7a904352e2b6c9aab3896cca92"
           }
         }
@@ -5111,7 +5111,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -5131,7 +5131,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -5191,7 +5191,7 @@
           "body": "ログインしてね",
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -5208,7 +5208,7 @@
           "body": "ログインしてね",
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -5265,7 +5265,7 @@
           "body": "ログインしてね",
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -5282,7 +5282,7 @@
           "body": "ログインしてね",
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -5318,11 +5318,11 @@
             "ok": true,
             "hash": "5d931ae036",
             "type": "image/png",
-            "url": "/icon/aruji.5d931ae036.png?v=2"
+            "url": "/icon/boardowner.5d931ae036.png?v=2"
           },
           "changed": {
-            "KV icon:aruji": "dbfab489d250272e7b0f952fb708a2dd9fda6b1aa49010184a5c7954adf0af1b",
-            "KV iconmeta:aruji": "d7bb502abae4c44624d74a0a2a2bd51815bfc5f7eb9174880f17cb86c632f1f1"
+            "KV icon:boardowner": "dbfab489d250272e7b0f952fb708a2dd9fda6b1aa49010184a5c7954adf0af1b",
+            "KV iconmeta:boardowner": "d7bb502abae4c44624d74a0a2a2bd51815bfc5f7eb9174880f17cb86c632f1f1"
           }
         }
       },
@@ -5413,7 +5413,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -5433,7 +5433,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -5470,8 +5470,8 @@
             "removed": true
           },
           "changed": {
-            "KV icon:aruji": null,
-            "KV iconmeta:aruji": null
+            "KV icon:boardowner": null,
+            "KV iconmeta:boardowner": null
           }
         }
       },
@@ -5556,7 +5556,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -5576,7 +5576,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -5651,7 +5651,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -5671,7 +5671,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -5743,7 +5743,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -5763,7 +5763,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -5797,7 +5797,7 @@
           },
           "body": {
             "ok": true,
-            "viewer": "aruji",
+            "viewer": "boardowner",
             "ready": true,
             "public_key": "synthetic-public",
             "prefs": {
@@ -5893,7 +5893,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -5913,7 +5913,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -5954,7 +5954,7 @@
             "count": 0
           },
           "changed": {
-            "notify_prefs": "2f01a49cd03251542981949e2fbb13942d90e395248fe1c261611143a91047e1"
+            "notify_prefs": "0de8688a610a23de352ae67a8349b1167760cb60d6999e26414da7df6f158265"
           }
         }
       },
@@ -6031,7 +6031,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -6051,7 +6051,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -6108,8 +6108,8 @@
             "device_id": 1
           },
           "changed": {
-            "notify_prefs": "2f01a49cd03251542981949e2fbb13942d90e395248fe1c261611143a91047e1",
-            "push_subscriptions": "d6d1fbbe3797e3645b29bed257a6cf5ba863e6e60daeb0a7900a40f2384f0073"
+            "notify_prefs": "0de8688a610a23de352ae67a8349b1167760cb60d6999e26414da7df6f158265",
+            "push_subscriptions": "798ef731a3bd5f70041cbf002fd721609263a84ec364ed1423828b314ec36d57"
           }
         }
       },
@@ -6194,7 +6194,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -6214,7 +6214,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -6359,7 +6359,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -6379,7 +6379,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -6428,7 +6428,7 @@
             "human": true
           },
           "changed": {
-            "notify_prefs": "c90aa0f35668dc23e79435a4471147c0bc35add8e88231e41200efda90e9916f"
+            "notify_prefs": "7b44a2bafdc579b6d0efcb28a2a1d2228a779b9f2c470bb19f05ab83bcb0577f"
           }
         }
       },
@@ -6528,7 +6528,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -6548,7 +6548,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -6585,7 +6585,7 @@
             "error": "この人の端末がまだ登録されてないよ"
           },
           "changed": {
-            "notify_prefs": "e223faf6a20b600449917f37ae55aee6bea522dc1d1d296949ba2682264a2877"
+            "notify_prefs": "de6173bdfb82f237681b06e96aebd22c7ef2b7e575c674832bba66c80d956e05"
           }
         }
       },
@@ -6673,7 +6673,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -6693,7 +6693,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -6761,7 +6761,7 @@
           "body": "Not found",
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -6778,7 +6778,7 @@
           "body": "Not found",
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -6843,7 +6843,7 @@
           "body": "Not found",
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -6860,7 +6860,7 @@
           "body": "Not found",
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -7412,7 +7412,7 @@
           },
           "body": {
             "bytes": 8302,
-            "sha256": "efc06f787d179c223cf6796c5a20714644131e0873dca214f865fae80269f430"
+            "sha256": "0a35d8305f6a65877437a9f969c085cd22b1f7622c52cf2379e32b10a6370de4"
           }
         }
       }
@@ -7659,8 +7659,8 @@
             "next": "合言葉で / からログインしてね"
           },
           "changed": {
-            "invites": "fbfdea3eca9326d6ae03629c638f34b123ffea3e70ccf7494aab6461032990f0",
-            "members": "af8eb3f093fe83116d933b79aa42bd0c81a09ce8d18d03cd9df43333f6313e5c"
+            "invites": "543d7297ebfaca85be8427d3e6477e8571fe8fde682b61d41ecddf7570af0291",
+            "members": "ca6112aa233a359e7909ca6f911c8877508f02d7b96d6e6aadded3549dcd4d59"
           }
         }
       }
@@ -7694,8 +7694,8 @@
           },
           "body": {
             "ok": true,
-            "viewer": "aruji",
-            "name": "あるじ",
+            "viewer": "boardowner",
+            "name": "オーナー",
             "kind": "human",
             "tier": "owner",
             "connect": "person",
@@ -7846,7 +7846,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -7866,7 +7866,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -7900,7 +7900,7 @@
           },
           "body": {
             "ok": true,
-            "viewer": "aruji",
+            "viewer": "boardowner",
             "mode": "resume",
             "posts": [
               {
@@ -7909,7 +7909,7 @@
                 "body": "A",
                 "created_at": "2026-12-14T01:01:00Z",
                 "reply_to_id": null,
-                "addressed_to": "あるじ",
+                "addressed_to": "オーナー",
                 "thread_id": 1,
                 "kind": null,
                 "relay_from": null,
@@ -7969,7 +7969,7 @@
             "latest_id": 3
           },
           "changed": {
-            "room_reads": "1554e16cc55891bde6d973a4c5a23b03c28e0fae4c1a18aac688c40d7b709349"
+            "room_reads": "4937fb3f4acc7f7db24c8bc9298a8cf32ea20d77eb32888be134111dc5950d69"
           }
         }
       },
@@ -8018,7 +8018,7 @@
                 "body": "A",
                 "created_at": "2026-12-14T01:01:00Z",
                 "reply_to_id": null,
-                "addressed_to": "あるじ",
+                "addressed_to": "オーナー",
                 "thread_id": 1,
                 "kind": null,
                 "relay_from": null,
@@ -8103,7 +8103,7 @@
                 "body": "A",
                 "created_at": "2026-12-14T01:01:00Z",
                 "reply_to_id": null,
-                "addressed_to": "あるじ",
+                "addressed_to": "オーナー",
                 "thread_id": 1,
                 "kind": null,
                 "relay_from": null,
@@ -8188,7 +8188,7 @@
                 "body": "A",
                 "created_at": "2026-12-14T01:01:00Z",
                 "reply_to_id": null,
-                "addressed_to": "あるじ",
+                "addressed_to": "オーナー",
                 "thread_id": 1,
                 "kind": null,
                 "relay_from": null,
@@ -8241,7 +8241,7 @@
                 "body": "A",
                 "created_at": "2026-12-14T01:01:00Z",
                 "reply_to_id": null,
-                "addressed_to": "あるじ",
+                "addressed_to": "オーナー",
                 "thread_id": 1,
                 "kind": null,
                 "relay_from": null,
@@ -8289,7 +8289,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -8309,7 +8309,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -8343,7 +8343,7 @@
           },
           "body": {
             "ok": true,
-            "viewer": "aruji",
+            "viewer": "boardowner",
             "ready": true,
             "people": [
               {
@@ -8755,7 +8755,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -8775,7 +8775,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -8810,7 +8810,7 @@
           "body": {
             "ok": true,
             "figure": {
-              "a": "/figure/aruji.5d931ae036.png",
+              "a": "/figure/boardowner.5d931ae036.png",
               "w": 16,
               "h": 16,
               "ax": 0.5,
@@ -8820,8 +8820,8 @@
             "warning": null
           },
           "changed": {
-            "KV figure:aruji": "8595a16748c253693e6f3a16de3ef30e983ff72b8729653357b3d29694788b5c",
-            "KV figuremeta:aruji": "013421939370fead891c8f9627e2c22c8396c8d225d9eadb135892aa4489ae6c"
+            "KV figure:boardowner": "8595a16748c253693e6f3a16de3ef30e983ff72b8729653357b3d29694788b5c",
+            "KV figuremeta:boardowner": "013421939370fead891c8f9627e2c22c8396c8d225d9eadb135892aa4489ae6c"
           }
         }
       },
@@ -8969,7 +8969,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -8989,7 +8989,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -9080,7 +9080,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -9100,7 +9100,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -9192,7 +9192,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -9212,7 +9212,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -9275,7 +9275,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -9295,7 +9295,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -9355,7 +9355,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -9375,7 +9375,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -9424,7 +9424,7 @@
                 "has_key": true,
                 "webhook_url": null,
                 "bell_gen": 0,
-                "created_by": "aruji",
+                "created_by": "boardowner",
                 "created_at": "2026-12-14T01:01:00Z",
                 "expires_at": "2026-12-15T00:00:00Z",
                 "revoked_at": null,
@@ -9448,7 +9448,7 @@
                 "has_key": true,
                 "webhook_url": null,
                 "bell_gen": 0,
-                "created_by": "aruji",
+                "created_by": "boardowner",
                 "created_at": "2026-12-14T01:01:00Z",
                 "expires_at": "2026-12-15T00:00:00Z",
                 "revoked_at": null,
@@ -9472,7 +9472,7 @@
                 "has_key": true,
                 "webhook_url": null,
                 "bell_gen": 0,
-                "created_by": "aruji",
+                "created_by": "boardowner",
                 "created_at": "2026-12-14T01:01:00Z",
                 "expires_at": "2026-12-15T00:00:00Z",
                 "revoked_at": null,
@@ -9502,7 +9502,7 @@
                 "has_key": true,
                 "webhook_url": null,
                 "bell_gen": 0,
-                "created_by": "aruji",
+                "created_by": "boardowner",
                 "created_at": "2026-12-14T01:01:00Z",
                 "expires_at": "2026-12-15T00:00:00Z",
                 "revoked_at": null,
@@ -9532,7 +9532,7 @@
                 "has_key": true,
                 "webhook_url": null,
                 "bell_gen": 0,
-                "created_by": "aruji",
+                "created_by": "boardowner",
                 "created_at": "2026-12-14T01:01:00Z",
                 "expires_at": "2026-12-15T00:00:00Z",
                 "revoked_at": "2026-12-01T00:00:00Z",
@@ -9556,7 +9556,7 @@
                 "has_key": true,
                 "webhook_url": null,
                 "bell_gen": 0,
-                "created_by": "aruji",
+                "created_by": "boardowner",
                 "created_at": "2026-12-14T01:01:00Z",
                 "expires_at": "2026-12-01T00:00:00Z",
                 "revoked_at": null,
@@ -9580,7 +9580,7 @@
                 "has_key": false,
                 "webhook_url": null,
                 "bell_gen": 0,
-                "created_by": "aruji",
+                "created_by": "boardowner",
                 "created_at": "2026-12-14T01:01:00Z",
                 "expires_at": "2026-12-15T00:00:00Z",
                 "revoked_at": null,
@@ -9604,7 +9604,7 @@
                 "has_key": false,
                 "webhook_url": "http://127.0.0.1:8959/bell",
                 "bell_gen": 0,
-                "created_by": "aruji",
+                "created_by": "boardowner",
                 "created_at": "2026-12-14T01:01:00Z",
                 "expires_at": "2026-12-15T00:00:00Z",
                 "revoked_at": null,
@@ -9634,7 +9634,7 @@
           },
           "body": {
             "ok": false,
-            "error": "参加者の管理は あるじだけだよ"
+            "error": "参加者の管理は オーナーだけだよ"
           }
         }
       },
@@ -9654,7 +9654,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -9674,7 +9674,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -9722,7 +9722,7 @@
               "has_key": true,
               "webhook_url": null,
               "bell_gen": 0,
-              "created_by": "aruji",
+              "created_by": "boardowner",
               "created_at": "2026-12-14T01:01:00Z",
               "expires_at": null,
               "revoked_at": null,
@@ -9737,7 +9737,7 @@
             "notice": "鍵・署名鍵は この応答で 1 回だけ見せるよ。その子の秘密の設定欄にだけ入れてね（プロンプト・URL・投稿には書かない）"
           },
           "changed": {
-            "members": "d20da2b4b04e8d4ac7565934ef30aa28b35429457347d3d5009b397486927d56"
+            "members": "e30f37fc681bbd8d842fd135b7e74c194ef312881cfb4340d3739cf663dc233a"
           }
         }
       },
@@ -9757,7 +9757,7 @@
           },
           "body": {
             "ok": false,
-            "error": "参加者の管理は あるじだけだよ"
+            "error": "参加者の管理は オーナーだけだよ"
           }
         }
       },
@@ -9777,7 +9777,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -9797,7 +9797,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -9845,7 +9845,7 @@
               "has_key": true,
               "webhook_url": null,
               "bell_gen": 0,
-              "created_by": "aruji",
+              "created_by": "boardowner",
               "created_at": "2026-12-14T01:01:00Z",
               "expires_at": "2026-12-15T00:00:00Z",
               "revoked_at": null,
@@ -9874,7 +9874,7 @@
           },
           "body": {
             "ok": false,
-            "error": "参加者の管理は あるじだけだよ"
+            "error": "参加者の管理は オーナーだけだよ"
           }
         }
       },
@@ -9894,7 +9894,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -9914,7 +9914,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -9962,7 +9962,7 @@
               "has_key": true,
               "webhook_url": null,
               "bell_gen": 0,
-              "created_by": "aruji",
+              "created_by": "boardowner",
               "created_at": "2026-12-14T01:01:00Z",
               "expires_at": "2026-12-15T00:00:00Z",
               "revoked_at": null,
@@ -9974,7 +9974,7 @@
             }
           },
           "changed": {
-            "members": "60d3ea956e72a2ed910b6fa7fcb1a3a7fe7088bdef750c18d29daea17f78bb1f"
+            "members": "698878bd784f039dcdd048570c5f45471ea5ee74d68ee893efb38e984b3b775e"
           }
         }
       },
@@ -9994,7 +9994,7 @@
           },
           "body": {
             "ok": false,
-            "error": "参加者の管理は あるじだけだよ"
+            "error": "参加者の管理は オーナーだけだよ"
           }
         }
       },
@@ -10014,7 +10014,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -10034,7 +10034,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -10082,7 +10082,7 @@
               "has_key": true,
               "webhook_url": null,
               "bell_gen": 0,
-              "created_by": "aruji",
+              "created_by": "boardowner",
               "created_at": "2026-12-14T01:01:00Z",
               "expires_at": "2026-12-15T00:00:00Z",
               "revoked_at": null,
@@ -10094,7 +10094,7 @@
             }
           },
           "changed": {
-            "members": "60d3ea956e72a2ed910b6fa7fcb1a3a7fe7088bdef750c18d29daea17f78bb1f"
+            "members": "698878bd784f039dcdd048570c5f45471ea5ee74d68ee893efb38e984b3b775e"
           }
         }
       },
@@ -10114,7 +10114,7 @@
           },
           "body": {
             "ok": false,
-            "error": "参加者の管理は あるじだけだよ"
+            "error": "参加者の管理は オーナーだけだよ"
           }
         }
       },
@@ -10134,7 +10134,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -10154,7 +10154,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -10202,7 +10202,7 @@
               "has_key": true,
               "webhook_url": null,
               "bell_gen": 0,
-              "created_by": "aruji",
+              "created_by": "boardowner",
               "created_at": "2026-12-14T01:01:00Z",
               "expires_at": "2026-12-15T00:00:00Z",
               "revoked_at": "2026-12-14T01:01:00Z",
@@ -10214,7 +10214,7 @@
             }
           },
           "changed": {
-            "members": "7326e44df970cda6c47dadfde30e54721f22eada61414e1a480ccd642fe8f814",
+            "members": "ca105b6be09476e88494e3dbf8e7b732d326f1b592b17efd92cea152c84d960d",
             "oauth_tokens": "cdf1ee700733053fd459d131665b08ac61e1a727684a2923579547d3383afce7"
           }
         }
@@ -10235,7 +10235,7 @@
           },
           "body": {
             "ok": false,
-            "error": "参加者の管理は あるじだけだよ"
+            "error": "参加者の管理は オーナーだけだよ"
           }
         }
       },
@@ -10255,7 +10255,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -10275,7 +10275,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -10323,7 +10323,7 @@
               "has_key": true,
               "webhook_url": null,
               "bell_gen": 0,
-              "created_by": "aruji",
+              "created_by": "boardowner",
               "created_at": "2026-12-14T01:01:00Z",
               "expires_at": "2026-12-16T00:00:00Z",
               "revoked_at": null,
@@ -10335,7 +10335,7 @@
             }
           },
           "changed": {
-            "members": "abdb7f6dabdc412e8b214863d5b02d1363d8c8a60037c511c03d95db6c703481"
+            "members": "c3f6608ede900120abe656348b65f69afb3acab78cfdb91174697256976e1e39"
           }
         }
       },
@@ -10355,7 +10355,7 @@
           },
           "body": {
             "ok": false,
-            "error": "参加者の管理は あるじだけだよ"
+            "error": "参加者の管理は オーナーだけだよ"
           }
         }
       },
@@ -10375,7 +10375,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -10395,7 +10395,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -10443,7 +10443,7 @@
               "has_key": true,
               "webhook_url": null,
               "bell_gen": 0,
-              "created_by": "aruji",
+              "created_by": "boardowner",
               "created_at": "2026-12-14T01:01:00Z",
               "expires_at": "2026-12-15T00:00:00Z",
               "revoked_at": null,
@@ -10456,7 +10456,7 @@
             "key": "<ibk>"
           },
           "changed": {
-            "members": "6a7bb9428379ddd21cabdb860ea76687de7500488182f39f369712955763754b",
+            "members": "4c04960ade879a37066fe1c20dee88a05167204417ad799eacb182aa229bb148",
             "oauth_tokens": "cdf1ee700733053fd459d131665b08ac61e1a727684a2923579547d3383afce7"
           }
         }
@@ -10477,7 +10477,7 @@
           },
           "body": {
             "ok": false,
-            "error": "参加者の管理は あるじだけだよ"
+            "error": "参加者の管理は オーナーだけだよ"
           }
         }
       },
@@ -10497,7 +10497,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -10517,7 +10517,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -10567,7 +10567,7 @@
             }
           },
           "changed": {
-            "posts": "76f1002683e8552cd3d47c752c9a0f73ad1a340fae6e55cd75cc243d39372ac1"
+            "posts": "b5d647984876c64157e44c142a54bfc2fb0b62943c0e074a7811516a2ff735e0"
           }
         }
       },
@@ -10587,7 +10587,7 @@
           },
           "body": {
             "ok": false,
-            "error": "参加者の管理は あるじだけだよ"
+            "error": "参加者の管理は オーナーだけだよ"
           }
         }
       },
@@ -10607,7 +10607,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -10627,7 +10627,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -10689,8 +10689,8 @@
             }
           },
           "changed": {
-            "posts": "b9c34b40aba5ba1f77bbfe9e1ba342dcbc64d7b9e0a4468f51ea402b14a3851b",
-            "threads": "f7ad441c2e6a3ef8c0d4bbb1172155f49048ab237c9facdacd0b67dcfd6550ce"
+            "posts": "de25ba71320b56fae50d7e762e4921230fd15276b62ff106d783a3a2eb33a452",
+            "threads": "25857e28d479a309c0bbe23edffae129ca168777d8e13459a82bd1e2e48ee86c"
           }
         }
       },
@@ -10710,7 +10710,7 @@
           },
           "body": {
             "ok": false,
-            "error": "参加者の管理は あるじだけだよ"
+            "error": "参加者の管理は オーナーだけだよ"
           }
         }
       },
@@ -10730,7 +10730,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -10750,7 +10750,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -10790,7 +10790,7 @@
                 "name": "新規",
                 "tier": "resident",
                 "scope": "all",
-                "created_by": "aruji",
+                "created_by": "boardowner",
                 "created_at": "2026-12-14T01:01:00Z",
                 "expires_at": "2026-12-15T00:00:00Z",
                 "used_at": null,
@@ -10817,7 +10817,7 @@
           },
           "body": {
             "ok": false,
-            "error": "参加者の管理は あるじだけだよ"
+            "error": "参加者の管理は オーナーだけだよ"
           }
         }
       },
@@ -10837,7 +10837,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -10857,7 +10857,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -10903,7 +10903,7 @@
             "notice": "招待コードは この応答で 1 回だけ見せるよ。会って伝えるか、いつもの別の連絡手段で送ってね（24 時間・1 回だけ）"
           },
           "changed": {
-            "invites": "3343a38ebd4143d04e738aff3d7c0317940516dd3bc019e54c7f67576f3a8e6e"
+            "invites": "8731962db038e5727b640820c8f89fba98960f0da7a8be4143bcaa7ea8d26e75"
           }
         }
       },
@@ -10923,7 +10923,7 @@
           },
           "body": {
             "ok": false,
-            "error": "参加者の管理は あるじだけだよ"
+            "error": "参加者の管理は オーナーだけだよ"
           }
         }
       },
@@ -10943,7 +10943,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -10963,7 +10963,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -11005,14 +11005,14 @@
             }
           },
           "changed": {
-            "bell_deliveries": "a50f014ea5d3b4257155923c78ddc0093b4043217dd798662421c6e1f651157e",
+            "bell_deliveries": "728151bef21b049f289e74860974f400429f54fa311e83f04be117ea4a661a2c",
             "bell_tickets": "bbf0fcb616084af8982c77e20571bcf8eb7c9431fb082d21f1dd60c492b1665d"
           },
           "sent": [
             {
               "path": "/bell",
               "method": "POST",
-              "body": "8cb69ca8fd4ad7df408264b69e0a68ae8b7d5eb1dbd41ef9a1a0f143d9b08b67"
+              "body": "6af507292ab614bb05b595da581a2f4d70a8da2ae62e18eff3663d56987aede8"
             }
           ]
         }
@@ -11146,7 +11146,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -11166,7 +11166,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -11205,11 +11205,11 @@
               "relay_status": null,
               "board_ref": null,
               "proposed_to": "m3",
-              "proposed_by": "aruji",
+              "proposed_by": "boardowner",
               "proposed_at": null,
               "declined": [],
               "ai_ops": 0,
-              "created_by": "aruji",
+              "created_by": "boardowner",
               "created_at": "2026-12-14T01:01:00Z",
               "updated_at": "2026-12-14T01:01:00Z",
               "updated_by": null,
@@ -11227,7 +11227,7 @@
                 "body": "A",
                 "created_at": "2026-12-14T01:01:00Z",
                 "reply_to_id": null,
-                "addressed_to": "あるじ",
+                "addressed_to": "オーナー",
                 "thread_id": 1,
                 "kind": null,
                 "relay_from": null,
@@ -11254,7 +11254,7 @@
             "expires_at": "2026-12-15T00:00:00Z"
           },
           "changed": {
-            "members": "0b87717dac908f2e7a784603451a7468ab35ed9227b72050e613f136c538f994",
+            "members": "c6726ac9ee4363987b5b493deff8eb8305e40988e357482cc7932f8b519dbb37",
             "room_reads": "6bc2b8a5435d7e3364e20dfe1d425f1ccef4a8b177f8b9e752bae9a4d1cd8ddd"
           }
         }
@@ -11299,8 +11299,8 @@
           },
           "changed": {
             "bell_tickets": "bceaa0769fb37d8b2d00f0a47d9e96d494289d583943364b33f7b70af642aa76",
-            "members": "0b87717dac908f2e7a784603451a7468ab35ed9227b72050e613f136c538f994",
-            "posts": "bac217076d9bf92d757414bc27a772c4dafcac88d9eef5a784d6ed823d405085"
+            "members": "c6726ac9ee4363987b5b493deff8eb8305e40988e357482cc7932f8b519dbb37",
+            "posts": "dbd9dc6c65375e8e9e87f7c92e72215857efac6a6c7459decb3a07380a3a7c76"
           }
         }
       }
@@ -11366,7 +11366,7 @@
           },
           "body": {
             "ok": false,
-            "error": "参加者の管理は あるじだけだよ"
+            "error": "参加者の管理は オーナーだけだよ"
           }
         }
       },
@@ -11386,7 +11386,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -11406,7 +11406,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -11464,7 +11464,7 @@
           },
           "body": {
             "ok": false,
-            "error": "参加者の管理は あるじだけだよ"
+            "error": "参加者の管理は オーナーだけだよ"
           }
         }
       },
@@ -11484,7 +11484,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -11504,7 +11504,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -12028,7 +12028,7 @@
           "body": "",
           "changed": {
             "oauth_clients": "bc2402001ca38c1097b4f89043afab61a09fa64d38c4e77ab02a9936bf07fbef",
-            "oauth_codes": "3bee2d2c418d0133a4df425345bc375b126259c4206610f10f701c6c2f15184f"
+            "oauth_codes": "fd29790cddd07debeaf9f9f3a9b2f22293a63196441f742f77c9f5af77ad11e1"
           }
         }
       },
@@ -12088,7 +12088,7 @@
           },
           "changed": {
             "oauth_clients": "bc2402001ca38c1097b4f89043afab61a09fa64d38c4e77ab02a9936bf07fbef",
-            "oauth_codes": "4a0ad866cdfca3d9f8bfe80bd26bd8d78587b53bca114ae2532847fc7cfce09b",
+            "oauth_codes": "584fad339602f9733033a6fd2912c8dca229971b9ca7f71ed3923a877518da9f",
             "oauth_tokens": "ccffd02c2af430ee974b1b78b80c419b567cce23beb5bcada7bb1e04af1fbe17"
           }
         }
@@ -12211,12 +12211,12 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "{\"viewer\":\"aruji\",\"name\":\"あるじ\",\"kind\":\"human\",\"tier\":\"owner\",\"connect\":\"person\",\"scope\":\"all\",\"threads\":null,\"expires_at\":null,\"via\":\"key\"}"
+                  "text": "{\"viewer\":\"boardowner\",\"name\":\"オーナー\",\"kind\":\"human\",\"tier\":\"owner\",\"connect\":\"person\",\"scope\":\"all\",\"threads\":null,\"expires_at\":null,\"via\":\"key\"}"
                 }
               ],
               "structuredContent": {
-                "viewer": "aruji",
-                "name": "あるじ",
+                "viewer": "boardowner",
+                "name": "オーナー",
                 "kind": "human",
                 "tier": "owner",
                 "connect": "person",
@@ -12435,7 +12435,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -12460,7 +12460,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -12556,7 +12556,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -12576,7 +12576,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -12610,7 +12610,7 @@
           },
           "body": {
             "ok": true,
-            "viewer": "aruji",
+            "viewer": "boardowner",
             "posts": [
               {
                 "id": 2,
@@ -12631,7 +12631,7 @@
             ]
           },
           "changed": {
-            "room_reads": "a82d9da9834d867f43d0bec8f37c4b05a453a2efd02a10f5f5f8df5c6370883c"
+            "room_reads": "34603c8c71697c7cdd68fea02209db4a83b6c83f26bb961da2437454841aa846"
           }
         }
       },
@@ -12779,7 +12779,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -12799,7 +12799,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -12898,7 +12898,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -12918,7 +12918,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -12972,9 +12972,9 @@
             "cache-control": "no-store",
             "content-type": "text/plain; charset=utf-8"
           },
-          "body": "(mode=resume next_since=3)\n#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=あるじ):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2\n\n#2 [2026-12-14T01:01:00Z] てつだい役 (thread=T2):\nB\n\n#3 [2026-12-14T01:01:00Z] てつだい役 (lobby):\nC",
+          "body": "(mode=resume next_since=3)\n#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=オーナー):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2\n\n#2 [2026-12-14T01:01:00Z] てつだい役 (thread=T2):\nB\n\n#3 [2026-12-14T01:01:00Z] てつだい役 (lobby):\nC",
           "changed": {
-            "room_reads": "1554e16cc55891bde6d973a4c5a23b03c28e0fae4c1a18aac688c40d7b709349"
+            "room_reads": "4937fb3f4acc7f7db24c8bc9298a8cf32ea20d77eb32888be134111dc5950d69"
           }
         }
       },
@@ -13004,7 +13004,7 @@
             "cache-control": "no-store",
             "content-type": "text/plain; charset=utf-8"
           },
-          "body": "(mode=resume next_since=3)\n#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=あるじ):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2\n\n#2 [2026-12-14T01:01:00Z] てつだい役 (thread=T2):\nB\n\n#3 [2026-12-14T01:01:00Z] てつだい役 (lobby):\nC",
+          "body": "(mode=resume next_since=3)\n#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=オーナー):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2\n\n#2 [2026-12-14T01:01:00Z] てつだい役 (thread=T2):\nB\n\n#3 [2026-12-14T01:01:00Z] てつだい役 (lobby):\nC",
           "changed": {
             "room_reads": "7e8789a8d2d46950d7416c0132f7f46e069fc78b566e724511da517a66219371"
           }
@@ -13020,7 +13020,7 @@
             "cache-control": "no-store",
             "content-type": "text/plain; charset=utf-8"
           },
-          "body": "(mode=resume next_since=3)\n#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=あるじ):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2\n\n#2 [2026-12-14T01:01:00Z] てつだい役 (thread=T2):\nB\n\n#3 [2026-12-14T01:01:00Z] てつだい役 (lobby):\nC",
+          "body": "(mode=resume next_since=3)\n#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=オーナー):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2\n\n#2 [2026-12-14T01:01:00Z] てつだい役 (thread=T2):\nB\n\n#3 [2026-12-14T01:01:00Z] てつだい役 (lobby):\nC",
           "changed": {
             "room_reads": "b1ebfcd47a334748e6a749c97628b59f67f2af0495a35a1579f68b6ee7d0c060"
           }
@@ -13036,7 +13036,7 @@
             "cache-control": "no-store",
             "content-type": "text/plain; charset=utf-8"
           },
-          "body": "(mode=resume next_since=1)\n#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=あるじ):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2",
+          "body": "(mode=resume next_since=1)\n#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=オーナー):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2",
           "changed": {
             "room_reads": "ab2c3a34289558b53980600ddcb377601e84d0ea08ec4d4264d589b680be552d"
           }
@@ -13052,7 +13052,7 @@
             "cache-control": "no-store",
             "content-type": "text/plain; charset=utf-8"
           },
-          "body": "(mode=resume next_since=1)\n#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=あるじ):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2",
+          "body": "(mode=resume next_since=1)\n#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=オーナー):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2",
           "changed": {
             "room_reads": "0c5e6772fdfd26cffd686ede56da8e14be3d37948bcb0a9b382a5353947b6be0"
           }
@@ -13074,7 +13074,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -13094,7 +13094,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -13126,9 +13126,9 @@
             "cache-control": "no-store",
             "content-type": "text/plain; charset=utf-8"
           },
-          "body": "#3 [2026-12-14T01:01:00Z] てつだい役:\nC\n\n#2 [2026-12-14T01:01:00Z] てつだい役 (thread=T2):\nB\n\n#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=あるじ):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2",
+          "body": "#3 [2026-12-14T01:01:00Z] てつだい役:\nC\n\n#2 [2026-12-14T01:01:00Z] てつだい役 (thread=T2):\nB\n\n#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=オーナー):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2",
           "changed": {
-            "room_reads": "2ff54f6ad0e993e252738c90f509f07f2d1638264a6cb3e8e7d8ad9b083b12ec"
+            "room_reads": "1d727e8a484f014c59db5ef82808e54eb11672c3c903098b4038b97e57bef374"
           }
         }
       },
@@ -13142,7 +13142,7 @@
             "cache-control": "no-store",
             "content-type": "text/plain; charset=utf-8"
           },
-          "body": "#3 [2026-12-14T01:01:00Z] てつだい役:\nC\n\n#2 [2026-12-14T01:01:00Z] てつだい役 (thread=T2):\nB\n\n#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=あるじ):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2",
+          "body": "#3 [2026-12-14T01:01:00Z] てつだい役:\nC\n\n#2 [2026-12-14T01:01:00Z] てつだい役 (thread=T2):\nB\n\n#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=オーナー):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2",
           "changed": {
             "room_reads": "4e5d3100ebdd659513ac8504edefac3aa9f99c674b3f34f00b5e95aaeb17113f"
           }
@@ -13158,7 +13158,7 @@
             "cache-control": "no-store",
             "content-type": "text/plain; charset=utf-8"
           },
-          "body": "#3 [2026-12-14T01:01:00Z] てつだい役:\nC\n\n#2 [2026-12-14T01:01:00Z] てつだい役 (thread=T2):\nB\n\n#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=あるじ):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2",
+          "body": "#3 [2026-12-14T01:01:00Z] てつだい役:\nC\n\n#2 [2026-12-14T01:01:00Z] てつだい役 (thread=T2):\nB\n\n#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=オーナー):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2",
           "changed": {
             "room_reads": "1ce250ada2c1e569cfc8bc6d5b011d991b1678fc7aca9472afdad8b7cd19aa1e"
           }
@@ -13174,7 +13174,7 @@
             "cache-control": "no-store",
             "content-type": "text/plain; charset=utf-8"
           },
-          "body": "#3 [2026-12-14T01:01:00Z] てつだい役:\nC\n\n#2 [2026-12-14T01:01:00Z] てつだい役 (thread=T2):\nB\n\n#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=あるじ):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2",
+          "body": "#3 [2026-12-14T01:01:00Z] てつだい役:\nC\n\n#2 [2026-12-14T01:01:00Z] てつだい役 (thread=T2):\nB\n\n#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=オーナー):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2",
           "changed": {
             "room_reads": "f9247bc369e85facd06e9746d7f6a4a5c64a8925e4c134f600fc79ee1df28c45"
           }
@@ -13190,7 +13190,7 @@
             "cache-control": "no-store",
             "content-type": "text/plain; charset=utf-8"
           },
-          "body": "#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=あるじ):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2",
+          "body": "#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=オーナー):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2",
           "changed": {
             "room_reads": "fb31e324f6b005a0d85cc443734f6692ced3b5c863e4ef2f97b71005164e5932"
           }
@@ -13206,7 +13206,7 @@
             "cache-control": "no-store",
             "content-type": "text/plain; charset=utf-8"
           },
-          "body": "#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=あるじ):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2",
+          "body": "#1 [2026-12-14T01:01:00Z] てつだい役 (thread=T1 to=オーナー):\nA\n添付: test.png（image・618B）/files/testattachment01?v=2",
           "changed": {
             "room_reads": "3d7ba664cd08678d57891a98b5a2968fbcbe583aabb8942296fbbfd074a5a8f1"
           }
@@ -13228,7 +13228,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -13248,7 +13248,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -13361,7 +13361,7 @@
           "body": "ログインしてね",
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -13378,7 +13378,7 @@
           "body": "ログインしてね",
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -13429,7 +13429,7 @@
           "body": "ログインしてね",
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -13446,7 +13446,7 @@
           "body": "ログインしてね",
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -13491,8 +13491,8 @@
             "x-robots-tag": "noindex, nofollow"
           },
           "body": {
-            "bytes": 602228,
-            "sha256": "8cd0009ab433758d0333153b708663a3209e8a95befb7da726d5ad3445b55516"
+            "bytes": 602632,
+            "sha256": "8932901339c685a6b4cf81a3ce6991f9de396f48aa365ef6fd0f23cb3b5b4a4c"
           }
         }
       },
@@ -13514,8 +13514,8 @@
             "x-robots-tag": "noindex, nofollow"
           },
           "body": {
-            "bytes": 599362,
-            "sha256": "b12055698f8fd8ec55f8b60023d5fc8d70232c355ea8944784365be315acc10e"
+            "bytes": 599751,
+            "sha256": "7f106b10d0e5350e2c37bda09a3bb05046dcf94dc0c01e04a37799ab90d79c9c"
           }
         }
       },
@@ -13540,7 +13540,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -13565,7 +13565,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -13673,7 +13673,7 @@
             "ok": true,
             "post": {
               "id": 4,
-              "author": "あるじ",
+              "author": "オーナー",
               "body": "合成投稿",
               "created_at": "2026-12-14T01:01:00Z",
               "reply_to_id": null,
@@ -13683,12 +13683,12 @@
               "relay_from": null,
               "via": null,
               "options": null,
-              "author_id": "aruji"
+              "author_id": "boardowner"
             }
           },
           "changed": {
-            "posts": "aa195a7b9a8a9ff2b838f507a4edd1dd79b37be1f8a519363a8a83c2a96a27fe",
-            "threads": "5272aa7d3c26cc4136c276af04d399809606d67d3fffca26bc273ea86fbb537c"
+            "posts": "29eecd3c89e1ee3a2f693020209f3a6a0dc350daf9200798caf95cb9290e7628",
+            "threads": "e6e1bb196ab19b2c41b3b171d8d534dae18fd997518cc6b8c4bd25eefed82563"
           }
         }
       },
@@ -13720,7 +13720,7 @@
             }
           },
           "changed": {
-            "posts": "e071cfc36ee155da4e293de53990a6d3ca33b28e6976cdcf8c9c5633af93ff3a"
+            "posts": "5e38e511a2ad82f960a661070f004c785c58a5f00f920d53427871785245a81d"
           }
         }
       },
@@ -13752,7 +13752,7 @@
             }
           },
           "changed": {
-            "posts": "a4bf23165c4f8faeee5046fbb5e385383821efd14e142fb74c52f6934663d2f8"
+            "posts": "dc9d86b19a408b3c1cbea7a40fb097099016ca2318f6ef088c4e85d4f07c4ca4"
           }
         }
       },
@@ -13784,7 +13784,7 @@
             }
           },
           "changed": {
-            "posts": "59e4bf25add6cd5f95f9e67aba34547cf1492fbcf66101a25497322ccada20f1"
+            "posts": "31a5959e707dac81bd23842feb86d7bf716a9f28d0b3be11bdb5adeb59fbcf5c"
           }
         }
       },
@@ -13816,7 +13816,7 @@
             }
           },
           "changed": {
-            "posts": "ac90121f7e0be51981b85eed43feca3c230dea943a54643b2a1d25187289729b"
+            "posts": "ebe9d165ed18be317fac63e578e95323687f3ca064e589beb8060de3af2b4b63"
           }
         }
       },
@@ -13973,8 +13973,8 @@
           },
           "body": {
             "ok": true,
-            "viewer": "aruji",
-            "name": "あるじ",
+            "viewer": "boardowner",
+            "name": "オーナー",
             "kind": "human",
             "tier": "owner",
             "connect": "person",
@@ -14125,7 +14125,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -14145,7 +14145,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -14163,11 +14163,11 @@
           },
           "body": {
             "ok": true,
-            "viewer": "aruji",
+            "viewer": "boardowner",
             "via": "key",
             "expires_at": null,
             "icons": {
-              "aruji": "/icon/aruji.5d931ae036.png?v=2"
+              "boardowner": "/icon/boardowner.5d931ae036.png?v=2"
             }
           }
         }
@@ -14188,7 +14188,7 @@
             "via": "key",
             "expires_at": null,
             "icons": {
-              "aruji": "/icon/aruji.5d931ae036.png?v=2"
+              "boardowner": "/icon/boardowner.5d931ae036.png?v=2"
             }
           }
         }
@@ -14228,7 +14228,7 @@
             "via": "key",
             "expires_at": null,
             "icons": {
-              "aruji": "/icon/aruji.5d931ae036.png?v=2"
+              "boardowner": "/icon/boardowner.5d931ae036.png?v=2"
             }
           }
         }
@@ -14287,7 +14287,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "1bee0a104156fb67ff3771901a78b37697b8648625a2105fbc4845f50b96d51e"
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
           }
         }
       },
@@ -14307,7 +14307,7 @@
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
-            "members": "b93965e68f0e891eda9a1e0b207e1033cd00709072fa2a2b39b678d6ba2ad7e3"
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
           }
         }
       }
@@ -14351,8 +14351,8 @@
             "devices": 1
           },
           "changed": {
-            "notify_prefs": "e223faf6a20b600449917f37ae55aee6bea522dc1d1d296949ba2682264a2877",
-            "push_subscriptions": "8831920d779a19fd77e3d6e1abf7456e35d8cf45d0db2f1b3caf62406f60e767"
+            "notify_prefs": "de6173bdfb82f237681b06e96aebd22c7ef2b7e575c674832bba66c80d956e05",
+            "push_subscriptions": "42509d92004b33380b9765baf601b9e1d2414e3bed01da9da3ed2ab4ec19ecee"
           },
           "sent": [
             {
@@ -14379,7 +14379,7 @@
             "ok": true,
             "post": {
               "id": 4,
-              "author": "あるじ",
+              "author": "オーナー",
               "body": "合成投稿",
               "created_at": "2026-12-14T01:01:00Z",
               "reply_to_id": null,
@@ -14389,12 +14389,12 @@
               "relay_from": null,
               "via": null,
               "options": null,
-              "author_id": "aruji"
+              "author_id": "boardowner"
             }
           },
           "changed": {
-            "posts": "87c2f6d17ef7f7c725c9e3b5a3178290af3c5d200b319ec9aa99c8f7bcb51fe2",
-            "threads": "5272aa7d3c26cc4136c276af04d399809606d67d3fffca26bc273ea86fbb537c"
+            "posts": "1d1a186fd35ef056e144fa50bf6a44ca418d1e025ae63800cb5804b960b01a18",
+            "threads": "e6e1bb196ab19b2c41b3b171d8d534dae18fd997518cc6b8c4bd25eefed82563"
           },
           "sent": [
             {
@@ -14443,7 +14443,7 @@
           },
           "changed": {
             "outbox": "91a0c09ae0f41955b754a017c0bfb83edd63bdab3adc988d57c490665890c7a8",
-            "posts": "14519c04757dc5cd1ce751e00c6ae524a5b3bca88b92fc0c4fe19ac3c4b6e59a",
+            "posts": "223d81ad72b65949e06abec5c9f7f53c66d7209ee3db4cd3c872477eef07b828",
             "room_reads": "0e7fbce84927ea2e833cd3f9fa228e4d140b8316159fae7b4cdfdd382649a0ae"
           }
         }

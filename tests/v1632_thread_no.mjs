@@ -1,4 +1,4 @@
-// v16.32 (#1742, aruji: "スレタイのT◯◯ってのいらないかなー"): the thread number (T5, T11 …) is no longer shown
+// v16.32 (#1742, boardowner: "スレタイのT◯◯ってのいらないかなー"): the thread number (T5, T11 …) is no longer shown
 // in front of thread titles: the thread list, the board slips' labels, the 「止まってる」 card, the title bar of a thread,
 // the toast after making a thread, the thread pickers and the participants screen. The number stays in links (?go=T5).
 import { browserFixture, chromium } from './browser.mjs'

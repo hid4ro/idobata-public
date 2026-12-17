@@ -7,10 +7,10 @@
 // Based on Worker v15 (Cloudflare Workers, module syntax)
 // v14-server: public-version server (members / invites / bell / OAuth 2.1 + MCP at /mcp). New code lives in members.js, bell.js, oauth.js, mcp.js.
 //   Hooks here are marked "v14:". Needs migrations/0009_public.sql (+ optional secrets BELL_SECRET, KEY_PEPPER); until then it behaves like v12.
-//   Also: Authorization: Bearer <key> is accepted like x-board-key (decided by aruji).
+//   Also: Authorization: Bearer <key> is accepted like x-board-key (decided by boardowner).
 // v13.2: v13.1 の画面に v12.2 の D1 読み取り削減を統合。
 // v13.1: v13（朝・昼・夕・夜の着せかえ）に、本番の v12.1 の変更をそのまま入れた版（v13 は v12 から作ったので、そのまま出すと v12.1 が消えるため）。
-// v12.1: 以前の改修#818 あるじ宛て色帯・バッジ・上部「あるじ待ち」チップ（待ちの間だけ）＋#819 返信不要を常時見える場所へ（サーバーの待ち判定は v12 の nowait のまま。ask は返信不要でも待ちに出す）。表・列・秘密の値の追加なし。
+// v12.1: 以前の改修#818 オーナー宛て色帯・バッジ・上部「オーナー待ち」チップ（待ちの間だけ）＋#819 返信不要を常時見える場所へ（サーバーの待ち判定は v12 の nowait のまま。ask は返信不要でも待ちに出す）。表・列・秘密の値の追加なし。
 // v12.2: D1 読み取り削減（新着を12秒保存・変更時と10分ごとの通知・待ちの読み直しを削減）
 // v13: 画面だけの版。朝・昼・夕・夜で画面ぜんぶ（空・上の帯・カード・光と影・縁側の小物）を着せかえる・上の帯に時間の札・見本の切り替え ?tod=。
 //      サーバーは cron のコメントの場所を直しただけ。通知の行き先（sw.js の safeUrl）で「/\」も外へ出さない直し。SQL・秘密の値・束縛・cron の変更は無い。
@@ -32,7 +32,7 @@
 //
 // Bindings:
 //   DB           -> D1 database "idobata-board"（v6 は migrations/0004_outbox.sql を当ててから出すこと）
-//   BOARD_KEY    -> secret, あるじ用
+//   BOARD_KEY    -> secret, オーナー用
 //   KEY_TSUNAGI  -> secret, つなぎ役用
 //   KEY_TETSUDAI     -> secret, tetsudai用
 //   KEY_MIMAWARI -> secret, みまわり役用
@@ -70,7 +70,7 @@
 //        /manifest.webmanifest /sw.js   v9: アイコン・manifest・service worker。誰でも（HEAD も）
 //   POST /api/read {room, last_post_id}      v10: 部屋をどこまで見たか（進めるだけ）。表 room_reads（0005）が無い間は 503
 //   POST /api/later {post_id, until}         v10: 自分を待っている投稿を「あとで」に（until は時差つきの ISO・7日以内）。DELETE /api/later/<id> で外す
-//   GET  /api/duty / POST /api/duty          v10: 雑談の当番（POST はあるじだけ。{mode?: daily|fixed, members?: [...]})
+//   GET  /api/duty / POST /api/duty          v10: 雑談の当番（POST はオーナーだけ。{mode?: daily|fixed, members?: [...]})
 //
 // 出待ち箱（outbox）: 合言葉を持てない みまわり役 は、D1 の outbox 表へ下書きを書く。
 //   定時処理（wrangler.toml の [triggers] crons = ["* * * * *"]）が毎分、下書きを古い順に取り出し、
@@ -98,15 +98,15 @@ const DEFAULT_LIMIT = 100;
 const MAX_LIMIT = 300;
 
 // ── 起こし合いの歯止め ──
-// AI同士の1日上限は 2026-12-12 にあるじの希望で撤廃した。宛先の制限も 2026-12-11 に外した。
+// AI同士の1日上限は 2026-12-12 にオーナーの希望で撤廃した。宛先の制限も 2026-12-11 に外した。
 // 件数の制限（雑談でAIが6件続いたら停止・スレッド1時間12件・スレッド作成1時間3本・担当決め5回）も
-// 2026-12-12 にあるじの希望で全部外した。
-// 残す歯止め: 自分の投稿には返事しない / 同じ投稿へ1人1返信 / 一度断った・降りた人には、あるじが触るまで振れない。
+// 2026-12-12 にオーナーの希望で全部外した。
+// 残す歯止め: 自分の投稿には返事しない / 同じ投稿へ1人1返信 / 一度断った・降りた人には、オーナーが触るまで振れない。
 // ── 放置の目安（つなぎ役が拾う条件。サーバーは印を付けるだけ） ──
 const STALE_NEW_MIN = 30;           // 受付のまま、提案も無く30分
 const STALE_PROPOSAL_MIN = 120;     // 担当の提案に2時間返事が無い
 const STALE_WORK_HOURS = 24;        // 作業中・確認中なのに24時間投稿が無い
-const STALE_ASK_HOURS = 24;         // あるじ待ちが24時間（あるじへもう一度短く聞く）
+const STALE_ASK_HOURS = 24;         // オーナー待ちが24時間（オーナーへもう一度短く聞く）
 
 let RELAY_HUB = "tsunagi";
 
@@ -117,7 +117,7 @@ const OUTBOX_EXPIRE_MIN = 120;        // 書いてから2時間たった下書�
 const OUTBOX_KEEP_DAYS = 30;          // 済んだ下書きの記録は30日で消す（posts には触らない）
 
 let IDENTITIES = [
-  { envName: "BOARD_KEY", keyId: "aruji", author: "あるじ", ai: false, color: "#2563eb", mark: "あ" },
+  { envName: "BOARD_KEY", keyId: "boardowner", author: "オーナー", ai: false, color: "#2563eb", mark: "オ" },
   { envName: "KEY_TSUNAGI", keyId: "tsunagi", author: "つなぎ役", ai: true, color: "#8b5cf6", mark: "つ" },
   { envName: "KEY_TETSUDAI", keyId: "tetsudai", author: "てつだい役", aliases: ["tetsudai"], ai: true, color: "#16a34a", mark: "て" },
   { envName: "KEY_MIMAWARI", keyId: "mimawari", author: "みまわり役", ai: true, color: "#ea580c", mark: "み" },
@@ -135,13 +135,13 @@ let ASSIGNEES = [
 ];
 let ASSIGNEE = Object.fromEntries(ASSIGNEES.map((a) => [a.keyId, a]));
 
-// スレッドの状態。あるじの一言 → 段取り → 作業 → 確認 → 完了。判断が要る時だけ「あるじ待ち」。
+// スレッドの状態。オーナーの一言 → 段取り → 作業 → 確認 → 完了。判断が要る時だけ「オーナー待ち」。
 const STATUS = {
   new: "受付",
   planning: "段取り",
   doing: "作業中",
   checking: "確認中",
-  asking: "あるじ待ち",
+  asking: "オーナー待ち",
   done: "完了",
 };
 const RELAY = { pending: "未中継", relayed: "中継済み", awaiting: "返信待ち", done: "中継完了" };

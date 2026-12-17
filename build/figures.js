@@ -106,12 +106,12 @@ async function changeFigure(request, env, identity, target) {
   return json({ ok: true, figure: figureDescriptor(id, meta), warning: info.alpha ? null : "透過のない画像だよ。背景も一緒に表示されるよ。" });
 }
 
-// 縁側の全身の絵は、ログインしている人なら客員・見学も全員分が見える（2026-12-14 あるじ「今までどおり」）
+// 縁側の全身の絵は、ログインしている人なら客員・見学も全員分が見える（2026-12-14 オーナー「今までどおり」）
 function canSeeFigure(identity, target) {
   return !!identity;
 }
 async function serveFigure(request, env, path) {
-  const match = /^\/figure\/(aruji|[mu][1-9]\d{0,8})\.([a-f0-9]{10})\.(png|webp)$/.exec(path);
+  const match = /^\/figure\/(boardowner|[mu][1-9]\d{0,8})\.([a-f0-9]{10})\.(png|webp)$/.exec(path);
   if (!match || !env.FILES) fail(404, "Not found");
   const identity = await authenticate(request, env);
   if (!identity) fail(401, "unauthorized");

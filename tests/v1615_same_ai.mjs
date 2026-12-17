@@ -27,7 +27,7 @@ try {
   check('member key GET /api/same-ai is refused', (await call('/api/same-ai', mcp)).status === 403)
   const g0 = await api('/api/same-ai', owner)
   check('candidates list the relayed teacher and the MCP member, not the owner', g0.candidates.some((c) => c.keyId === 'soudan' && c.route === 'relay') &&
-    g0.candidates.some((c) => c.keyId === mkey && c.route === 'member') && !g0.candidates.some((c) => c.keyId === 'aruji') && g0.groups.length === 0)
+    g0.candidates.some((c) => c.keyId === mkey && c.route === 'member') && !g0.candidates.some((c) => c.keyId === 'boardowner') && g0.groups.length === 0)
   check('GET /api/threads has no same_ai while there are no groups', !('same_ai' in (await api('/api/threads', owner))))
   check('whoami has no same_ai while there are no groups', !('same_ai' in (await api('/api/whoami', mcp))))
   const waits0 = JSON.stringify(await api('/api/waits', owner))
@@ -38,7 +38,7 @@ try {
 
   // 2. validation
   check('route = primary is refused', (await call('/api/same-ai', owner, { route: 'soudan', primary: 'soudan' })).status === 400)
-  check('the owner cannot be grouped', (await call('/api/same-ai', owner, { route: 'aruji', primary: 'soudan' })).status === 400)
+  check('the owner cannot be grouped', (await call('/api/same-ai', owner, { route: 'boardowner', primary: 'soudan' })).status === 400)
   check('unknown keys are refused', (await call('/api/same-ai', owner, { route: 'm999', primary: 'soudan' })).status === 400)
   const g1 = await api('/api/same-ai', owner, { route: mkey, primary: 'soudan' })
   check('grouping MCP key under soudan is stored', JSON.stringify(g1.groups) === JSON.stringify([{ primary: 'soudan', routes: [mkey] }]))

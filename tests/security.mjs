@@ -130,7 +130,7 @@ console.log('Member waits beyond the first 40 and thread reply checked')
 const family=await api('/api/members',headers,{name:'家族',ai_kind:'claude:app'})
 assert.equal(family.member.family,1)
 const familyKey=bearer(family.key)
-const publicAI=await api('/api/members',headers,{name:'公開',family:false,ai_kind:'aruji:app'})
+const publicAI=await api('/api/members',headers,{name:'公開',family:false,ai_kind:'boardowner:app'})
 const publicKey=bearer(publicAI.key)
 const guest=await api('/api/members',headers,{name:'客員',tier:'guest',threads:[1],family:1})
 assert.equal(guest.member.family,0)
@@ -144,7 +144,7 @@ assert.equal(directory.people.find(p=>p.key_id===family.member.key_id).family,'c
 assert.ok(!('veranda' in directory))
 assert.ok(!('veranda' in await api('/api/people?figures=veranda',publicKey)))
 const edit='/api/members/'+publicAI.member.id
-const tamper={name:'偽装',created_by:'aruji',family:1}
+const tamper={name:'偽装',created_by:'boardowner',family:1}
 for(const h of [familyKey,publicKey,bearer(env.KEY_TETSUDAI),{cookie:memberCookie,'x-board-ui':'1'}]){
  for(const [path,method] of [[edit,'PATCH'],[edit,'POST'],['/api/members','POST'],['/api/invites','POST']]){
    const r=await request(path,{method,headers:{...h,'content-type':'application/json'},body:JSON.stringify(tamper)})
@@ -166,10 +166,10 @@ db.prepare("UPDATE members SET expires_at='2000-01-01T00:00:00Z' WHERE id=?").ru
 assert.equal(await artStatus(familyKey),404)
 for(const [name,options,expected] of [['内輪',{},1],['一般',{family:0},0],['別の招待者',{},0],['見学',{tier:'viewer',family:true},0]]){
  const {invite,code}=await api('/api/invites',headers,{name,...options})
- // Only aruji can issue codes today. Simulate a different issuer in the database.
+ // Only boardowner can issue codes today. Simulate a different issuer in the database.
  if(name==='別の招待者') db.prepare("UPDATE invites SET created_by='m1' WHERE id=?").run(invite.id)
  const passphrase='invite-passphrase-'+invite.id
- const joined=await api('/api/join',{},{code,passphrase,created_by:'aruji',family:1-expected})
+ const joined=await api('/api/join',{},{code,passphrase,created_by:'boardowner',family:1-expected})
  assert.equal(db.prepare('SELECT family FROM members WHERE name=?').get(name).family,expected)
  const cookie=await login(passphrase)
  assert.equal(await artStatus({cookie}),expected?200:404)

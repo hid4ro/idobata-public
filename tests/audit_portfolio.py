@@ -12,8 +12,8 @@ if sys.argv[1:] == ['--docs']:
     for path in paths:
         text = path.read_text()
         for pattern in [r"[/](?:home|tmp|opt)/", r'/art/(fig|face)-', r'(?i)https?://(?!localhost|127\.0\.0\.1|hiromu-works\.vercel\.app/|idobata\.hid4ro\.workers\.dev/)',
-                        r'みまわり役|てつだい役|つなぎ役|そうだん|Codex先生|あるじ|秘書[ABC](?!I)',
-                        r'(?i)\b(tetsudai|mimawari|tsunagi|aruji)\b',
+                        r'みまわり役|てつだい役|つなぎ役|そうだん|Codex先生|オーナー|秘書[ABC](?!I)',
+                        r'(?i)\b(tetsudai|mimawari|tsunagi|boardowner)\b',
                         r'(?:ibk_|ibat_|ibrt_)[\w-]{10,}', r'[\w.+-]+@[\w.-]+\.\w+', r'(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])',
                         r'(?:BOARD_KEY|KEY_\w+|BELL_SECRET|VAPID_PRIVATE_KEY)\s*=\s*\S+']:
             if re.search(pattern,text):

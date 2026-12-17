@@ -12,13 +12,13 @@ function recordingBody(text, ownerDisplayName) {
    const cfg=JSON.parse(json)
    cfg.ownerDisplayName=ownerDisplayName
    for(const person of [...cfg.ids,...cfg.assignees]){
-     if(person.keyId==='aruji'){
+     if(person.keyId==='boardowner'){
        person.author=cfg.ownerDisplayName
        person.mark=Array.from(person.author)[0]
      }
    }
    return 'var CFG = '+JSON.stringify(cfg).replaceAll('<','\\u003c')+';\n'
- }).replaceAll('あるじ',ownerDisplayName) // literal labels and API wait summaries
+ }).replaceAll('オーナー',ownerDisplayName) // literal labels and API wait summaries
 }
 export async function browserFixture(browser,role,mobile,guard=true,ownerDisplayName,scale=mobile?2:1) {
  const privateSkin=role==='private'
@@ -70,7 +70,7 @@ export async function browserFixture(browser,role,mobile,guard=true,ownerDisplay
  const forbidden=/みまわり役|てつだい役|つなぎ役|そうだん|Codex先生|tetsudai|mimawari|tsunagi/i
  // Only the owner's guide uses the service label. Still reject the legacy ID on its own.
  const pattern=role==='owner' ? forbidden.source.replace('tetsudai','tetsudai(?!（ChatGPT）)') : forbidden.source
- const names=ownerDisplayName ? pattern+String.raw`|あるじ|aruji|秘書(?!AI)[ABC]|ibk_|ibat_|[\w.+-]+@[\w.-]+\.[a-z]+` : pattern
+ const names=ownerDisplayName ? pattern+String.raw`|オーナー|boardowner|秘書(?!AI)[ABC]|ibk_|ibat_|[\w.+-]+@[\w.-]+\.[a-z]+` : pattern
  if(!privateSkin) await page.addInitScript(names=>{
    const forbidden=new RegExp(names,'i')
    window.__forbidden=forbidden

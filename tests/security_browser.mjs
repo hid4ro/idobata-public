@@ -88,8 +88,8 @@ try{
     await page.waitForFunction(async()=>!await caches.has('idobata-stale'),null,{timeout:5000})
   }
   await page.goto(base+'/')
-  await page.waitForFunction(()=>window.S?.viewer==='aruji',null,{timeout:5000})
-  assert.equal(await page.evaluate(()=>avSrc('aruji')?.src),icon)
+  await page.waitForFunction(()=>window.S?.viewer==='boardowner',null,{timeout:5000})
+  assert.equal(await page.evaluate(()=>avSrc('boardowner')?.src),icon)
   const render=await page.evaluate(({p,name,mark})=>{
     const box=document.createElement('div')
     const old=window.BR
@@ -187,18 +187,18 @@ try{
     assert.equal(await get(other),200)
     f.db.exec("UPDATE members SET tier='viewer',scope='lobby' WHERE id=1")
     for(const u of [art,icon])assert.equal(await get(u),404,u)
-    assert.equal(await get(other),200)   // 2026-12-14 あるじ：全身の絵は見学にも全員分
+    assert.equal(await get(other),200)   // 2026-12-14 オーナー：全身の絵は見学にも全員分
     assert.equal(await get(file.url),403)
     assert.equal(await get(fig),200)
     await set(await f.login(f.env.BOARD_KEY))
     await page.goto(base+'/')
-    await page.waitForFunction(()=>window.S?.viewer==='aruji')
+    await page.waitForFunction(()=>window.S?.viewer==='boardowner')
     await poison()
     await set(await f.login(viewer.key,'Lobby'))
     await page.goto(base+'/')
     await page.waitForFunction(id=>window.S?.viewer===id,viewer.member.key_id)
     for(const u of [art,icon,staleIcon])assert.equal(await get(u),404,u)
-    assert.equal(await get(fig),200)   // 2026-12-14 あるじ：全身の絵は見学にも全員分
+    assert.equal(await get(fig),200)   // 2026-12-14 オーナー：全身の絵は見学にも全員分
     assert.equal(await get(file.url),403)
     assert.ok(await clean())
     await cached()
@@ -233,7 +233,7 @@ try{
     assert.equal(await page.inputValue('#key'),'')
     await page.evaluate(async()=>{await (await caches.open('stale-login')).put('/',await fetch('/'))})
     await signin(f.env.BOARD_KEY,true)
-    await page.waitForFunction(()=>window.CFG?.board && window.S?.viewer==='aruji',null,{timeout:5000})
+    await page.waitForFunction(()=>window.CFG?.board && window.S?.viewer==='boardowner',null,{timeout:5000})
     await page.click('#me-btn')
     await submit('/logout',()=>page.click('form[action="/logout"] button[value="this"]'))
     await signedOut('ログアウトしたよ')

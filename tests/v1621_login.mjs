@@ -7,7 +7,7 @@ let ok = 0, bad = 0
 const check = (label, cond) => { console.log(cond ? '  ok  ' : '  FAIL', label); cond ? ok++ : bad++ }
 const { env, request, close } = await demo()
 try {
-  const post = (password, ui) => request('/login', { method: 'POST', headers: { ...(ui ? { 'x-board-login': 'json' } : {}), 'sec-fetch-site': 'same-origin' }, body: new URLSearchParams({ username: 'あるじ', password }), redirect: 'manual' })
+  const post = (password, ui) => request('/login', { method: 'POST', headers: { ...(ui ? { 'x-board-login': 'json' } : {}), 'sec-fetch-site': 'same-origin' }, body: new URLSearchParams({ username: 'オーナー', password }), redirect: 'manual' })
   const plainOk = await post(env.BOARD_KEY, false)
   check('form post: right passphrase → 303 / with the cookie', plainOk.status === 303 && plainOk.headers.get('location') === '/' && /HttpOnly/i.test(plainOk.headers.get('set-cookie') || ''))
   const plainBad = await post('まちがい', false)

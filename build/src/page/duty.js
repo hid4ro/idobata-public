@@ -57,9 +57,9 @@ function renderDutyMenu() {
   if (!r || !r.ready) return;
   var names = r.members.map(function (m) { return m.name; });
   $('duty-sum').textContent = (r.today ? '今日は ' + r.today.name + '。' : '') + (r.mode === 'fixed' ? '固定（' + (names[0] || '') + '）' : '日替わり（' + names.join(' → ') + '）・日本時間の0時に交代');
-  $('duty-open-wrap').hidden = S.viewer !== 'aruji';
+  $('duty-open-wrap').hidden = S.viewer !== 'boardowner';
 }
-// あるじだけ：回し方（日替わり／固定）と順番。住人だけ選べる（外部の先生は雑談に書けないので入れない）
+// オーナーだけ：回し方（日替わり／固定）と順番。住人だけ選べる（外部の先生は雑談に書けないので入れない）
 var dutyOrder = [];
 function drawDutySheet() {
   $('duty-order').innerHTML = dutyOrder.map(function (x, i) {

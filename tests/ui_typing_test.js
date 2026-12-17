@@ -236,7 +236,7 @@ async function run(browser, user) {
   fs.mkdirSync(out, {recursive:true});
   const browser = await chromium.launch();
   try {
-    await run(browser, {skin:'private', name:'あるじ', passphrase:key, viewer:'aruji'});
+    await run(browser, {skin:'private', name:'オーナー', passphrase:key, viewer:'boardowner'});
     await run(browser, await publicMember());
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

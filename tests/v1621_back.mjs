@@ -1,4 +1,4 @@
-// v16.21 (aruji #1452): the device back button walks back through the board's own screens instead of leaving
+// v16.21 (boardowner #1452): the device back button walks back through the board's own screens instead of leaving
 // (to the login page). Sheets close on back. Logging in from the login page replaces it, so back never returns there.
 // History holds only screen names; the URL stays "/".
 import { browserFixture, chromium } from './browser.mjs'
@@ -13,7 +13,7 @@ try {
   await a.home()
   await a.page.waitForSelector('#login:not([hidden])')
   const len0 = await a.page.evaluate(() => history.length)
-  await a.page.fill('#login-name', 'あるじ'); await a.page.fill('#key', 'まちがいの合言葉')
+  await a.page.fill('#login-name', 'オーナー'); await a.page.fill('#key', 'まちがいの合言葉')
   await a.page.click('#key-form button[type=submit]')
   await a.page.waitForFunction(() => document.getElementById('key-err').textContent.length > 0)
   check('a wrong passphrase shows the message without leaving the page', await a.page.evaluate(() => location.search === '' && document.getElementById('key-err').textContent.includes('違う')))
@@ -21,7 +21,7 @@ try {
   await a.page.fill('#key', a.app.env.BOARD_KEY)
   await Promise.all([a.page.waitForNavigation(), a.page.click('#key-form button[type=submit]')])
   await a.page.waitForFunction(() => window.S && S.viewer && !loading)
-  check('the right passphrase opens the board', await a.page.evaluate(() => S.viewer === 'aruji'))
+  check('the right passphrase opens the board', await a.page.evaluate(() => S.viewer === 'boardowner'))
   check('the login page was replaced (history did not grow)', await a.page.evaluate((n) => history.length === n, len0))
   check('the passphrase is not in the URL or the history state', await a.page.evaluate((k) => !location.href.includes(k) && !JSON.stringify(history.state).includes(k) && location.pathname === '/' && !location.search, a.app.env.BOARD_KEY))
   // (the anon fixture blocks the private art that the board loads after login; anything else is an error)

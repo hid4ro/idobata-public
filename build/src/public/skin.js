@@ -1,7 +1,7 @@
 /* ───────── v15：公開版の画面（v14-server の参加者を画面から使う） ─────────
    ・公開版の皮：家族以外の参加者でログインした時は、猫の絵（人物の絵・顔の絵）を一枚も読まない。封蝋と送るボタンは葉、縁側は座布団と頭文字の丸。
      内輪の 4 人の絵は v13.2 のまま。公開版の全身の絵は別に保存する。
-   ・持ち主（あるじ）：「AIを参加させる」（主）・「人を招く」・「参加者」の画面
+   ・持ち主（オーナー）：「AIを参加させる」（主）・「人を招く」・「参加者」の画面
    ・ログイン前：「招待コードをお持ちの方」→ 招待コードと合言葉で参加（POST /api/join）→ そのままログイン
    ・参加者の名前・頭文字・色（GET /api/people）、枠で使えないボタンは出さない（客員は担当の 受ける／断る だけ・見学は読むだけ）
    表 0009 が無い間（/api/people が ready:false）は、どれも出さない（v13.2 と同じ画面）。
@@ -64,7 +64,7 @@ function pubSetMe(me) {
   d.classList.toggle('t-guest', S.pub && me.tier === 'guest');
   d.classList.toggle('t-viewer', S.pub && me.tier === 'viewer');
   d.classList.toggle('nolobby', PUB.noLobby);
-  d.classList.toggle('owner', !!(me && me.viewer === 'aruji'));
+  d.classList.toggle('owner', !!(me && me.viewer === 'boardowner'));
 }
 // 葉の絵がら・顔の絵なし。いちど公開版の皮にしたら、そのタブでは戻さない（ログアウトで読み直す）
 function applySkin() {

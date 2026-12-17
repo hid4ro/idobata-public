@@ -163,7 +163,7 @@ $('people-sheet').addEventListener('change', function (e) {
     return;
   }
   var input = e.target, match = /^member-family-(\d+)$/.exec(input.id);
-  if (!match || S.viewer !== 'aruji' || S.pub) return;
+  if (!match || S.viewer !== 'boardowner' || S.pub) return;
   input.disabled = true;
   api('/api/members/' + match[1], { method: 'PATCH', body: JSON.stringify({ family: input.checked }) }).then(function (r) {
     input.checked = !!r.member.family;

@@ -25,7 +25,7 @@ async function privateOwner(){
   const ratios=[]
   for (const theme of themes){
     await x.home(theme)
-    assert.equal(await p.evaluate(()=>CFG.board && !S.pub && S.viewer==='aruji'),true)
+    assert.equal(await p.evaluate(()=>CFG.board && !S.pub && S.viewer==='boardowner'),true)
     assert.equal(await p.locator('#hero-figs .fig').count(),5)
     assert.equal(await p.innerText('#home-bring'),'AIを参加させる')
     const check=await p.evaluate(()=>{
@@ -114,7 +114,7 @@ async function privateOwner(){
     const session=await app.login(key)
     await p.context().addCookies([{name:session.split('=')[0],value:session.split('=')[1],domain:'127.0.0.1',path:'/',secure:true}])
     await x.home()
-    assert.ok(await p.evaluate(()=>!S.pub && S.viewer!=='aruji' && $('owner-home').hidden && $('pub-owner').hidden && $('figure-box').hidden))
+    assert.ok(await p.evaluate(()=>!S.pub && S.viewer!=='boardowner' && $('owner-home').hidden && $('pub-owner').hidden && $('figure-box').hidden))
     assert.equal((await app.request('/api/members',{headers:credentials(key)})).status,403)
   }
   await x.close()
@@ -171,7 +171,7 @@ async function publicSeats(){
   const member={cookie:await app.login(app.pass),'x-board-ui':'1'}
   const put=(body,headers=member,type='image/png')=>app.request('/api/figure',{method:'PUT',headers:{...headers,'content-type':type},body})
   const seats=()=>p.locator('#hero-figs .seat').evaluateAll(els=>els.map(e=>e.dataset.seat))
-  assert.deepEqual(await seats(),['m1','aruji','m2','m3','m4'])
+  assert.deepEqual(await seats(),['m1','boardowner','m2','m3','m4'])
   for(const [body,status,type] of [[Buffer.from('<svg/>'),415],[rabbit,415,'image/webp'],[rabbit.slice(0,33),415],[Buffer.alloc(1536*1024+1),413],[tall,413],[tallWebp,413,'image/webp']]){
     assert.equal((await put(body,member,type)).status,status)
   }
@@ -207,7 +207,7 @@ async function publicSeats(){
   const first=await seats()
   assert.equal(first.length,5)
   assert.equal(first[0],'m1')
-  assert.ok(first.includes('aruji'))
+  assert.ok(first.includes('boardowner'))
   assert.match(await p.getAttribute('#hero','aria-label'),/あなた.*ほか 2 人/)
   await p.waitForSelector('#hero-figs .fig[data-fig=m1]')
   assert.equal(await p.locator('#hero-figs .fig').count(),2)
@@ -242,7 +242,7 @@ async function publicSeats(){
   })
   assert.equal(draw.picked[0],'m1')
   assert.equal(new Set(draw.picked).size,5)
-  assert.ok(!draw.picked.includes('aruji'))
+  assert.ok(!draw.picked.includes('boardowner'))
   assert.deepEqual(draw.again,draw.picked)
   assert.equal(draw.calls,5)
   assert.ok(!draw.after.includes(draw.picked[2]))
@@ -259,9 +259,9 @@ async function publicSeats(){
   await y.home()
   await y.page.click('#me-btn')
   await upload(y.page,fox,'webp')
-  await y.page.waitForSelector('#hero-figs [data-fig=aruji]')
+  await y.page.waitForSelector('#hero-figs [data-fig=boardowner]')
   await y.home()
-  await y.page.waitForSelector('#hero-figs [data-fig=aruji]')
+  await y.page.waitForSelector('#hero-figs [data-fig=boardowner]')
   await y.page.click('#me-btn')
   const r=await y.app.request('/api/figure',{method:'PUT',headers:{cookie:await y.app.login(y.app.pass),'x-board-ui':'1','content-type':'image/png'},body:rabbit})
   assert.equal(r.status,200)
@@ -269,7 +269,7 @@ async function publicSeats(){
   y.page.once('dialog',d=>d.accept())
   await y.page.click('[data-mact=figure][data-id="1"]')
   await y.page.waitForSelector('[data-mact=figure]',{state:'detached'})
-  assert.ok(!y.app.kv.has('figure:m1') && y.app.kv.has('figure:aruji'))
+  assert.ok(!y.app.kv.has('figure:m1') && y.app.kv.has('figure:boardowner'))
   await y.close()
   console.log('Public owner settings and moderation passed')
 }

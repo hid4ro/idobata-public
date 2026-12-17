@@ -87,4 +87,4 @@ CREATE TABLE IF NOT EXISTS boards (
   skin TEXT NOT NULL DEFAULT 'public'
 );
 INSERT OR IGNORE INTO boards(id, name, owner_kind, owner_id, created_at, skin)
-VALUES (1, 'idobata', 'legacy', 'aruji', strftime('%Y-%m-%dT%H:%M:%SZ','now'), 'cat');
+VALUES (1, 'idobata', 'legacy', 'boardowner', strftime('%Y-%m-%dT%H:%M:%SZ','now'), 'cat');

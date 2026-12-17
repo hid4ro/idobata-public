@@ -41,7 +41,7 @@ print(json.dumps({k:[len(v),sha256(str(sorted(v)).encode()).hexdigest()] for k,v
 `]))
 assert.match(worker,/Worker v16(\.\d+)* — /)   // v16.29: 見出しに版の番号（v16.28・v16.29）が入っても通す
 assert.doesNotMatch(worker,/demo-key-for-recording|publicOwner|forcePublic|demo-midori-leaf/)
-assert.ok(constant('PAGE_TAIL').includes('S.arujiWaits = tl.aruji_waits'))
+assert.ok(constant('PAGE_TAIL').includes('S.boardownerWaits = tl.boardowner_waits'))
 // Pin the board-scoped icon store and the reviewed S5 service worker even when recording.
 assert.equal(actual['build/icons.js'],'a76daf4e8de50b84e93dced981be499ab9b3a3a4c6f5633349695c8f199b8048')
 assert.equal(actual['build/sw.js'],'4f2cbf9d7813c67064ab3324ab73d210851e1a108e59cd5b8e98a96aafa6776c')

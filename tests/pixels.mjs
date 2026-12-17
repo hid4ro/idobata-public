@@ -50,7 +50,7 @@ for(const role of ['member','owner','anon']){
    if(role==='member'){
      await snap(tod+'-member','.pfw b,.av b,#hero-sub,.wrow *,.ytag')
      await click('.slip[data-go=T1]');await p.waitForSelector('#m26')
-     await snap(tod+'-thread','.av b,.hbadge,#aruji-chip,.tbar-who b,#m26 .nm,#m26 .to')
+     await snap(tod+'-thread','.av b,.hbadge,#boardowner-chip,.tbar-who b,#m26 .nm,#m26 .to')
    }else if(role==='owner'){
      await click('#me-btn');await click('#people-open');await p.waitForSelector('.mrow')
      await snap(tod+'-people','#people-sheet *')

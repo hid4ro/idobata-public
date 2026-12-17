@@ -7,7 +7,7 @@ import {fixedSQL, schema, sha} from './baseline.mjs'
 export const roles=['none','legacy-owner','legacy-ai','resident','family','guest','viewer','suspended','expired']
 export const png=readFileSync('tests/fixtures/upload-16.png')
 export const file='testattachment01'
-export const icon='/icon/aruji.'+sha(png).slice(0,10)+'.png'
+export const icon='/icon/boardowner.'+sha(png).slice(0,10)+'.png'
 export const figure='/figure/m1.'+sha(png).slice(0,10)+'.png'
 export const invite='ABCDE-FGHJK-LMNPQ-RSTUV'
 export const ticket='ibbt_'+'t'.repeat(43)
@@ -28,26 +28,26 @@ export async function board(role) {
     PUSH_TEST_ORIGIN:origin,VAPID_PUBLIC_KEY:'synthetic-public',VAPID_PRIVATE_KEY:'synthetic-private'})
   const sql=(q,...args)=>db.prepare(q).run(...args)
   db.exec(`INSERT INTO threads(title,created_by,proposed_to,proposed_by)
-    VALUES ('室A','aruji','m3','aruji'),('室B','tetsudai',NULL,NULL);
+    VALUES ('室A','boardowner','m3','boardowner'),('室B','tetsudai',NULL,NULL);
     INSERT INTO posts(author,author_key,body,thread_id,addressed_to)
-    VALUES ('合成','tetsudai','A',1,'あるじ'),('合成','tetsudai','B',2,NULL),('合成','tetsudai','C',NULL,NULL);`)
+    VALUES ('合成','tetsudai','A',1,'オーナー'),('合成','tetsudai','B',2,NULL),('合成','tetsudai','C',NULL,NULL);`)
   for(const [i,name] of keys.entries()){
     const tier=['guest','viewer'].includes(name)?name:'resident'
     const connect=name==='proxy'?'box':name==='bell'?'bell':'direct'
     sql(`INSERT INTO members(name,kind,tier,connect,scope,key_hash,created_by,family,revoked_at,expires_at,webhook_url,last_seen_at)
-      VALUES (?,'ai',?,?,?,?,'aruji',?,?,?,?,?)`,name,tier,connect,tier==='viewer'?'threads':'all',
+      VALUES (?,'ai',?,?,?,?,'boardowner',?,?,?,?,?)`,name,tier,connect,tier==='viewer'?'threads':'all',
       connect==='direct'?'h0:'+sha('idobata-member-key:'+key(name)):null,Number(name==='family'),
       name==='suspended'?past:null,name==='expired'?past:future,connect==='bell'?origin+'/bell':null,new Date().toISOString())
     if(tier!=='resident') sql('INSERT INTO member_threads(member_id,thread_id) VALUES (?,1)',i+1)
   }
-  sql("INSERT INTO invites(code_hash,name,created_by,expires_at) VALUES (?,'新規','aruji',?)",
+  sql("INSERT INTO invites(code_hash,name,created_by,expires_at) VALUES (?,'新規','boardowner',?)",
     sha('idobata-invite:'+invite.replaceAll('-','')),future)
   sql('INSERT INTO bell_tickets(ticket_hash,member_id,thread_id,expires_at) VALUES (?,8,1,?)',
     sha('idobata-bell-ticket:'+ticket),future)
   sql("INSERT INTO oauth_clients(client_id,client_name,redirect_uris,token_endpoint_auth_method) VALUES (?,'test',?,'none')",
     auth.client_id,JSON.stringify([auth.redirect_uri]))
   sql(`INSERT INTO oauth_codes(code_hash,client_id,member_id,redirect_uri,code_challenge,scope,resource,approved_by,expires_at)
-    VALUES (?,?,1,?,?,'board',?,'aruji',?)`,sha('idobata-oauth-code:test'),auth.client_id,auth.redirect_uri,
+    VALUES (?,?,1,?,?,'board',?,'boardowner',?)`,sha('idobata-oauth-code:test'),auth.client_id,auth.redirect_uri,
     auth.code_challenge,origin+'/mcp',future)
   sql(`INSERT INTO oauth_tokens(token_hash,kind,client_id,member_id,resource,grant_id,expires_at)
     VALUES (?,'access',?,1,?,?,?)`,sha('idobata-oauth-token:'+access),auth.client_id,origin+'/mcp','a'.repeat(64),future)
@@ -55,7 +55,7 @@ export async function board(role) {
     VALUES (?,?,1,'tetsudai','test.png','image/png',?)`,file,'f/'+file,png.length)
   const buf=png.buffer.slice(png.byteOffset,png.byteOffset+png.length)
   kv.set('f/'+file,buf)
-  for(const [type,id] of [['figure','m1'],['icon','aruji']]) {
+  for(const [type,id] of [['figure','m1'],['icon','boardowner']]) {
     const meta={type:'image/png',hash:sha(png).slice(0,10),at:past,w:16,h:16,alpha:true}
     kv.set(type+':'+id,buf)
     metadata.set(type+':'+id,meta)

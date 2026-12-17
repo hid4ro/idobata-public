@@ -1,11 +1,11 @@
 // ───────── OAuth 2.1 の認可サーバー（v14-server。MCP の入口 /mcp のため。表は 0009 の oauth_clients・oauth_codes・oauth_tokens） ─────────
-// ChatGPT・Gemini のアプリが /mcp につなぐ時に使う（あるじ OK 済み）。秘密の値は要らない（札はランダムな値をハッシュで持つだけ）。
+// ChatGPT・Gemini のアプリが /mcp につなぐ時に使う（オーナー OK 済み）。秘密の値は要らない（札はランダムな値をハッシュで持つだけ）。
 // 決まり（中継のレビューの観点）:
 //   ・PKCE は S256 だけ・必須（plain は断る）。
 //   ・redirect_uri は登録した値と完全に同じ時だけ（大文字小文字・末尾の / も同じ）。違う時は戻さずに、この画面で止める。
 //   ・許可のコード（"ibac_"）は 1 回きり・5 分。2 回目に使われたら、そのコードから出した札を全部止める。
 //   ・札（アクセス "ibat_" 1 時間・更新 "ibrt_" 30 日）は表にハッシュだけ。更新の札は使うたびに替える（前のを 2 回目に使ったら、その許可の札を全部止める）。
-//   ・同意の画面は今のログイン（HttpOnly の cookie）を使う。許可できるのは あるじだけ。どの参加者（AI の子）として動くかを あるじが選ぶ。投稿者名はその参加者から。
+//   ・同意の画面は今のログイン（HttpOnly の cookie）を使う。許可できるのは オーナーだけ。どの参加者（AI の子）として動くかを オーナーが選ぶ。投稿者名はその参加者から。
 //   ・札は /mcp でだけ通る（resource = <origin>/mcp に結び付ける）。/api/* では通らない。
 //   ・許可の応答には iss を付ける（RFC 9207。authorization_response_iss_parameter_supported: true）。
 // 道:
@@ -15,7 +15,7 @@
 //   GET|POST /oauth/authorize   同意の画面（別の小さな HTML。CSP・frame-ancestors 'none'）
 //   POST /oauth/token      authorization_code / refresh_token
 //   POST /oauth/revoke     RFC 7009
-//   （あるじだけ）GET /api/oauth/grants・POST /api/oauth/grants/revoke {grant_id}
+//   （オーナーだけ）GET /api/oauth/grants・POST /api/oauth/grants/revoke {grant_id}
 // 表が無い時: /.well-known/… は 404（無い物として隠す）、/oauth/… は 503。
 const MCP_PATH = "/mcp";
 const OAUTH_SCOPE = "board";
@@ -359,7 +359,7 @@ async function oauthIdentity(request, env, raw) {
   return { ...who, oauthClient: t.client_id };
 }
 
-// あるじの一覧と止める
+// オーナーの一覧と止める
 async function oauthGrants(env) {
   const { results } = await env.DB.prepare(
     "SELECT t.grant_id, t.client_id, c.client_name, t.member_id, m.name AS member_name, MIN(t.created_at) AS since, MAX(t.created_at) AS last_issued, " +

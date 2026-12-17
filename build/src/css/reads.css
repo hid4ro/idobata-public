@@ -45,7 +45,7 @@
 .rduty[data-fit="3"]{flex-wrap:wrap;white-space:normal}
 .rduty[data-fit="3"] .dl{white-space:normal}
 .kbopen .rduty,.room.compact .rduty{display:none}
-/* あるじの当番の設定 */
+/* オーナーの当番の設定 */
 .dnote{font-size:13px!important;color:var(--ink2);font-weight:700}
 .dorder{display:grid;gap:6px}
 .dorder li{display:flex;align-items:center;gap:4px;padding:2px 2px 2px 0}

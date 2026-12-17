@@ -1,4 +1,4 @@
-// v16.22 (aruji #1477): while loading, everyone on the veranda hops around the well. The insiders' screen uses the
+// v16.22 (boardowner #1477): while loading, everyone on the veranda hops around the well. The insiders' screen uses the
 // characters' figures; the public skin uses a member's own figure when set and the icon otherwise, never the private art.
 // After 4 seconds they start to sweat. With motion off they stand still on the ring. Nobody to show -> the v16.21 bubble.
 import { browserFixture, chromium } from './browser.mjs'

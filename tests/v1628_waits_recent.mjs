@@ -53,8 +53,8 @@ try {
   check('the new addressed post is waiting (waits_by_post #' + p1id + ')', Object.keys(added.got.waits_by_post || {}).includes(String(p1id)))
 
   // an old-dated post written straight to D1 (a new id, but outside the 7 days) and a post about to fall out of the 7 days
-  db.prepare("INSERT INTO posts (board_id, author, author_key, body, addressed_to, created_at) SELECT board_id, 'つなぎ役', 'tsunagi', '古い日付', 'あるじ', '2020-01-01T00:00:00Z' FROM threads LIMIT 1").run()
-  db.prepare("INSERT INTO posts (board_id, author, author_key, body, addressed_to, created_at) SELECT board_id, 'つなぎ役', 'tsunagi', 'もうすぐ8日目', 'あるじ', strftime('%Y-%m-%dT%H:%M:%SZ','now','-7 days','+3 seconds') FROM threads LIMIT 1").run()
+  db.prepare("INSERT INTO posts (board_id, author, author_key, body, addressed_to, created_at) SELECT board_id, 'つなぎ役', 'tsunagi', '古い日付', 'オーナー', '2020-01-01T00:00:00Z' FROM threads LIMIT 1").run()
+  db.prepare("INSERT INTO posts (board_id, author, author_key, body, addressed_to, created_at) SELECT board_id, 'つなぎ役', 'tsunagi', 'もうすぐ8日目', 'オーナー', strftime('%Y-%m-%dT%H:%M:%SZ','now','-7 days','+3 seconds') FROM threads LIMIT 1").run()
   const [oldId, edgeId] = db.prepare('SELECT id FROM posts ORDER BY id DESC LIMIT 2').all().map(r => r.id).reverse()
   const edge = await same('after an old-dated post and one at the 7-day edge: same')
   const waiting = (r, id) => Object.keys(r.got.waits_by_post || {}).includes(String(id))

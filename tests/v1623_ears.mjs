@@ -1,7 +1,7 @@
-// v16.23 (aruji, chat 2026-12-16 "縁側のつなぎ役耳切れちゃってる？"): the tips of tsunagi's ears were cut flat at the top
+// v16.23 (boardowner, chat 2026-12-16 "縁側のつなぎ役耳切れちゃってる？"): the tips of tsunagi's ears were cut flat at the top
 // of her figure. The figure now has 14px more on top with pointed tips (assets/meta.json padTop). The body keeps its size:
 // the extra height only reaches upward (figs.tsunagi.tall), on the veranda, in the chat crest and while loading.
-// v16.24.1 (v16.23.2 in production): the figure was cropped again from aruji's original picture (440x715). The size is set
+// v16.24.1 (v16.23.2 in production): the figure was cropped again from boardowner's original picture (440x715). The size is set
 // in meta.json (tall 1.12) and she sits 8px lower on the veranda (figs.tsunagi.drop) so the cushion still meets her.
 import { browserFixture, chromium } from './browser.mjs'
 import { readFileSync } from 'node:fs'

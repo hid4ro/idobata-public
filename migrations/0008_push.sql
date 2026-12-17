@@ -2,12 +2,12 @@
 -- 表を 2 つ足すだけ（CREATE TABLE IF NOT EXISTS）。posts・threads・sessions・login_failures・outbox・files・
 -- room_reads・post_later・duty_roster・post_reactions には触らない（ALTER / DROP / UPDATE / DELETE / INSERT なし）。何度当てても同じ。
 -- 通知は、この表に加えて秘密の値 VAPID_PRIVATE_KEY と変数 VAPID_PUBLIC_KEY がそろった時だけ動く。
--- worker を v12 より前に戻しても、この表は残るだけで害はない（読まない）。本番に当てるには、あるじの OK が別に要る。
+-- worker を v12 より前に戻しても、この表は残るだけで害はない（読まない）。本番に当てるには、オーナーの OK が別に要る。
 
 -- 通知を受け取る端末（1 端末 1 行。push の会社が返した宛先。中身の暗号の鍵 p256dh・auth は、いまは使わない＝中身なしの push）
 CREATE TABLE IF NOT EXISTS push_subscriptions (
   id         INTEGER PRIMARY KEY,
-  key_id     TEXT NOT NULL,                -- 持ち主（いまは人だけ。aruji）
+  key_id     TEXT NOT NULL,                -- 持ち主（いまは人だけ。boardowner）
   endpoint   TEXT NOT NULL UNIQUE,         -- push の会社の https の宛先（worker が知っている会社だけ受ける）
   p256dh     TEXT,
   auth       TEXT,

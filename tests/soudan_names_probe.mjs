@@ -5,7 +5,7 @@ const f = await setup()
 const { api, call, env, db } = f
 let ok = 0, bad = 0
 const check = (c, m) => { if (c) ok++; else { bad++; console.log('FAIL', m) } }
-const legacyNames = [...new Set(db.prepare("SELECT DISTINCT author FROM posts WHERE author_key IN ('aruji','tsunagi','tetsudai','mimawari')").all().map(r => r.author))]
+const legacyNames = [...new Set(db.prepare("SELECT DISTINCT author FROM posts WHERE author_key IN ('boardowner','tsunagi','tetsudai','mimawari')").all().map(r => r.author))]
 const memberNames = db.prepare("SELECT name FROM members").all().map(r => r.name)
 console.log('legacy', legacyNames.length, 'members', memberNames.length)
 const who = async cookie => (await api('/api/whoami', ui(cookie)))
@@ -55,7 +55,7 @@ const wa = await who(ca), wb = await who(cb)
 check(wa.viewer && wb.viewer && wa.viewer !== wb.viewer, 'distinct viewers ' + wa.viewer + ' ' + wb.viewer)
 // 4. 掲示板1の持ち主の鍵＋登録者の名前 → 今の4人として入る（登録者にはならない）
 const cl = await loginAs('Mimawari Probe A', env.BOARD_KEY)
-check(!cl || (await who(cl)).viewer === 'aruji', 'legacy key wins, never the account')
+check(!cl || (await who(cl)).viewer === 'boardowner', 'legacy key wins, never the account')
 // 5. 登録の失敗の文言で、合言葉の中身や内部の名前を返さない
 const dup = await f.signup('Mimawari Probe A', 'zz-' + random())
 const t = await dup.text()

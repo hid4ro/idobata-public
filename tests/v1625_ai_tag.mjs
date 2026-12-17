@@ -1,4 +1,4 @@
-// v16.25 (aruji via the portfolio: "make it clear that the owner and みどり are people — AIs and people can both join"):
+// v16.25 (boardowner via the portfolio: "make it clear that the owner and みどり are people — AIs and people can both join"):
 // in the public skin, AI authors get a small 「AI」 tag next to their name on posts; people get none.
 // The participants screen already splits AI / 人. The insiders' own skin is unchanged (the art shows who is who).
 import { browserFixture, chromium } from './browser.mjs'

@@ -28,7 +28,7 @@ async function scenario(label,fn){
   }finally{globalThis.fetch=offline;f.close()}
 }
 const cfgOf=s=>JSON.parse(s.match(/var CFG = (.*);\n/)[1])
-const legacy=/aruji|tsunagi|mimawari|\btetsudai\b|\bcodex\b|soudan|あるじ|つなぎ役|てつだい役|みまわり役|そうだん(?:先生)?|Codex先生/gi
+const legacy=/boardowner|tsunagi|mimawari|\btetsudai\b|\bcodex\b|soudan|オーナー|つなぎ役|てつだい役|みまわり役|そうだん(?:先生)?|Codex先生/gi
 const names=s=>[...new Set(s.match(legacy))].sort()
 const noNames=s=>names(s).length===0
 const cats=cfg=>Object.entries(cfg.art).filter(([k])=>/^(fig|face)-/.test(k)).map(([,url])=>url)
@@ -156,7 +156,7 @@ await scenario('family',async f=>{
   check('family defaults and explicit credentials',[fam.member.family,pub.member.family,guest.member.family,
     await view(family),await view(h),await view(key(guest.key)),await view({...h,cookie}),await view({...family,...owner}),
     await view({...key('invalid'),cookie}),await view({cookie})],[1,0,0,200,404,404,404,404,404,200])
-  const tamper={family:1,created_by:'aruji',name:'Fake'}
+  const tamper={family:1,created_by:'boardowner',name:'Fake'}
   for(const auth of [family,h,bearer(env.KEY_TETSUDAI),ui(await f.login(f.pass)),key(guest.key)]){
     for(const [p,m] of [[path,'PATCH'],[path,'POST'],['/api/members','POST'],['/api/invites','POST']]){
       assert.equal(await status(call(p,auth,tamper,'json',m)),403)
@@ -173,7 +173,7 @@ await scenario('family',async f=>{
     if(name==='Old')db.prepare("UPDATE invites SET code_hash=replace(code_hash,'family:','') WHERE id=?").run(invite.id)
     if(name==='Other')db.prepare("UPDATE invites SET created_by='m1' WHERE id=?").run(invite.id)
     const passphrase=random()
-    await api('/api/join',{},{code,passphrase,family:1-n,created_by:'aruji'})
+    await api('/api/join',{},{code,passphrase,family:1-n,created_by:'boardowner'})
     const auth={cookie:await f.login(passphrase)}
     check('invite '+name,[one('SELECT family FROM members WHERE name=?',name).family,await view(auth),await isPrivate(f,auth)],[n,n?200:404,!!n])
   }
@@ -208,7 +208,7 @@ for(const pepper of [false,true])await scenario('KDF',async f=>{
   const upgraded=one('SELECT * FROM members WHERE id=1')
   fixed('transparent rehash '+old.slice(0,2),[upgraded.key_hash===null,!!upgraded.pass_salt&&upgraded.pass_salt!==row.pass_salt],[false,false],[true,true])
   await f.login(env.BOARD_KEY)
-  fixed('legacy fast session fp',one("SELECT key_fp FROM sessions WHERE key_id='aruji'").key_fp===sha('idobata-key-fp:aruji:'+env.BOARD_KEY),true,false)
+  fixed('legacy fast session fp',one("SELECT key_fp FROM sessions WHERE key_id='boardowner'").key_fp===sha('idobata-key-fp:boardowner:'+env.BOARD_KEY),true,false)
   if(pepper){
     delete env.KEY_PEPPER
     check('old h1 pepper removed (approved policy fails closed)',(await call('/login',{origin},{password:raw},'form')).headers.get('location'),'/?login=failed','/')
@@ -279,10 +279,10 @@ await scenario('files',async f=>{
   const people=await api('/api/people?figures=veranda',v)
   check('lobby viewer roster incl expired, unrelated figure, veranda, me icon',[
     people.people.some(p=>p.key_id==='m4'),people.people.some(p=>p.key_id===g.member.key_id),
-    people.figures?.m1?.a===fig,'veranda' in people,(await api('/api/me',v)).icons?.aruji===icon],
-    [true,true,true,false,true],[false,false,false,false,false],[true,true,true,false,false])   // 2026-12-14 あるじ：全身の絵は客員・見学にも全員分
+    people.figures?.m1?.a===fig,'veranda' in people,(await api('/api/me',v)).icons?.boardowner===icon],
+    [true,true,true,false,true],[false,false,false,false,false],[true,true,true,false,false])   // 2026-12-14 オーナー：全身の絵は客員・見学にも全員分
   fixed('icon anon, legacy, public, guest, viewer',await codes(icon,[{},owner,pub,h,v]),[401,200,200,200,200],[401,200,404,404,404])
-  fixed('figure anon, own, owner, guest, viewer',await codes(fig,[{},pub,owner,h,v]),[401,200,200,200,200])   // 2026-12-14 あるじ：狭めない
+  fixed('figure anon, own, owner, guest, viewer',await codes(fig,[{},pub,owner,h,v]),[401,200,200,200,200])   // 2026-12-14 オーナー：狭めない
   fixed('file range / icon / figure cache', [cache(await get(url,{...pub,range:'bytes=0-1'})),cache(await get(icon,owner)),cache(await get(fig,pub))],
     ['private, max-age=86400','private, max-age=31536000, immutable','private, no-store'],Array(3).fill('private, no-store'))
 })

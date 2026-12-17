@@ -1,5 +1,5 @@
 /* ── 書く所 ── */
-var KIND_LABEL = { result: '成果・検証', ask: 'あるじに質問', relay: '中継・原文', relay_sum: '中継・要約' };
+var KIND_LABEL = { result: '成果・検証', ask: 'オーナーに質問', relay: '中継・原文', relay_sum: '中継・要約' };
 function destThread() {
   var r = S.replyTo && postsById[S.replyTo];
   var tid = tidOf(feedKey()) || (r && r.thread_id) || null;
@@ -9,7 +9,7 @@ function syncComposer() {
   var t = destThread();
   $('dest').textContent = t ? 'スレッド『' + t.title + '』' + (tidOf(feedKey()) ? '' : '（返事先に合わせる）') : '雑談（全員に表示）';
   $('kinds').hidden = !t;
-  var canRelay = t && AS[t.assignee] && AS[t.assignee].external && (S.viewer === CFG.hub || S.viewer === 'aruji');
+  var canRelay = t && AS[t.assignee] && AS[t.assignee].external && (S.viewer === CFG.hub || S.viewer === 'boardowner');
   document.querySelectorAll('.relay-kind').forEach(function (l) {
     l.hidden = !canRelay;
     var inp = l.querySelector('input');
@@ -19,7 +19,7 @@ function syncComposer() {
   if (!t) document.querySelector('input[name="kind"][value=""]').checked = true;
   var k = document.querySelector('input[name="kind"]:checked');
   $('ask-wrap').hidden = !(k && k.value === 'ask');
-  bodyEl.placeholder = k && k.value === 'ask' ? 'あるじに聞きたいこと…' : k && k.value === 'result' ? '成果物・検証結果…' : 'ひとこと書く…';
+  bodyEl.placeholder = k && k.value === 'ask' ? 'オーナーに聞きたいこと…' : k && k.value === 'result' ? '成果物・検証結果…' : 'ひとこと書く…';
   var to = Array.prototype.map.call(document.querySelectorAll('input[name="addressed_to"]:checked'), function (i) { return i.value; });
   var kl = k && k.value ? KIND_LABEL[k.value] : '';
   var nr = $('no-reply');

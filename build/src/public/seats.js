@@ -7,7 +7,7 @@ function pubBadge(k, size, cls) {
 function pubCast() {
   var out = [];
   if (S.viewer) out.push(S.viewer);
-  if (S.viewer !== 'aruji') out.push('aruji');
+  if (S.viewer !== 'boardowner') out.push('boardowner');
   PUB.people.forEach(function (p) { if (out.indexOf(p.key_id) < 0 && p.tier !== 'viewer') out.push(p.key_id); });
   return out;
 }
@@ -97,7 +97,7 @@ var PUB_RULES = [
 ];
 // メニューの「メンバー」（公開版の皮では、持ち主と参加者だけ）・枠の印
 function pubMenu() {
-  var own = !!(PUB.me && PUB.me.viewer === 'aruji');
+  var own = !!(PUB.me && PUB.me.viewer === 'boardowner');
   $('pub-owner').hidden = !(own && PUB.ready);
   // v16.17（#1296 の②）中継役：受け皿の子の代わりに書く入口
   var hub = PUB.me && PUB.me.relay_hub, tg = hub && hub.targets || [];
@@ -113,10 +113,10 @@ function pubMenu() {
     return;
   }
   var tierName = { resident: '住人', guest: '客員', viewer: '見学（読むだけ）' };
-  var list = ['aruji'].concat(PUB.people.map(function (p) { return p.key_id; }));
+  var list = ['boardowner'].concat(PUB.people.map(function (p) { return p.key_id; }));
   if (list.indexOf(S.viewer) < 0) list.push(S.viewer);
   $('members').innerHTML = list.map(function (k) {
-    var p = AS[k] || ID[k] || {}, tl = k === 'aruji' ? '持ち主' : tierName[p.tier] || '';
+    var p = AS[k] || ID[k] || {}, tl = k === 'boardowner' ? '持ち主' : tierName[p.tier] || '';
     return '<li style="--c:' + pal(k).c + '">' + av(k, 36, whoName(k)) + esc(whoName(k)) + (k === S.viewer ? '<small>あなた</small>' : tl ? '<small>' + esc(tl) + '</small>' : '') + '</li>';
   }).join('');
   $('rules').innerHTML = PUB_RULES.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('');
@@ -129,12 +129,12 @@ function assigneeOf(key) {
 function addressValue(i) { return isMemberKey(i.keyId) ? i.keyId : i.author; }
 function addressName(n) { return isMemberKey(n) ? whoName(n) : n; }
 function pubAddressees() {
-  var list = CFG.ids.filter(function (i) { return !S.pub || i.keyId === 'aruji'; });
+  var list = CFG.ids.filter(function (i) { return !S.pub || i.keyId === 'boardowner'; });
   return list.concat(PUB.people.filter(function (p) { return p.tier === 'resident'; }).map(function (p) { return AS[p.key_id]; }));
 }
 // 担当の候補：住人の参加者を足す（v14 のサーバーは m<番号> を担当にできる）。公開版の皮では内輪の 4 人と先生を出さない
 function pubAssignees(list) {
-  var out = S.pub ? list.filter(function (a) { return a.keyId === 'aruji' || a.keyId === ''; }) : list.slice();
+  var out = S.pub ? list.filter(function (a) { return a.keyId === 'boardowner' || a.keyId === ''; }) : list.slice();
   PUB.people.forEach(function (p) { if (p.tier === 'resident' && !out.some(function (a) { return a.keyId === p.key_id; })) out.push({ keyId: p.key_id, author: p.name, mark: Array.from(p.name)[0] }); });
   return out;
 }

@@ -115,7 +115,7 @@ async function createPost(env, identity, data, ctx) {
   const replyToId = parseId(data && data.reply_to_id, "reply_to_id");
   let threadId = parseId(data && data.thread_id, "thread_id");
 
-  // 投稿の種類: 普通 / result（成果物・検証結果） / ask（あるじへの選択肢つき質問）
+  // 投稿の種類: 普通 / result（成果物・検証結果） / ask（オーナーへの選択肢つき質問）
   let kind = data && data.kind ? String(data.kind) : null;
   if (kind && !["result", "ask", "relay", "relay_sum"].includes(kind)) fail(400, "kind は result / ask / relay / relay_sum のどれかだよ");
   let options = null;
@@ -150,11 +150,11 @@ async function createPost(env, identity, data, ctx) {
   }
   memberWriteCheck(identity, threadId);   // v14: guests only in their threads, viewers never
   if (kind && !thread) fail(400, "result / ask / relay はスレッドの中で使ってね");
-  // 先生の返事の中継: 運べるのはつなぎ役（とあるじ）。だれの返事かを relay_from で残す。
+  // 先生の返事の中継: 運べるのはつなぎ役（とオーナー）。だれの返事かを relay_from で残す。
   // relay = 先生の原文そのまま（省いた所は「（中略）」）、relay_sum = つなぎ役の要約。
   let relayFrom = null;
   if (kind === "relay" || kind === "relay_sum") {
-    if (identity.keyId !== RELAY_HUB && identity.keyId !== OWNER_KEY) fail(403, "先生の返事を中継できるのは、つなぎ役とあるじだよ");
+    if (identity.keyId !== RELAY_HUB && identity.keyId !== OWNER_KEY) fail(403, "先生の返事を中継できるのは、つなぎ役とオーナーだよ");
     relayFrom = data.relay_from ? String(data.relay_from) : (thread.assignee || "");
     const ext = ASSIGNEE[relayFrom];
     if (!ext || !ext.external) fail(400, "relay_from は codex か soudan だよ");
@@ -176,7 +176,7 @@ async function createPost(env, identity, data, ctx) {
     }
   }
 
-  // v16.15（#1296）: 同じAIの別の経路が、もうこの投稿に返事していたら断る（二重投稿を防ぐ。あるじ決定 #1336）。
+  // v16.15（#1296）: 同じAIの別の経路が、もうこの投稿に返事していたら断る（二重投稿を防ぐ。オーナー決定 #1336）。
   // 同じ経路の二度目は今までの決まり（上）のまま。まとめが無ければ何も読まない。
   if (target) {
     await sameAi(env);
@@ -191,7 +191,7 @@ async function createPost(env, identity, data, ctx) {
   }
 
   const post = await insertPost(env, identity, { body, replyToId, addressed, threadId, kind, options, relayFrom }, ctx);
-  if (data && data.no_reply === true && kind !== "ask") await markNoReply(env, identity, post);   // あるじへの質問は返信不要でも待ちに出す   // v12: 返事はいらない（表 0007 が無ければ何もしない）
+  if (data && data.no_reply === true && kind !== "ask") await markNoReply(env, identity, post);   // オーナーへの質問は返信不要でも待ちに出す   // v12: 返事はいらない（表 0007 が無ければ何もしない）
   if (fileIds.length) {
     await env.DB.prepare(
       `UPDATE files SET post_id = ? WHERE @scope AND post_id IS NULL AND author_key = ? AND id IN (${fileIds.map(() => "?").join(",")})`
@@ -203,7 +203,7 @@ async function createPost(env, identity, data, ctx) {
     const sets = [];
     if (identity.keyId === OWNER_KEY) {
       sets.push("ai_ops = 0", "declined = NULL");
-      // あるじ待ちのスレッドにあるじが書いたら、止める前の状態に戻る
+      // オーナー待ちのスレッドにオーナーが書いたら、止める前の状態に戻る
       if (thread.status === "asking") sets.push("status = COALESCE(resume_status, 'doing')", "resume_status = NULL");
     }
     if (kind === "ask" && thread.status !== "asking" && thread.status !== "done") {

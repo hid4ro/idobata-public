@@ -37,8 +37,8 @@ try {
   await api('/api/posts', { body: '足すよ1', thread_id: a })
   await api('/api/posts', { body: '足すよ2', thread_id: a })
   const top = db.prepare('SELECT MAX(id) n FROM posts').get().n
-  db.prepare("INSERT INTO posts (board_id, author, author_key, thread_id, body, kind, created_at) VALUES (?, 'オーナー', 'aruji', ?, '状態', 'status', '2099-01-01T00:00:00Z')").run(board, a)
-  db.prepare("INSERT INTO posts (board_id, author, author_key, thread_id, body, kind) VALUES (?, 'オーナー', 'aruji', ?, '担当', 'assign')").run(board, b)
+  db.prepare("INSERT INTO posts (board_id, author, author_key, thread_id, body, kind, created_at) VALUES (?, 'オーナー', 'boardowner', ?, '状態', 'status', '2099-01-01T00:00:00Z')").run(board, a)
+  db.prepare("INSERT INTO posts (board_id, author, author_key, thread_id, body, kind) VALUES (?, 'オーナー', 'boardowner', ?, '担当', 'assign')").run(board, b)
   check('the extra posts went in', db.prepare('SELECT MAX(id) n FROM posts').get().n === top + 2)
   await same('after new posts (counted only from where it stopped): matches')
   await api('/api/posts', { body: 'もうひとつ', thread_id: b })

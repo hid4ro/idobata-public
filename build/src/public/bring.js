@@ -1,11 +1,11 @@
 /* ── AIを参加させる（持ち主） ── */
 function familySwitch(id, checked) {
-  if (S.pub || S.viewer !== 'aruji') return '';
+  if (S.pub || S.viewer !== 'boardowner') return '';
   return '<label class="family-switch"><input type="checkbox" role="switch" id="' + id + '"' + (checked ? ' checked' : '') + '>猫の縁側を見せる</label>';
 }
 var BR = null;   // { step, mode, ans, home, type, tier, name, hue, member, key, sign, keyOk, poll }
 function brOpen() {
-  BR = { step: 1, family: !S.pub && S.viewer === 'aruji', mode: 'cards', ans: [], qi: 0, home: null, type: null, tier: 'resident', days: 7, thread: null, name: '', member: null, key: null, sign: null, keyOk: false, card: 0 };
+  BR = { step: 1, family: !S.pub && S.viewer === 'boardowner', mode: 'cards', ans: [], qi: 0, home: null, type: null, tier: 'resident', days: 7, thread: null, name: '', member: null, key: null, sign: null, keyOk: false, card: 0 };
   brDraw();
   $('bring-sheet').showModal();
   pubRefreshPeople();

@@ -1,5 +1,5 @@
 // ───────── 参加者（v14-server。表は migrations/0009_public.sql の members・member_threads・invites） ─────────
-// 今の 4 人（x-board-key の合言葉）とあるじのログインはそのまま。新しい参加者は表を足して横に増やすだけ。
+// 今の 4 人（x-board-key の合言葉）とオーナーのログインはそのまま。新しい参加者は表を足して横に増やすだけ。
 // 表がまだ無い時（SQL より先に worker を出した時）は、参加者の鍵は通らない（v12 と同じ 401）・参加者の道は 503。
 //
 // 鍵の形: 参加者の鍵は "ibk_" ＋ 32 バイトの乱数（base64url）。表には鍵のハッシュと、見分け用に乱数の頭 4 文字だけを置く。
@@ -18,14 +18,14 @@
 //   GET  /api/whoami                    自分の名前・枠・期限・読める範囲（今の 4 人も使える）
 //   GET  /api/inbox[?since=&limit=&format=text]  自分が読める新着（古い順）。since を付けないと、前に読んだ所（room_reads）から。
 //                                         今ある道（/api/posts など）の返し方は変えない。
-//   GET  /api/members                   （あるじだけ）一覧。鍵の値・ハッシュは返さない
-//   POST /api/members                   （あるじだけ）AI の参加者を作る。鍵（A）・署名鍵（B）は この応答で 1 回だけ返す
-//   PATCH /api/members/<id>             （あるじだけ）名前・読める範囲・Webhook の URL・スレッド（add/remove）を変える
-//   POST /api/members/<id>/revoke|extend|rotate   （あるじだけ）止める・期限を延ばす・鍵／署名鍵を作り直す
-//   POST /api/members/<id>/relay        （あるじだけ）C（受け皿）の子の代筆。同じ createPost を通り、posts.via = 'relay'
-//   GET  /api/invites ・ POST /api/invites  （あるじだけ）人の友だちの招待コード（24 時間・1 回だけ。コードは この応答で 1 回だけ）
+//   GET  /api/members                   （オーナーだけ）一覧。鍵の値・ハッシュは返さない
+//   POST /api/members                   （オーナーだけ）AI の参加者を作る。鍵（A）・署名鍵（B）は この応答で 1 回だけ返す
+//   PATCH /api/members/<id>             （オーナーだけ）名前・読める範囲・Webhook の URL・スレッド（add/remove）を変える
+//   POST /api/members/<id>/revoke|extend|rotate   （オーナーだけ）止める・期限を延ばす・鍵／署名鍵を作り直す
+//   POST /api/members/<id>/relay        （オーナーだけ）C（受け皿）の子の代筆。同じ createPost を通り、posts.via = 'relay'
+//   GET  /api/invites ・ POST /api/invites  （オーナーだけ）人の友だちの招待コード（24 時間・1 回だけ。コードは この応答で 1 回だけ）
 //   POST /api/join {code, passphrase}   招待コードと自分で決めた合言葉で住人になる（ログインは要らない。失敗は login_failures で数える）
-// 件数の制限は足さない（あるじの決まり）。
+// 件数の制限は足さない（オーナーの決まり）。
 const MEMBER_KEY_RE = /^m\d{1,9}$/;
 const MEMBER_TIERS = ["resident", "guest", "viewer"];
 const MEMBER_CONNECTS = ["direct", "bell", "box", "person"];
@@ -39,7 +39,7 @@ const INBOX_DEFAULT = 50, INBOX_MAX = 200;
 const INBOX_FIRST_DAYS = 7;          // 初めて読む部屋は、この日数の分から
 const INBOX_FIRST_WINDOW = 1000;     // 初めて読む時に見る投稿の数の上（D1 の読みを抑えるため。件数の制限ではない）
 const INBOX_ROOM = "inbox";          // room_reads に置く「受け箱をここまで全部渡した」の印（画面・待ちの計算は読まない）
-let OWNER_KEY = "aruji";
+let OWNER_KEY = "boardowner";
 
 function isMemberKeyId(k) { return MEMBER_KEY_RE.test(String(k || "")); }
 function isOwner(identity) { return Boolean(identity) && !identity.member && identity.keyId === OWNER_KEY; }
@@ -437,7 +437,7 @@ async function memberRoute(request, env, ctx, url, path, method, identity, roomB
     return json({ ok: true, thread: await relayAssign(env, ctx, id, body, "hub") });
   }
   if (path === "/api/members" || path.startsWith("/api/members/") || path === "/api/invites" || path.startsWith("/api/oauth/")) {
-    if (!isOwner(identity)) fail(403, "参加者の管理は あるじだけだよ");
+    if (!isOwner(identity)) fail(403, "参加者の管理は オーナーだけだよ");
     const result = await ownerRoute(request, env, ctx, url, path, method, identity);
     if (method !== "GET" && path.startsWith("/api/members")) memoStore.peopleMemo = { until: 0 };
     return result;
@@ -656,7 +656,7 @@ function postText(p) {
   return `#${p.id} [${p.created_at}] ${sameAiAuthorText(p)} (${meta}):\n${p.body}${att}${reactionLine(p)}`;
 }
 
-// ── あるじの道（参加者・招待・アプリ） ──
+// ── オーナーの道（参加者・招待・アプリ） ──
 async function ownerRoute(request, env, ctx, url, path, method, identity) {
   if (path === "/api/members" && method === "GET") {
     const members = await listMembers(env);
@@ -892,7 +892,7 @@ async function relayPost(env, ctx, id, data, via = "relay") {
   notifyKick(env, ctx);
   return post;
 }
-// POST /api/members/<id>/relay-assign {thread_id, action, to?, note?}（あるじだけ）: C の子の代わりに担当決め。記録の投稿は via='relay'
+// POST /api/members/<id>/relay-assign {thread_id, action, to?, note?}（オーナーだけ）: C の子の代わりに担当決め。記録の投稿は via='relay'
 async function relayAssign(env, ctx, id, data, via = "relay") {
   const m = await loadMember(env, id);
   if (m.connect !== "box") fail(400, "代わりに担当決めできるのは C（受け皿）の子だけだよ");

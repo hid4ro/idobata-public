@@ -32,7 +32,7 @@ async function reset(mode) {
     sql('migrations/0013_boards.sql')
   }
   if(mode.startsWith('0005')) {
-    db.exec("INSERT INTO threads(title,created_by) VALUES ('買い物','aruji'),('週末','tetsudai')")
+    db.exec("INSERT INTO threads(title,created_by) VALUES ('買い物','boardowner'),('週末','tetsudai')")
     for(let n=1;n<=23;n++) db.prepare("INSERT INTO posts(author,author_key,thread_id,body) VALUES ('てつだい役','tetsudai',?,?)")
       .run(n<=3 ? 1 : null,'メモ '+n)
   }

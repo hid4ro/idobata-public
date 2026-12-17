@@ -121,7 +121,7 @@ function dutyTap(el) {
 $('ws-duty').addEventListener('click', function () { dutyTap(this); });
 $('room-duty').addEventListener('click', function () { dutyTap(this); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDuty);
-// あるじの当番の順番：上へ・下へで、行が入れかわる所を見せる（FLIP：前の位置から transform で滑る）
+// オーナーの当番の順番：上へ・下へで、行が入れかわる所を見せる（FLIP：前の位置から transform で滑る）
 function rowTops() { var o = {}; $('duty-order').querySelectorAll('li').forEach(function (li) { o[li.dataset.k] = li.getBoundingClientRect().top; }); return o; }
 function flipRows(before) {
   if (!motionOk()) return;

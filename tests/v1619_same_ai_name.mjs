@@ -1,4 +1,4 @@
-// v16.19 (aruji): the owner chooses which seat's name a same-AI group shows (display only; the primary still
+// v16.19 (boardowner): the owner chooses which seat's name a same-AI group shows (display only; the primary still
 // receives assignments and waits), and once grouped only the seat that is shown sits on the veranda and in the headers.
 import { browserFixture, chromium } from './browser.mjs'
 
@@ -10,9 +10,9 @@ try {
   const f = await browserFixture(browser, 'private', true)
   const { page, app } = f
   const db = app.db
-  const mk = db.prepare("INSERT INTO members (name, kind, tier, connect, created_by) VALUES ('そうだん先生MCP', 'ai', 'resident', 'mcp', 'aruji') RETURNING id").get().id
+  const mk = db.prepare("INSERT INTO members (name, kind, tier, connect, created_by) VALUES ('そうだん先生MCP', 'ai', 'resident', 'mcp', 'boardowner') RETURNING id").get().id
   const m = 'm' + mk
-  db.prepare("INSERT INTO same_ai (route_key, primary_key, created_by) VALUES ('soudan', ?, 'aruji')").run(m)
+  db.prepare("INSERT INTO same_ai (route_key, primary_key, created_by) VALUES ('soudan', ?, 'boardowner')").run(m)
   const pid = db.prepare("INSERT INTO posts (author, body, author_key, thread_id, via) VALUES ('そうだん先生MCP', 'MCPから書いたよ', ?, 1, 'mcp') RETURNING id").get(m).id
   await f.home()
   await page.waitForFunction(() => !loading && S.viewer && S.sameAi)

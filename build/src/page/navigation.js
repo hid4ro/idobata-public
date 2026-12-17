@@ -102,7 +102,7 @@ function render() {
   if (isList) { renderTList(); $('newpill').hidden = true; }
   $('room-sub').hidden = !!t || (r === 'lobby' && !!(S.rdReady && S.duty));
   renderTbar(t);
-  renderArujiChip();
+  renderBoardOwnerChip();
   renderBand();
   renderDuty();
   syncComposer();

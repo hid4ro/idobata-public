@@ -9,7 +9,7 @@ const browser = await chromium.launch()
 try {
   const f = await browserFixture(browser, 'private', true)
   const { page, app } = f
-  // an old ask to aruji in T3, then 150 newer posts on top of it
+  // an old ask to boardowner in T3, then 150 newer posts on top of it
   const ask = app.db.prepare("INSERT INTO posts (author, body, author_key, thread_id, kind) VALUES ('てつだい役', 'これでいい？', 'tetsudai', 3, 'ask') RETURNING id").get().id
   const ins = app.db.prepare("INSERT INTO posts (author, body, author_key, thread_id, reply_to_id) VALUES ('つなぎ役', ?, 'tsunagi', 3, NULL)")
   for (let i = 0; i < 150; i++) ins.run('つづき ' + i)

@@ -30,7 +30,7 @@ function shapeThread(t) {
   if (t.status === "new" && !t.proposed_to && minutesSince(t.created_at) > STALE_NEW_MIN) stale = "受付のまま提案が無い";
   else if (t.proposed_to && minutesSince(t.proposed_at) > STALE_PROPOSAL_MIN) stale = "担当の提案に返事が無い";
   else if (["doing", "checking", "planning"].includes(t.status) && minutesSince(lastMove) > STALE_WORK_HOURS * 60) stale = "24時間動きが無い";
-  else if (t.status === "asking" && minutesSince(t.updated_at) > STALE_ASK_HOURS * 60) stale = boardText("あるじの返事待ちが24時間");
+  else if (t.status === "asking" && minutesSince(t.updated_at) > STALE_ASK_HOURS * 60) stale = boardText("オーナーの返事待ちが24時間");
   return {
     id: t.id, title: t.title, status: t.status, status_label: STATUS[t.status] || t.status,
     resume_status: t.resume_status, assignee: t.assignee, assignee_external: !!(a && a.external),
@@ -90,7 +90,7 @@ async function createThread(env, identity, data, ctx) {
   let post = null;
   if (body) post = await insertPost(env, identity, { body, threadId: id }, ctx);
 
-  // 担当を付けて作った場合: あるじは決め打ち、本人なら名乗り出、それ以外は提案になる
+  // 担当を付けて作った場合: オーナーは決め打ち、本人なら名乗り出、それ以外は提案になる
   if (assignee) {
     const action = identity.keyId === OWNER_KEY ? "set" : assignee === identity.keyId ? "claim" : "propose";
     await assignThread(env, identity, id, { action, to: assignee }, ctx);

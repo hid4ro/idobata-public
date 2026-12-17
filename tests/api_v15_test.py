@@ -10,19 +10,19 @@ def kreq(method, path, key, body=None, bearer=False, raw=False):
 
 print('V1 v12.1 の引き継ぎ（どの DB でも）')
 TID = kreq('POST', '/api/threads', H, {'title': '質問のスレ', 'body': 'v15 のテスト'})[1]['thread']['id']
-s, b = kreq('POST', '/api/posts', TETSUDAI, {'body': 'あるじ、どれにする？', 'kind': 'ask', 'options': ['A', 'B'], 'no_reply': True, 'thread_id': TID})
+s, b = kreq('POST', '/api/posts', TETSUDAI, {'body': 'オーナー、どれにする？', 'kind': 'ask', 'options': ['A', 'B'], 'no_reply': True, 'thread_id': TID})
 check('V1a 質問は no_reply でも作れる', s == 201, b)
 AID = b['post']['id'] if s == 201 else 0
 s, w = kreq('GET', '/api/waits', H)
-check('V1b 質問は no_reply でも あるじの待ちに出る（kind !== "ask" の条件）', s == 200 and any(x.get('keyId') == 'aruji' for x in w['waits_by_post'].get(str(AID), [])), w.get('waits_by_post', {}).get(str(AID)))
-check('V1c /api/waits に aruji_waits（あるじ待ちが全部）', isinstance(w.get('aruji_waits'), list) and any(x['ref'].get('post_id') == AID for x in w['aruji_waits'])
-      and all(set(x) == {'kind', 'ref', 'place', 'since'} for x in w['aruji_waits']), w.get('aruji_waits', [])[:2])
+check('V1b 質問は no_reply でも オーナーの待ちに出る（kind !== "ask" の条件）', s == 200 and any(x.get('keyId') == 'boardowner' for x in w['waits_by_post'].get(str(AID), [])), w.get('waits_by_post', {}).get(str(AID)))
+check('V1c /api/waits に boardowner_waits（オーナー待ちが全部）', isinstance(w.get('boardowner_waits'), list) and any(x['ref'].get('post_id') == AID for x in w['boardowner_waits'])
+      and all(set(x) == {'kind', 'ref', 'place', 'since'} for x in w['boardowner_waits']), w.get('boardowner_waits', [])[:2])
 s, t = kreq('GET', '/api/threads', H)
-check('V1d /api/threads にも aruji_waits', s == 200 and isinstance(t.get('aruji_waits'), list))
-s, b = kreq('POST', '/api/posts', TETSUDAI, {'body': 'あるじ、締めのひと言だよ', 'addressed_to': ['あるじ'], 'no_reply': True, 'thread_id': TID})
+check('V1d /api/threads にも boardowner_waits', s == 200 and isinstance(t.get('boardowner_waits'), list))
+s, b = kreq('POST', '/api/posts', TETSUDAI, {'body': 'オーナー、締めのひと言だよ', 'addressed_to': ['オーナー'], 'no_reply': True, 'thread_id': TID})
 NID = b['post']['id'] if s == 201 else 0
 s, w = kreq('GET', '/api/waits', H)
-check('V1e ふつうの投稿の no_reply は今まで通り待ちを作らない（0007 が無い時は v12 と同じで待ちになる）', NID > 0 and (MODE == 'plain') == any(x.get('keyId') == 'aruji' for x in w['waits_by_post'].get(str(NID), [])), [NID, w['waits_by_post'].get(str(NID))])
+check('V1e ふつうの投稿の no_reply は今まで通り待ちを作らない（0007 が無い時は v12 と同じで待ちになる）', NID > 0 and (MODE == 'plain') == any(x.get('keyId') == 'boardowner' for x in w['waits_by_post'].get(str(NID), [])), [NID, w['waits_by_post'].get(str(NID))])
 
 print('V2 /api/people・GET /api/join')
 s, b = kreq('GET', '/api/people', H)
@@ -53,7 +53,7 @@ else:
     check('V2j GET /api/join は ready:true（鍵なしで読める・ほかは何も出さない）', s == 200 and b.get('ready') is True and set(b) <= {'ok', 'ready'}, b)
 
     print('V3 人物の絵は公開版の参加者に出さない')
-    ck = login('aruji')
+    ck = login('boardowner')
     s, hd, page = req('GET', '/', cookie=ck, raw=True)
     figs = re.findall(r'/art/((?:fig|face)-[a-z0-9-]+\.[0-9a-f]{10}\.webp)', page.decode('utf-8', 'replace'))
     s3, m3 = kreq('POST', '/api/members', H, {'name': 'えをみない', 'tier': 'resident', 'family': 0})
@@ -63,7 +63,7 @@ else:
         sa, _, _ = req('GET', u, cookie=ck, raw=True)
         sb, _, _ = req('GET', u, headers={'x-board-key': TETSUDAI}, raw=True)
         sc, _, _ = req('GET', u, headers={'x-board-key': m3['key']}, raw=True)
-        check('V3b あるじ・内輪の 4 人には絵が出る／参加者には 404', sa == 200 and sb == 200 and sc == 404, [sa, sb, sc])
+        check('V3b オーナー・内輪の 4 人には絵が出る／参加者には 404', sa == 200 and sb == 200 and sc == 404, [sa, sb, sc])
 
     # Real local FILES binding. Opaque RGB PNG is valid, with a warning.
     import base64

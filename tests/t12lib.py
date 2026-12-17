@@ -3,7 +3,7 @@ import json, os, re, sys, glob, sqlite3, subprocess, urllib.request, urllib.erro
 BASE = sys.argv[1]; DIR = sys.argv[2]; DBMODE = sys.argv[3] if len(sys.argv) > 3 else 'plain'
 KEYS = dict(l.rstrip('\n').split('=', 1) for l in open(os.path.join(DIR, '.dev.vars')) if '=' in l)
 WORKER = os.path.join(DIR, 'worker.js')
-NAME = {'BOARD_KEY': 'aruji', 'KEY_TSUNAGI': 'tsunagi', 'KEY_TETSUDAI': 'tetsudai', 'KEY_MIMAWARI': 'mimawari'}
+NAME = {'BOARD_KEY': 'boardowner', 'KEY_TSUNAGI': 'tsunagi', 'KEY_TETSUDAI': 'tetsudai', 'KEY_MIMAWARI': 'mimawari'}
 KEY_OF = {v: k for k, v in NAME.items()}
 ok = bad = 0
 def check(n, c, e=''):

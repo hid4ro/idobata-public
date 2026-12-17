@@ -1,5 +1,5 @@
 // ───────── 通知（v12。Web Push。人だけ。中身なしの push） ─────────
-// 要る物（どれも あるじの OK が別に要る）: 表 migrations/0008_push.sql（push_subscriptions・notify_prefs）、
+// 要る物（どれも オーナーの OK が別に要る）: 表 migrations/0008_push.sql（push_subscriptions・notify_prefs）、
 //   秘密の値 VAPID_PRIVATE_KEY（JWK の JSON 文字列。kty EC・crv P-256・d・x・y）、変数 VAPID_PUBLIC_KEY（base64url の 65 バイトの点）。
 //   どれか 1 つでも無ければ、通知の道は ready:false か 503 を返し、画面は通知の欄を出さない。ほかの道は何も変わらない。
 // push は中身を持たない（暗号の aes128gcm を使わない）。VAPID の署名つきの空の POST だけを送る。
@@ -45,7 +45,7 @@ async function notifyTables(env) {
   catch (err) { if (!/no such table/i.test(String(err && err.message))) throw err; return false; }
 }
 async function notifyReady(env) { return notifySecrets(env) && (await notifyTables(env)); }
-async function needNotify(env) { if (!(await notifyReady(env))) fail(503, "通知はまだ用意されてないよ（あるじの OK の後で使えるよ）"); }
+async function needNotify(env) { if (!(await notifyReady(env))) fail(503, "通知はまだ用意されてないよ（オーナーの OK の後で使えるよ）"); }
 
 // ── VAPID（WebCrypto の ES256 だけ） ──
 function b64u(bytes) { let s = ""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
@@ -115,7 +115,7 @@ async function notifyItems(env, keyId, prefs, sinceId, sinceAt, sinceRx, waitIte
     for (const w of waitItems) {
       if (!w.waiting_for || w.waiting_for.keyId !== keyId || (w.waiter && w.waiter.keyId === keyId)) continue;
       const pid = w.ref && w.ref.post_id;
-      if (pid ? pid <= (sinceId || 0) || seenPost.has(pid) : !(Date.parse(w.since) > t0)) continue;   // 投稿のある待ちは番号で、無い待ち（担当の提案・あるじ待ち）は時刻で
+      if (pid ? pid <= (sinceId || 0) || seenPost.has(pid) : !(Date.parse(w.since) > t0)) continue;   // 投稿のある待ちは番号で、無い待ち（担当の提案・オーナー待ち）は時刻で
       items.push({ type: "wait", post_id: pid || null, thread_id: w.place ? w.place.thread_id : null,
         text: `${w.waiter ? w.waiter.name : "だれか"}が待ってるよ（${notifyWhere(w.place && w.place.thread_id, w.place && w.place.title)}${pid ? " #" + pid : ""}）` });
       if (pid) seenPost.add(pid);

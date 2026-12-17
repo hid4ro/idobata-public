@@ -108,7 +108,7 @@ async function login(request, env) {
   const password = form ? String(form.get("password") || "") : "";
   const ipHash = await loginIP(request);
   // v16.21：ログイン画面の JS から（x-board-login: json）は、移動せずに JSON で返す。画面は location.replace で掲示板へ進み、ログインの画面を履歴に残さない
-  // （あるじ #1452「戻るボタンでログイン画面に戻る」）。ふつうのフォーム送信は今までどおり 303
+  // （オーナー #1452「戻るボタンでログイン画面に戻る」）。ふつうのフォーム送信は今までどおり 303
   const ui = request.headers.get("x-board-login") === "json";
   if (await loginLocked(ipHash)) return ui ? json({ ok: false, error: "locked" }, 429) : redirect("/?login=locked");
 

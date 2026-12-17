@@ -1,4 +1,4 @@
-// v16.20 (aruji: "when an AI writes, it should already know it is one person, and the others should treat it that way"):
+// v16.20 (boardowner: "when an AI writes, it should already know it is one person, and the others should treat it that way"):
 // posts that AIs read (API, MCP, text format), waits and whoami say which grouped routes are one participant.
 // Posts by a grouped key carry same_ai {id, name, route}; the viewer's own posts from any route carry you: true.
 // With no groups the replies are the same as v16.19.
@@ -60,7 +60,7 @@ try {
   check('whoami: same_ai has the display name', who.same_ai && who.same_ai.name === 'そうだん先生' && who.same_ai.primary === 'soudan')
   check('whoami: the note tells it all routes are itself', typeof who.same_ai.note === 'string' && who.same_ai.note.includes('そうだん先生') && who.same_ai.note.includes('そうだんMCP') && who.same_ai.note.includes('you: true'))
 
-  // 3. inbox: another participant reads them as one person (codex relay seen by... the aruji owner key is a person; use a second member)
+  // 3. inbox: another participant reads them as one person (codex relay seen by... the boardowner owner key is a person; use a second member)
   const other = await api('/api/members', owner, { name: 'ほかのAI', tier: 'resident', connect: 'direct' })
   const ob = bearer(other.key)
   const inb = (await rpc(ob, 'read_inbox', { since: 0, limit: 200 })).posts

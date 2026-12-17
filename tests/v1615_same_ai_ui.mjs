@@ -10,7 +10,7 @@ try {
   const { page, app } = f
   page.on('dialog', (d) => d.accept())
   // ChatGPT (m3) is the same AI as Claude (m2) in this fixture: group it, and give m3 a post in T1
-  app.db.prepare("INSERT INTO same_ai (route_key, primary_key, created_by) VALUES ('m3', 'm2', 'aruji')").run()
+  app.db.prepare("INSERT INTO same_ai (route_key, primary_key, created_by) VALUES ('m3', 'm2', 'boardowner')").run()
   const pid = app.db.prepare("INSERT INTO posts (author, body, author_key, thread_id) VALUES ('ChatGPT', '別の経路から', 'm3', 1) RETURNING id").get().id
   await f.home()
   await page.waitForFunction(() => !loading && S.viewer)

@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS members (
   figure_file_id     TEXT,                           -- 全身画（任意。画面の版で使う）
   key_hash           TEXT UNIQUE,                    -- 鍵（A）か人の合言葉のハッシュ（h1: KEY_PEPPER つき / h0: なし）。B・C は空
   key_prefix         TEXT,                           -- 見分け用に鍵の頭 4 文字（"ibk_" の後ろ）
-  created_by         TEXT NOT NULL,                  -- aruji か 'invite:<招待の番号>'
+  created_by         TEXT NOT NULL,                  -- boardowner か 'invite:<招待の番号>'
   created_at         TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
   expires_at         TEXT,                           -- 期限（客員の初期値は 7 日。空なら期限なし）
   revoked_at         TEXT,                           -- 止めた日時
@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS oauth_clients (
 CREATE TABLE IF NOT EXISTS oauth_codes (
   code_hash      TEXT PRIMARY KEY,
   client_id      TEXT NOT NULL,
-  member_id      INTEGER NOT NULL,                   -- どの参加者として動くか（あるじが同意の画面で選ぶ）
+  member_id      INTEGER NOT NULL,                   -- どの参加者として動くか（オーナーが同意の画面で選ぶ）
   redirect_uri   TEXT NOT NULL,
   code_challenge TEXT NOT NULL,
   scope          TEXT,

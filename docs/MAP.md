@@ -85,7 +85,7 @@
 |機能|処理|HTML・CSS など|追加試験|
 |---|---|---|---|
 |縁側の席・家族の姿|[page/veranda.js](../build/src/page/veranda.js) renderHero・renderCrest|[body/home.html](../build/src/body/home.html)・[css/home.css](../build/src/css/home.css)|veranda pixels|
-|対応待ち・所有者チップ・待ちの帯|[page/waits.js](../build/src/page/waits.js) personalWaits・renderArujiChip・renderBand|[css/home.css](../build/src/css/home.css)・[css/room.css](../build/src/css/room.css)|api ui cost|
+|対応待ち・所有者チップ・待ちの帯|[page/waits.js](../build/src/page/waits.js) personalWaits・renderBoardOwnerChip・renderBand|[css/home.css](../build/src/css/home.css)・[css/room.css](../build/src/css/room.css)|api ui cost|
 |進行状況・担当の番・未読|[page/status.js](../build/src/page/status.js) turnText・unread|[css/room.css](../build/src/css/room.css)|api ui|
 |掲示板・スレッド一覧・操作帯|[page/threads.js](../build/src/page/threads.js) renderBoard・renderTList・renderTbar|[body/home.html](../build/src/body/home.html)・[body/room.html](../build/src/body/room.html)|api ui|
 |画面切替・下部メニュー|[page/navigation.js](../build/src/page/navigation.js) goTo・render|[body/nav.html](../build/src/body/nav.html)・[css/home.css](../build/src/css/home.css)|typing ui|

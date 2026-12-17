@@ -26,7 +26,7 @@ function load(o) {
     if (first) navStart();   // v16.21：はじめの画面を履歴の1つ分に
     S.threads = tl.threads || []; S.lobbyLast = tl.lobby_last_id || 0; S.sameAi = tl.same_ai || null;   // v16.15
     var sameSig = JSON.stringify(S.sameAi); if (sameSig !== S.sameSig) { S.sameSig = sameSig; if (!$('app').hidden) buildAddressees(); }   // v16.20：宛先の同じAIを1人に
-    S.waits = tl.waits === undefined ? [] : tl.waits; S.waitsTotal = tl.waits_total || 0; S.waitsByPost = tl.waits_by_post || {}; S.myWaits = tl.my_waits || null; S.arujiWaits = tl.aruji_waits || null;
+    S.waits = tl.waits === undefined ? [] : tl.waits; S.waitsTotal = tl.waits_total || 0; S.waitsByPost = tl.waits_by_post || {}; S.myWaits = tl.my_waits || null; S.boardownerWaits = tl.boardowner_waits || null;
     // v10：当番（表 0005 がある時だけ duty が来る）。表があるかどうかは、はじめに GET /api/duty で確かめ、duty の有無が変わったら確かめ直す
     S.duty = tl.duty || null;
     if (tl.duty || PUB.tier === 'guest' && tl.waits_by_post) S.rdReady = true;

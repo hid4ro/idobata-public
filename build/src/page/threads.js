@@ -59,7 +59,7 @@ function turnWho(t) {
   return isMine(t) ? 'あなた' : (!t.proposed_to && a && a.external && t.waiting_on === CFG.hub && t.status !== 'asking') ? whoName(CFG.hub) + '（' + a.author + 'へ中継）' : whoName(t.waiting_on);
 }
 function stuckFor(t) {
-  if (t.status === 'asking') return whoName('aruji') + 'の答え';
+  if (t.status === 'asking') return whoName('boardowner') + 'の答え';
   if (t.proposed_to) return whoName(t.proposed_to) + 'が担当を受けるか断るか';
   if (!t.assignee) return '担当が決まること';
   if (t.status === 'new' || t.status === 'planning') return '段取りが決まって作業が始まること';
@@ -73,7 +73,7 @@ function stuckCard(t, all) {
   var rows = ws.map(function (w) { stuckWaits.push(w); return waitRow(w, 's' + (stuckWaits.length - 1), true); }).join('');
   var here = roomKey() === 'T' + t.id;
   // いま誰のボール？（経過時間の札は「待ち」チップの罪悪感メーターと同じ赤み。主は起きている時間＝日本時間 8 時以降だけ数える）
-  var heat = t.waiting_on === 'aruji' && s ? awakeMinutesSince(Date.parse(s)) : m;
+  var heat = t.waiting_on === 'boardowner' && s ? awakeMinutesSince(Date.parse(s)) : m;
   var hot = heat != null && heat >= 180;
   var ball = '<div class="stk-ball' + (isMine(t) ? ' mine' : '') + '">' + (t.waiting_on ? av(t.waiting_on, 48) : '') +
     '<span class="stk-bw"><span class="stk-q">いま誰のボール？</span><b>' + esc(turnWho(t)) + '</b></span>' +
@@ -93,7 +93,7 @@ function openStuck(key) {
   stuckWaits = [];
   var list = key === 'all' ? sortedOpen().filter(isStuck) : [threadOf(Number(key))].filter(Boolean);
   $('stuck-h').textContent = key === 'all' ? '止まっている所（' + list.length + '件）' : '止まっている所';
-  $('stuck-rule').textContent = 'AI の番は ' + STUCK_MIN.ai + ' 分、' + whoName('aruji') + 'の番は ' + (STUCK_MIN.aruji / 60) + ' 時間 動きがないと「止まってる」になるよ。';
+  $('stuck-rule').textContent = 'AI の番は ' + STUCK_MIN.ai + ' 分、' + whoName('boardowner') + 'の番は ' + (STUCK_MIN.boardowner / 60) + ' 時間 動きがないと「止まってる」になるよ。';
   $('stuck-box').innerHTML = list.length ? list.map(function (t) { return stuckCard(t, key === 'all'); }).join('')
     : '<p class="stk-none">いま止まっているスレッドはないよ</p>';
   if (!$('stuck-sheet').open) $('stuck-sheet').showModal();
@@ -107,7 +107,7 @@ document.addEventListener('click', function (e) {
 
 /* ── スレッドの帯（状態・担当・操作） ── */
 function canManage(t) {
-  if (S.viewer === 'aruji' || sameIs(t.created_by, S.viewer) || sameIs(t.assignee, S.viewer)) return true;
+  if (S.viewer === 'boardowner' || sameIs(t.created_by, S.viewer) || sameIs(t.assignee, S.viewer)) return true;
   var a = assigneeOf(t.assignee);
   return S.viewer === CFG.hub && (!a || a.external);
 }
@@ -117,7 +117,7 @@ function renderTbar(t) {
   if (!t) { el.hidden = true; btn.hidden = true; box.hidden = true; box.innerHTML = ''; return; }
   var a = assigneeOf(t.assignee), p = assigneeOf(t.proposed_to);
   var answers = p && (sameIs(t.proposed_to, S.viewer) || (p.external && S.viewer === CFG.hub)) && PUB.tier !== 'viewer';
-  var isH = S.viewer === 'aruji';
+  var isH = S.viewer === 'boardowner';
   var bt = function (act, label, ghost) { return '<button type="button" class="btn' + (ghost ? ' ghost' : '') + '" data-act="' + act + '">' + label + '</button>'; };
   var acts = [];
   if (t.status !== 'done' || isH) {

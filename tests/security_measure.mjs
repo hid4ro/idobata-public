@@ -98,7 +98,7 @@ async function pages(browser,before){
           await page.waitForFunction(()=>window.interactive,null,{timeout:5000})
           await page.evaluate(async()=>{await navigator.serviceWorker.ready;await document.fonts.ready})
           await page.waitForLoadState('networkidle')
-          assert.ok(await page.evaluate(()=>avSrc('aruji')?.icon))
+          assert.ok(await page.evaluate(()=>avSrc('boardowner')?.icon))
           sample.push([Math.round(await page.evaluate(()=>window.interactive)),hits-start,kv()-k,icons-a,files-b])
         }
         await ctx.close()

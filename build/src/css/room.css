@@ -21,7 +21,7 @@
 .sheet{flex:1;min-height:0;position:relative;z-index:2;display:flex;flex-direction:column;background:var(--shoji),url(/*ART:grain*/) 0 0/128px 128px,var(--sheet);border-radius:28px 28px 0 0;overflow:hidden;overflow:clip;box-shadow:inset 0 2px 0 var(--sheet-hi),inset 0 0 0 1.5px var(--sheet-ln)}
 .room.list .sheet{background:linear-gradient(var(--wl) 0 2px,transparent 2px) 0 70px/100% 132px,linear-gradient(180deg,var(--wood1),var(--wood2))}
 .room.wood:not(.list) .sheet{background:var(--shoji),var(--sheet2)}
-/* v16.21（あるじ #1452「境界の空白の狭間なくしたい」）：面の上の余白の帯をなくす。投稿は面の上の端まで流れて、端でふわっと消える */
+/* v16.21（オーナー #1452「境界の空白の狭間なくしたい」）：面の上の余白の帯をなくす。投稿は面の上の端まで流れて、端でふわっと消える */
 .sheet{padding-top:0}
 .sheet>.tbox:not([hidden]),.sheet>.band:not([hidden]){margin-top:14px}
 .sheet>.tbox:not([hidden])~.band:not([hidden]){margin-top:0}
@@ -90,8 +90,8 @@
 .me .bub::before{content:"";position:absolute;left:-4.5px;top:13px;width:12px;height:12px;background:var(--me);border-left:1.5px solid var(--me-line);border-bottom:1.5px solid var(--me-line);border-radius:0 0 0 3px;transform:rotate(45deg);pointer-events:none}
 .msg.relayed .bub{border-style:solid;border-left:4px solid var(--c)}
 .msg.relayed.sum .bub{border-left-style:dashed}
-/* 以前の改修#818：あるじ宛てで返事待ちの間だけ、左に太い色帯（夜は明るい橙）＋バッジ */
-.msg.toaruji .bub{border-left:7px solid var(--hband)}
+/* 以前の改修#818：オーナー宛てで返事待ちの間だけ、左に太い色帯（夜は明るい橙）＋バッジ */
+.msg.toboardowner .bub{border-left:7px solid var(--hband)}
 .hbadge{display:inline-flex;align-items:center;min-height:22px;padding:1px 9px;border-radius:999px;background:#c2410c;color:#fff;font-size:12px;font-weight:900;line-height:1.3;white-space:nowrap}
 .hchip{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:36px;margin-top:4px;padding:4px 14px;border-radius:999px;background:var(--hband);color:var(--acc-ink);font-size:13px;font-weight:900;box-shadow:0 6px 14px -6px rgba(194,65,12,.8);white-space:nowrap}
 .hchip[hidden]{display:none}

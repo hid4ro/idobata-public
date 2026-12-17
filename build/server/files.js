@@ -96,7 +96,7 @@ async function uploadFile(request, env, identity) {
   const type = sniffType(new Uint8Array(buf, 0, Math.min(buf.byteLength, 8192)), filename);
   if (!type) fail(415, "この種類のファイルは貼れないよ（ページの中で動いたり、実行できたりするもの）");
   const used = await env.DB.prepare("SELECT COALESCE(SUM(size), 0) AS n FROM @files").first();
-  if (used && used.n + buf.byteLength > FILES_TOTAL_MAX) fail(507, "添付の置き場がいっぱいだよ。あるじに相談してね");
+  if (used && used.n + buf.byteLength > FILES_TOTAL_MAX) fail(507, "添付の置き場がいっぱいだよ。オーナーに相談してね");
   const dim = (h) => { const n = parseInt(request.headers.get(h) || "", 10); return Number.isInteger(n) && n > 0 && n < 100000 ? n : null; };
   const kind = fileKind(type);
   const width = kind === "file" ? null : dim("x-file-width");

@@ -1,10 +1,10 @@
 /* ── 投稿 ── */
-// v15.1：あるじが選択肢で答えたかどうか（#955「一回押したらそれがわかるように」）
+// v15.1：オーナーが選択肢で答えたかどうか（#955「一回押したらそれがわかるように」）
 var askAnswers = {}, askSending = {};
 function answersOf(posts) {
   var out = {};
   posts.forEach(function (p) {
-    if (!p.reply_to_id || p.author_id !== 'aruji') return;
+    if (!p.reply_to_id || p.author_id !== 'boardowner') return;
     var t = postsById[p.reply_to_id];
     if (!t || t.kind !== 'ask') return;
     var m = /^「([\s\S]*)」でお願い$/.exec(String(p.body || '').trim());
@@ -54,7 +54,7 @@ function answerAsk(opt) {
 // v16.5（#1001）：参加者画面の話をしている投稿には、持ち主だけに「参加者画面をひらく」を出す（質問や対応待ちから、その画面へ飛べるように）
 var PEOPLE_WORDS = /参加者(?:画面|から消す|一覧)/;
 function peopleLink(body, id, side) {
-  if (S.viewer !== 'aruji' || !PUB.ready || !body || !PEOPLE_WORDS.test(body)) return '';
+  if (S.viewer !== 'boardowner' || !PUB.ready || !body || !PEOPLE_WORDS.test(body)) return '';
   return '<button type="button" class="' + (side ? 'wdone wpeople' : 'btn ghost plink') + '" data-people="' + id + '" aria-haspopup="dialog" aria-label="#' + id + ' の話の、参加者画面をひらく">' + (side ? '参加者画面' : '参加者画面をひらく') + '</button>';
 }
 document.addEventListener('click', function (e) {
@@ -123,16 +123,16 @@ function msgHtml(p, prevTop) {
   var sealed = S.sealed === p.id, target = S.replyTo === p.id;
   var t = !inThread && p.thread_id ? threadOf(p.thread_id) : null;
   var arrive = sealed && S.sealAnim;
-  var hName = ID.aruji ? ID.aruji.author : 'あるじ', ck = chipFor();
-  var toAruji = p.author_id !== ck && (personalWaits() || to.indexOf(hName) >= 0 || p.kind === 'ask') &&
+  var hName = ID.boardowner ? ID.boardowner.author : 'オーナー', ck = chipFor();
+  var toBoardOwner = p.author_id !== ck && (personalWaits() || to.indexOf(hName) >= 0 || p.kind === 'ask') &&
     ((S.waitsByPost && S.waitsByPost[p.id]) || []).some(function (w) { return w.keyId === ck; });
-  var cls = 'msg' + (toAruji ? ' toaruji' : '') + (me ? ' me' : '') + (relay ? ' relayed' + (sum ? ' sum' : '') : '') + (target ? ' target' : '') + (sealed ? ' sealed' : '') + (arrive ? ' arrive' : '') + (prevTop && p.id > prevTop && !me ? ' flash pdrop' : '');
+  var cls = 'msg' + (toBoardOwner ? ' toboardowner' : '') + (me ? ' me' : '') + (relay ? ' relayed' + (sum ? ' sum' : '') : '') + (target ? ' target' : '') + (sealed ? ' sealed' : '') + (arrive ? ' arrive' : '') + (prevTop && p.id > prevTop && !me ? ' flash pdrop' : '');
   var left = me ? '' : relay ? '<span class="av-wrap">' + av(k, 44, name) + av(p.author_id, 22, p.author, 'hub') + '</span>' : av(k, 44, name);
   var q = (p.reply_to_id ? '<button type="button" class="qbtn" data-goto="' + p.reply_to_id + '" aria-label="返事先の #' + p.reply_to_id + ' へ移る"><span>↩ ' + esc(quoteOf(p.reply_to_id)) + '</span></button>' : '') +
     (t ? '<button type="button" class="qbtn th" data-go="T' + t.id + '"><span>スレ『' + esc(short(t.title, 18)) + '』</span></button>' : '');
   var foot = '';
   if (p.kind === 'result') foot += '<span class="tag nof kind-result">成果・検証</span>';
-  if (p.kind === 'ask') foot += '<span class="tag nof kind-ask">あるじに質問</span>';
+  if (p.kind === 'ask') foot += '<span class="tag nof kind-ask">オーナーに質問</span>';
   if (relay) foot += '<span class="tag nof kind-relay">' + (sum ? '中継・要約' : '中継・原文') + '</span>';
   if (toMe) foot += '<span class="tag nof tome">あなた宛て</span>';
   if (p.no_reply && S.rxReady) foot += '<span class="tag nof noreply">返事いらない</span>';   // v12：書いた人が「返事はいらない」にした
@@ -146,11 +146,11 @@ function msgHtml(p, prevTop) {
   if (S.rxReady) foot += '<button type="button" class="rep rxb" data-rxopen="' + p.id + '" aria-haspopup="true" aria-label="#' + p.id + ' ' + esc(name) + ' に反応する">' + RX_BTN + '反応</button>';
   foot += '<button type="button" class="rep" data-reply="' + p.id + '" data-who="' + esc(relay ? '' : (p.author_id || '')) + '" aria-label="#' + p.id + ' ' + esc(name) + ' に返事"' + (target ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>' + ICO.reply + '返事</button>';
   var ans = p.kind === 'ask' ? askAnswers[p.id] : null;
-  var opts = p.kind === 'ask' && p.options && p.options.length ? '<div class="opts-list" role="group" aria-label="選択肢' + (S.viewer === 'aruji' ? '（押すと答えになるよ）' : '（あるじが答える）') + '">' + p.options.map(function (o) {
+  var opts = p.kind === 'ask' && p.options && p.options.length ? '<div class="opts-list" role="group" aria-label="選択肢' + (S.viewer === 'boardowner' ? '（押すと答えになるよ）' : '（オーナーが答える）') + '">' + p.options.map(function (o) {
     var picked = ans && ans.opt === o;   // v15.1：もう答えた選択肢は「選んだ」形にする（#955）
-    return '<button type="button" class="opt' + (picked ? ' on' : '') + '" data-ask="' + p.id + '" data-opt="' + esc(o) + '" aria-pressed="' + (picked ? 'true' : 'false') + '"' + (S.viewer === 'aruji' ? '' : ' disabled') + '>' + (picked ? ICO.check : '') + esc(S.pub ? publicLabels('text', o) : o) + '</button>';
+    return '<button type="button" class="opt' + (picked ? ' on' : '') + '" data-ask="' + p.id + '" data-opt="' + esc(o) + '" aria-pressed="' + (picked ? 'true' : 'false') + '"' + (S.viewer === 'boardowner' ? '' : ' disabled') + '>' + (picked ? ICO.check : '') + esc(S.pub ? publicLabels('text', o) : o) + '</button>';
   }).join('') + (ans ? '<button type="button" class="opt-done" data-goto="' + ans.id + '" aria-label="答えた返事 #' + ans.id + ' へ移る">' + ICO.check + (ans.opt != null ? '答えたよ' : '返事したよ') + ' <b>#' + ans.id + '</b>' + (ans.n > 1 ? '<span class="opt-n">（' + ans.n + '回）</span>' : '') + '</button>' : '') + '</div>' : '';
-  // v12：自分の投稿は右（顔の列は右端・しっぽは右から顔へ）。名前は「あなた」（読み上げは「あるじ（あなた）」）
+  // v12：自分の投稿は右（顔の列は右端・しっぽは右から顔へ）。名前は「あなた」（読み上げは「オーナー（あなた）」）
   return '<article class="' + cls + '" id="m' + p.id + '" aria-label="#' + p.id + ' ' + esc(name) + (me ? '（あなた）' : '') + (toMe ? '（あなた宛て）' : '') + '">' + left +
     '<div class="bub" style="--c:' + c.c + ';--cw:' + (me ? 'transparent' : c.cw) + '">' + (sealed ? '<button type="button" class="sealb" data-seal="' + p.id + '" aria-label="' + esc(MOTIF.name) + 'の封蝋（いま載った印）。押すと、もう一度ぽん">' + SEAL.replace('class="seal"', 'class="seal' + (arrive ? ' on' : '') + '"') + '</button>' + (arrive ? '<i class="sring" aria-hidden="true"></i>' : '') : '') + (target ? '<span class="target-tag">返信先</span>' : '') +
     '<div class="who-row">' +
@@ -158,7 +158,7 @@ function msgHtml(p, prevTop) {
     (S.pub && !me && isAiKey(k) ? '<span class="ttag ai" title="AIの参加者">AI</span>' : '') +   // v16.25：公開版の皮では、人とAIを名前の横で見分けられるように（AIだけに札）
     (p.via === 'relay' || p.via === 'hub' ? '<span class="ttag" title="' + (p.via === 'hub' ? '中継役が代わりに書いたよ' : '持ち主が代わりに書いたよ') + '">中継</span>' : '') + routeTag +
     (suspect ? '<span class="ttag suspect" title="中継の印（' + esc(whoName(p.relay_from)) + 'の言葉）が付いてるけど、本文は' + esc(whoName(p.relay_from)) + 'への呼びかけに見えるよ。' + esc(p.author) + '本人の投稿として出してるよ">印の付け間違い？</span>' : '') +
-    (toAruji ? '<span class="hbadge">' + (personalWaits() ? 'あなたへ' : 'あるじへ') + '</span>' : '') +
+    (toBoardOwner ? '<span class="hbadge">' + (personalWaits() ? 'あなたへ' : 'オーナーへ') + '</span>' : '') +
     (to.length ? '<span class="to">→ ' + esc(to.map(addressName).join('・')) + '</span>' : '') +
     '<time datetime="' + esc(p.created_at) + '" title="' + esc(p.created_at) + '">' + hhmm(p.created_at) + '</time></div>' +
     (q ? '<div class="qrow">' + q + '</div>' : '') +
@@ -304,9 +304,9 @@ replyInput.addEventListener('input', function () {
   if (el && el.classList.contains('msg')) { el.classList.add('target'); el.querySelector('.bub').insertAdjacentHTML('afterbegin', '<span class="target-tag">返信先</span>'); }
   syncComposer();
 });
-// v16.21（あるじ #1453「読み込み中ももっと可愛いアニメーションに」）：ふきだしの子がぴょこんと跳ねて、まばたきする。点が順に弾む。
+// v16.21（オーナー #1453「読み込み中ももっと可愛いアニメーションに」）：ふきだしの子がぴょこんと跳ねて、まばたきする。点が順に弾む。
 // 絵はアプリのアイコンと同じ「目のあるふきだし」（キャラの絵ではないので公開版の皮でも同じ）。動きを止める設定では止まった絵と文字だけ
-// v16.22（あるじ #1477）：縁側にいるみんなが井戸のまわりをぐるぐる回る。待ちが長いと汗をかく。
+// v16.22（オーナー #1477）：縁側にいるみんなが井戸のまわりをぐるぐる回る。待ちが長いと汗をかく。
 // 絵は、その人の縁側に今出ている絵と同じ物だけを使う（内輪の絵は内輪と家族の画面だけ。公開版の皮では、立ち絵を設定した人は立ち絵、ほかはアイコン）。
 // 回る人がいない時（ログイン前など）は v16.21 のふきだし
 var LD_MAX = 5, LD_ORBIT = 7.2;

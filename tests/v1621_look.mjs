@@ -1,4 +1,4 @@
-// v16.21 (aruji #1452, #1453): no empty strip between the room bar and the sheet (posts run up to the sheet's edge and
+// v16.21 (boardowner #1452, #1453): no empty strip between the room bar and the sheet (posts run up to the sheet's edge and
 // fade there), and a cute loading animation (a hopping speech bubble with blinking eyes) instead of plain text.
 import { browserFixture, chromium } from './browser.mjs'
 

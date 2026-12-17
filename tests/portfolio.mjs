@@ -54,7 +54,7 @@ async function scene(id,role,mobile,fn){
  try{
     await x.home()
     if(role!=='anon'){
-      assert.deepEqual(await p.evaluate(()=>['aruji','m1','m2','m3','m4'].map(k=>
+      assert.deepEqual(await p.evaluate(()=>['boardowner','m1','m2','m3','m4'].map(k=>
         [whoName(k),markOf(k),pal(k).avc])),[
         ['オーナー','オ','#3867ab'],['みどり','み','#c08a2e'],
         ['Claude','C','#c08a2e'],['ChatGPT','C','#5e8c4a'],['Gemini','G','#3f6fa8']

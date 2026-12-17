@@ -76,14 +76,14 @@ function renderWaitsSlip() {
 }
 $('ws-more').addEventListener('click', function () { S.wsAll = !S.wsAll; renderWaitsSlip(); if (S.wsAll) enterStagger($('ws-list').querySelectorAll('li:nth-child(n+6)')); });
 var bandWaits = [];
-/* 以前の改修#818：上部の「あるじ待ち N件」チップ。押すたびに古い順に該当投稿へ飛ぶ。返事が付くと待ちから消える
-   v15：公開版の皮（参加者 m<id> のログイン）では、あるじ用のチップの代わりに「あなた待ち N件」（その参加者を待つ物だけ）にする */
-var arujiChipIdx = 0, arujiChipKey = '';
+/* 以前の改修#818：上部の「オーナー待ち N件」チップ。押すたびに古い順に該当投稿へ飛ぶ。返事が付くと待ちから消える
+   v15：公開版の皮（参加者 m<id> のログイン）では、オーナー用のチップの代わりに「あなた待ち N件」（その参加者を待つ物だけ）にする */
+var boardownerChipIdx = 0, boardownerChipKey = '';
 function personalWaits() { return S.pub || isMemberKey(S.viewer); }
-function chipFor() { return personalWaits() ? S.viewer : 'aruji'; }
-function arujiWaits() {
+function chipFor() { return personalWaits() ? S.viewer : 'boardowner'; }
+function boardownerWaits() {
   if (personalWaits() && S.myWaits) return S.myWaits;
-  if (!personalWaits() && S.arujiWaits) return S.arujiWaits;
+  if (!personalWaits() && S.boardownerWaits) return S.boardownerWaits;
   var k = chipFor();
   return (S.waits || []).filter(function (w) { return w.waiting_for && w.waiting_for.keyId === k; });
 }
@@ -106,11 +106,11 @@ function guiltColor(min) {
   var r = Math.round(194 + (185 - 194) * f), g = Math.round(65 + (28 - 65) * f), b = Math.round(12 + (28 - 12) * f);
   return 'rgb(' + r + ',' + g + ',' + b + ')';
 }
-function renderArujiChip() {
-  var chip = $('aruji-chip'); if (!chip) return;
-  var list = arujiWaits(), lb = personalWaits() ? 'あなた待ち ' : 'あるじ待ち ';
+function renderBoardOwnerChip() {
+  var chip = $('boardowner-chip'); if (!chip) return;
+  var list = boardownerWaits(), lb = personalWaits() ? 'あなた待ち ' : 'オーナー待ち ';
   var key = list.map(function (w) { return (w.ref && w.ref.post_id) || ('T' + (w.place && w.place.thread_id)); }).join(',');
-  if (key !== arujiChipKey) { arujiChipKey = key; arujiChipIdx = 0; }
+  if (key !== boardownerChipKey) { boardownerChipKey = key; boardownerChipIdx = 0; }
   chip.hidden = !list.length;
   if (!list.length) { chip.style.backgroundColor = chip.style.color = ''; return; }
   var oldest = null;
@@ -124,9 +124,9 @@ function renderArujiChip() {
   chip.setAttribute('aria-label', aria + '押すと該当の投稿へ移るよ');
 }
 document.addEventListener('click', function (e) {
-  if (!e.target.closest('#aruji-chip')) return;
-  var list = arujiWaits(); if (!list.length) return;
-  var w = list[arujiChipIdx % list.length]; arujiChipIdx++;
+  if (!e.target.closest('#boardowner-chip')) return;
+  var list = boardownerWaits(); if (!list.length) return;
+  var w = list[boardownerChipIdx % list.length]; boardownerChipIdx++;
   var target = w.place && w.place.thread_id ? 'T' + w.place.thread_id : 'lobby';
   if (!w.ref || !w.ref.post_id) S.tpanel = true;
   goTo(target, { post: (w.ref && w.ref.post_id) || null, longFlash: true });

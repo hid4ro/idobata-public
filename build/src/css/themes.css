@@ -147,7 +147,7 @@
 :root[data-time="night"] .sheet{box-shadow:inset 0 2px 0 rgba(255,255,255,.08)}
 :root[data-time="night"] .crest>svg>g{fill:var(--btn);stroke:var(--line2)}
 @media (min-width:1000px){
-  .room .ct:has(#aruji-chip:not([hidden])){margin-top:4px}
+  .room .ct:has(#boardowner-chip:not([hidden])){margin-top:4px}
 }
 
 /* 止まっている所（v13.7 と同じ） */

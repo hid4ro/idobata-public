@@ -13,7 +13,7 @@ var BY_NAME = {};
 CFG.ids.forEach(function (i) { BY_NAME[i.author] = i; });
 // 見た目の色（v4/v5 の色表）。名前の色はどれも紙の上で 4.5:1 以上
 var PAL = {
-  aruji: { c: '#2759a3', avc: '#3867ab', cw: 'rgba(56,103,171,.12)', pin: '#8fb0dd' },
+  boardowner: { c: '#2759a3', avc: '#3867ab', cw: 'rgba(56,103,171,.12)', pin: '#8fb0dd' },
   tsunagi: { c: '#6a4eb0', avc: '#6a4eb0', cw: 'rgba(116,88,184,.14)', pin: '#a993d6', art: 'tsunagi' },
   tetsudai: { c: '#1f6e4e', avc: '#1f6e4e', cw: 'rgba(60,160,120,.15)', pin: '#6fc3a0', art: 'tetsudai' },
   mimawari: { c: '#9e480b', avc: '#9e480b', cw: 'rgba(242,153,74,.17)', pin: '#f2a25a', art: 'mimawari' },
@@ -122,7 +122,7 @@ function sameName(k) {
   }
   return n;
 }
-// v16.19（あるじ）：まとめたら、縁側と見出しの絵には「表に出ている方」1人だけを出す。
+// v16.19（オーナー）：まとめたら、縁側と見出しの絵には「表に出ている方」1人だけを出す。
 // 表に出ている方＝見た目を使っている席（lookKey）。どの席にも絵が無ければ表の席。公開版の皮ではまとめを当てない
 function sameFace(k) {
   if (!S.sameAi || !k || S.pub || !sameGrouped(k)) return k;

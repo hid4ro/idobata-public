@@ -132,7 +132,7 @@ try {
   const f = await browserFixture(browser, 'private', true)
   const { page, app } = f
   page.on('dialog', (d) => d.accept())
-  app.db.prepare("INSERT INTO members (name, kind, tier, connect, created_by) VALUES ('受け皿画面', 'ai', 'resident', 'box', 'aruji')").run()
+  app.db.prepare("INSERT INTO members (name, kind, tier, connect, created_by) VALUES ('受け皿画面', 'ai', 'resident', 'box', 'boardowner')").run()
   const boxId = app.db.prepare("SELECT id FROM members WHERE name = '受け皿画面'").get().id
   const hubPost = app.db.prepare("INSERT INTO posts (author, body, author_key, thread_id, via) VALUES ('受け皿画面', '中継役の代筆', ?, 1, 'hub') RETURNING id").get('m' + boxId).id
   await f.home()

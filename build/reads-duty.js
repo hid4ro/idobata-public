@@ -16,7 +16,7 @@
 //   POST   /api/later           {post_id, until}  自分を待っている投稿を「あとで」に（until は今より後・7日以内）→ {post_id, key_id, until}
 //   DELETE /api/later/<post_id>  自分の「あとで」を外す → {post_id, key_id, removed}
 //   GET    /api/duty            雑談の当番 → {ready, scope, mode, members:[{keyId,name}], today:{keyId,name}|null, next_switch_at, updated_by, updated_at}
-//   POST   /api/duty            あるじだけ {mode?: "daily"|"fixed", members?: [keyId か名前..]} → GET と同じ形
+//   POST   /api/duty            オーナーだけ {mode?: "daily"|"fixed", members?: [keyId か名前..]} → GET と同じ形
 // 今ある道に足した欄: /api/waits・/api/threads の待ちの各行と waits_by_post の各札に seen・later、決まり e の行（kind:"duty"）、上の段に duty。
 
 const DUTY_SCOPE = "lobby";
@@ -92,7 +92,7 @@ async function dutyView(env) {
 }
 
 async function setDuty(env, identity, data) {
-  if (identity.keyId !== OWNER_KEY) fail(403, "当番を変えられるのはあるじだけだよ");
+  if (identity.keyId !== OWNER_KEY) fail(403, "当番を変えられるのはオーナーだけだよ");
   if (data.scope !== undefined && data.scope !== DUTY_SCOPE) fail(400, "scope は lobby だけだよ");
   const cur = await loadDuty(env);
   const mode = data.mode === undefined ? cur.mode : String(data.mode);

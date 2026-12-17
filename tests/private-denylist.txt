@@ -1,10 +1,10 @@
-aruji
+boardowner
 tsunagi
 tetsudai
 mimawari
 codex
 soudan
-あるじ
+オーナー
 つなぎ役
 てつだい役
 みまわり役

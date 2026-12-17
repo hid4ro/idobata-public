@@ -45,7 +45,7 @@
 /* 井戸のつるべ（読み込み中は桶が井戸へ下りて、汲んで上がる） */
 /* v11.1：桶とロープは、井戸の絵の「やねの下から、手前のふちまで」の中（.wclip）だけに描く（v11 はロープがやねの上から出て、やねの絵の上に描かれていた）。
    .wclip は井戸の絵と同じ大きさ（290×260 の絵の単位で、上 75＝やねの下・左右 75〜196＝はしらの内がわ・下 178＝手前のふち）。桶の下は絵の桶の下（138）にそろえて、絵の桶をかくす。ゆれの軸はやねの下
-   v12：v11.1 と同じ形（あるじ #694 の直しは v11.1 のものにそろえた）。井戸 5 回の「くるっと」は横に回す（scaleX）だけなので、この枠の中に収まる */
+   v12：v11.1 と同じ形（オーナー #694 の直しは v11.1 のものにそろえた）。井戸 5 回の「くるっと」は横に回す（scaleX）だけなので、この枠の中に収まる */
 .board .wclip{position:absolute;right:6px;top:-66px;width:118px;aspect-ratio:290/260;z-index:0;pointer-events:none;clip-path:inset(28.846% 32.414% 31.538% 25.862%)}
 .board .wbucket{position:absolute;left:calc(47.069% - 15px);top:calc(53.077% - 42px);width:30px;height:46px;z-index:0;pointer-events:none;transform-origin:50% 16.4px;animation:swing 5s ease-in-out infinite alternate}
 .board .wbucket .rope,.pull .rope{position:absolute;left:14px;top:0;width:2px;height:22px;background:#8a6a48;border-radius:1px}
@@ -143,7 +143,7 @@ dialog[open]{animation:sheetUp .36s cubic-bezier(.3,1.35,.5,1)}
 dialog[open]::backdrop{animation:bdIn .24s ease-out}
 @keyframes sheetUp{from{transform:translateY(46px);opacity:.4}to{transform:none;opacity:1}}
 @keyframes bdIn{from{opacity:0}to{opacity:1}}
-/* v16.21（あるじ #1453）読み込み中：ふきだしの子がぴょこんと跳ねて（着地でむにっとつぶれる）、ときどきまばたき。横の点が順に弾む。
+/* v16.21（オーナー #1453）読み込み中：ふきだしの子がぴょこんと跳ねて（着地でむにっとつぶれる）、ときどきまばたき。横の点が順に弾む。
    「動きを止める」と prefers-reduced-motion では、ファイルの最後の決まり（themes.css）で止まった絵になる */
 .loading{align-self:center;margin:34px 0;display:grid;justify-items:center;gap:8px;color:var(--acc)}
 .ld-pic{position:relative;display:flex;align-items:flex-end;gap:8px;height:60px;padding-top:16px}
@@ -162,7 +162,7 @@ dialog[open]::backdrop{animation:bdIn .24s ease-out}
 @keyframes ldShadow{0%,100%{transform:scale(1);opacity:.9}42%{transform:scale(.55);opacity:.35}70%{transform:scale(1.12);opacity:1}}
 @keyframes ldBlink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.12)}}
 @keyframes ldDot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-7px);opacity:1}}
-/* v16.22（あるじ #1477）井戸のまわりを、縁側のみんながぴょこぴょこ回る。前の半分は井戸の手前、奥の半分は井戸のうしろ。4秒を過ぎると汗が出る。
+/* v16.22（オーナー #1477）井戸のまわりを、縁側のみんながぴょこぴょこ回る。前の半分は井戸の手前、奥の半分は井戸のうしろ。4秒を過ぎると汗が出る。
    止める設定では、輪の上に並んだ止まった絵（汗なし）になる */
 .loading.ring{margin:26px 0 30px;gap:0}
 .ld-well{position:relative;display:block;width:240px;height:102px}
@@ -182,7 +182,7 @@ dialog[open]::backdrop{animation:bdIn .24s ease-out}
 @keyframes ringTap{0%{transform:scale(.7);opacity:.85}100%{transform:scale(1.18);opacity:0}}
 /* スクロールバー：細い・丸い・木と紙の色。空の時間に合わせる（夜は落ち着いた濃い色で、光らない）。道は透明。PC はマウスでつかめる太さ（10px） */
 /* v13：つまみの色（--sb・--sbh）も時間の着せかえの区画（theme.py）で決める。夜は流れの紺の上で見えるよう明るい色 */
-/* v12（あるじ #700）：Chrome・Edge（121 から）は scrollbar-width / scrollbar-color が付いていると ::-webkit-scrollbar を見ないので、
+/* v12（オーナー #700）：Chrome・Edge（121 から）は scrollbar-width / scrollbar-color が付いていると ::-webkit-scrollbar を見ないので、
    v11 では矢印つきの帯が丸い枠の角からはみ出していた。マウスの端末（hover と細かい指し示し）で ::-webkit-scrollbar を知っているブラウザ
    （Chrome・Edge・Safari）だけ、標準の指定を auto に戻して ::-webkit-scrollbar で描く：矢印なし・道の上下を その箱の角の丸み（と枠の線）の分だけ空ける
    → つまみは いつも枠の内側。スマホ（指の端末。重ねて出す細いバー）と Firefox は v11 と同じ標準の指定のまま */

@@ -7,10 +7,10 @@
 //  2. 参加者の画面：止める（DB・鍵が 401）・鍵を作り直す（1 回だけ出る・前の鍵は 401・新しい鍵は通る）・延ばす・代わりに書く（via=relay）・招待（コードは 1 回）・アプリのつながり（切る）
 //  3. 招待コードで参加（ログイン前の入口 → /api/join → そのままログイン）。ログインの欄は残る
 //  4. 公開版の皮：参加者のログインでは /art/fig-・/art/face- を 1 つも読まない（要求を全部見る）・img も無い・葉の封蝋・頭文字の丸・飾りの所にキャラクターの名前が無い
-//     サーバーも参加者には fig-/face- を 404。あるじ・内輪の 4 人は今までの絵
+//     サーバーも参加者には fig-/face- を 404。オーナー・内輪の 4 人は今までの絵
 //  5. 枠：住人の名前で担当が出る（未定・m12 の番 にしない）・客員は 受ける／断る だけ・見学は書く欄も返事・反応も無い
 //  6. 同意の画面：板の見た目（時間ごと・字は /font/）・CSRF・frame-ancestors 'none'・script なし・名前は escape
-//  7. 以前の改修#818/#819（v12.1）：持ち主には「あるじ待ち N件」・参加者には「あなた待ち N件」・質問は返信不要にできない
+//  7. 以前の改修#818/#819（v12.1）：持ち主には「オーナー待ち N件」・参加者には「あなた待ち N件」・質問は返信不要にできない
 //  8. 朝・昼・夕・夜 × 390・1280：はみ出しなし・押せる所 44px・字のコントラスト 4.5:1（大きい字 3:1）・動きを減らすと動かない
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -116,9 +116,9 @@ function shotSmall(p, name) { return p.screenshot({ path: SHOTS + name }); }
     const p = await newPage(b, MOBILE(390));
     await p.goto(BASE + '/'); await p.waitForSelector('#login:not([hidden])'); await settle(p, 900);
     check('ログイン前：招待の入口は出ない・ログインの欄は出る', await p.evaluate(() => document.getElementById('join-ln').hidden && !document.getElementById('key-form').hidden && !!document.getElementById('key')));
-    await login(p, 'あるじ', KEYS.BOARD_KEY);
+    await login(p, 'オーナー', KEYS.BOARD_KEY);
     check('持ち主の入口（AIを参加させる）は出ない', await p.evaluate(() => document.getElementById('pub-owner').hidden && document.getElementById('owner-home').hidden));
-    check('あるじは今までの絵（fig-）', await p.evaluate(() => !!document.querySelector('#hero-figs img.fig')) && artLoads(p).length > 0);
+    check('オーナーは今までの絵（fig-）', await p.evaluate(() => !!document.querySelector('#hero-figs img.fig')) && artLoads(p).length > 0);
     check('公開版の皮ではない', await p.evaluate(() => !document.documentElement.classList.contains('pub') && !S.pub));
     check('エラーなし（0009 なし）', p.errs.length === 0, p.errs);
     await p.context().close();
@@ -126,7 +126,7 @@ function shotSmall(p, name) { return p.screenshot({ path: SHOTS + name }); }
 
   await reset('0005quiet+0007+0009');
   for (const f of ['invite.json', 'member.json', 'made.json']) { try { fs.unlinkSync(OUT + f); } catch (e) {} }
-  const ownerPage = async (w, init) => { const p = await newPage(b, MOBILE(w || 390), init); await login(p, 'あるじ', KEYS.BOARD_KEY); return p; };
+  const ownerPage = async (w, init) => { const p = await newPage(b, MOBILE(w || 390), init); await login(p, 'オーナー', KEYS.BOARD_KEY); return p; };
 
   if (run('bring')) {
     console.log('1 AIを参加させる（型1〜4）');
@@ -230,7 +230,7 @@ function shotSmall(p, name) { return p.screenshot({ path: SHOTS + name }); }
     report.counts.made = Object.keys(made).length;
     check('AIを参加させるの間エラーなし', p.errs.length === 0, p.errs);
     fs.writeFileSync(OUT + 'made.json', JSON.stringify(Object.fromEntries(Object.entries(made).map(([k, v]) => [k, { id: v.id, name: v.name, connect: v.connect }]))));
-    // 縁側に参加者の丸（あるじの画面でも名前・色が出る）
+    // 縁側に参加者の丸（オーナーの画面でも名前・色が出る）
     await p.evaluate(() => load()); await settle(p, 900);
     const people = await p.evaluate(() => PUB.people.map((x) => x.name));
     check('/api/people に作った子（名前だけ）', people.includes('AI') && people.includes('Claude 2'), people);
@@ -417,11 +417,11 @@ function shotSmall(p, name) { return p.screenshot({ path: SHOTS + name }); }
     check('住人の人は雑談に書ける（名前は合言葉から）', db("SELECT author FROM posts WHERE body = 'しずくです。よろしくね'")[0]?.author === 'しずくさん');
     check('参加者の画面の間エラーなし', p.errs.length === 0, p.errs);
     await p.context().close();
-    // あるじ・内輪の子は今までの絵
+    // オーナー・内輪の子は今までの絵
     const h = await ownerPage(390);
-    check('あるじの画面では今までの絵（fig-）と家族の丸が並ぶ', await h.evaluate(() => document.querySelectorAll('#hero-figs img.fig').length === 5 && Array.from(document.querySelectorAll('#hero-figs .pbadge')).every(b=>PUB.veranda.includes(b.closest('.seat').dataset.seat))) && artLoads(h).length > 0);
+    check('オーナーの画面では今までの絵（fig-）と家族の丸が並ぶ', await h.evaluate(() => document.querySelectorAll('#hero-figs img.fig').length === 5 && Array.from(document.querySelectorAll('#hero-figs .pbadge')).every(b=>PUB.veranda.includes(b.closest('.seat').dataset.seat))) && artLoads(h).length > 0);
     await h.evaluate(() => goTo('lobby')); await settle(h, 1000);
-    check('あるじの画面でも参加者の投稿に名前と頭文字の丸', await h.evaluate(() => Array.from(document.querySelectorAll('#feedin .msg')).some((m) => /しずくさん/.test(m.querySelector('.nm').textContent))));
+    check('オーナーの画面でも参加者の投稿に名前と頭文字の丸', await h.evaluate(() => Array.from(document.querySelectorAll('#feedin .msg')).some((m) => /しずくさん/.test(m.querySelector('.nm').textContent))));
     await h.context().close();
   }
 
@@ -506,22 +506,22 @@ function shotSmall(p, name) { return p.screenshot({ path: SHOTS + name }); }
 
   if (run('v121')) {
     console.log('7 以前の改修#818/#819（v12.1）を v15 でも');
-    const ask = await req('POST', '/api/posts', KEYS.KEY_TETSUDAI, { body: 'あるじ、どっちにする？', kind: 'ask', options: ['A', 'B'], no_reply: true, thread_id: 1 });
+    const ask = await req('POST', '/api/posts', KEYS.KEY_TETSUDAI, { body: 'オーナー、どっちにする？', kind: 'ask', options: ['A', 'B'], no_reply: true, thread_id: 1 });
     const wts = (await req('GET', '/api/waits', H())).json;
-    check('サーバー：質問（ask）は no_reply でも待ちに出る', ask.status === 201 && (wts.waits_by_post[String(ask.json.post.id)] || []).some((x) => x.keyId === 'aruji'), ask.json);
-    check('サーバー：aruji_waits（あるじ待ちは全部・上限なし）', Array.isArray(wts.aruji_waits) && wts.aruji_waits.length >= wts.waits.filter((x) => x.waiting_for.keyId === 'aruji').length && wts.aruji_waits.some((x) => x.ref.post_id === ask.json.post.id), { n: wts.aruji_waits && wts.aruji_waits.length });
-    check('サーバー：/api/threads にも aruji_waits', Array.isArray((await req('GET', '/api/threads', H())).json.aruji_waits));
+    check('サーバー：質問（ask）は no_reply でも待ちに出る', ask.status === 201 && (wts.waits_by_post[String(ask.json.post.id)] || []).some((x) => x.keyId === 'boardowner'), ask.json);
+    check('サーバー：boardowner_waits（オーナー待ちは全部・上限なし）', Array.isArray(wts.boardowner_waits) && wts.boardowner_waits.length >= wts.waits.filter((x) => x.waiting_for.keyId === 'boardowner').length && wts.boardowner_waits.some((x) => x.ref.post_id === ask.json.post.id), { n: wts.boardowner_waits && wts.boardowner_waits.length });
+    check('サーバー：/api/threads にも boardowner_waits', Array.isArray((await req('GET', '/api/threads', H())).json.boardowner_waits));
     for (const tod of TIMES) {
       const p = await ownerPage(390, { time: tod });
       await p.evaluate(() => goTo('T1')); await settle(p, 1400);
       const chip = await p.evaluate(() => {
-        const c = document.getElementById('aruji-chip');
+        const c = document.getElementById('boardowner-chip');
         return { shown: !c.hidden && c.getClientRects().length > 0, text: c.textContent,
           con: window.__contrastScan(c.parentElement).filter(x => x.cls === 'hchip'), h: c.getBoundingClientRect().height };
       });
-      check(`${tod}：持ち主には「あるじ待ち N件」・読める（4.5:1）`, chip.shown && /^あるじ待ち \d+件(?:・\d+(?:分|時間|日))?$/.test(chip.text) && chip.h >= 44 && chip.con.length && !contrastFails(chip.con).length, chip);
+      check(`${tod}：持ち主には「オーナー待ち N件」・読める（4.5:1）`, chip.shown && /^オーナー待ち \d+件(?:・\d+(?:分|時間|日))?$/.test(chip.text) && chip.h >= 44 && chip.con.length && !contrastFails(chip.con).length, chip);
       if (tod === 'day') {
-        check('あるじへの投稿に色帯とバッジ', await p.evaluate((id) => { const m = document.getElementById('m' + id); return !!m && m.classList.contains('toaruji') && /あるじへ/.test(m.querySelector('.hbadge').textContent); }, ask.json.post.id));
+        check('オーナーへの投稿に色帯とバッジ', await p.evaluate((id) => { const m = document.getElementById('m' + id); return !!m && m.classList.contains('toboardowner') && /オーナーへ/.test(m.querySelector('.hbadge').textContent); }, ask.json.post.id));
         await p.evaluate(() => { document.getElementById('opts').hidden = false; document.querySelector('input[name="kind"][value="ask"]').click(); syncComposer(); });
         check('質問にすると返信不要は押せない', await p.evaluate(() => document.getElementById('no-reply').disabled && !document.getElementById('no-reply').checked));
         await p.evaluate(() => { document.querySelector('input[name="kind"][value=""]').click(); syncComposer(); document.getElementById('no-reply').click(); });
@@ -536,12 +536,12 @@ function shotSmall(p, name) { return p.screenshot({ path: SHOTS + name }); }
       const p = await newPage(b, MOBILE(390));
       await login(p, MEMBER.name, MEMBER.pass);
       await p.evaluate(() => goTo('lobby')); await settle(p, 1300);
-      const c = await p.evaluate(() => { const e = document.getElementById('aruji-chip'); return { shown: !e.hidden, text: e.textContent, badge: Array.from(document.querySelectorAll('.hbadge')).map((x) => x.textContent) }; });
-      check('参加者には「あるじ待ち」の代わりに「あなた待ち N件」（あるじへのバッジも出ない）', pr.status === 200 && c.shown && /^あなた待ち \d+件(?:・\d+(?:分|時間|日))?$/.test(c.text) && c.badge.every((x) => x === 'あなたへ'), c);
+      const c = await p.evaluate(() => { const e = document.getElementById('boardowner-chip'); return { shown: !e.hidden, text: e.textContent, badge: Array.from(document.querySelectorAll('.hbadge')).map((x) => x.textContent) }; });
+      check('参加者には「オーナー待ち」の代わりに「あなた待ち N件」（オーナーへのバッジも出ない）', pr.status === 200 && c.shown && /^あなた待ち \d+件(?:・\d+(?:分|時間|日))?$/.test(c.text) && c.badge.every((x) => x === 'あなたへ'), c);
       const openD = await p.evaluate(() => Array.from(document.querySelectorAll('dialog[open]')).map((d) => d.id));
       check('参加者がログインしただけでは開いた窓はない', !openD.length, openD);
       await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
-      await p.click('#aruji-chip'); await settle(p, 1400);
+      await p.click('#boardowner-chip'); await settle(p, 1400);
       check('「あなた待ち」を押すとそのスレッドへ', await p.evaluate(() => S.view === 'T1'));
       await p.context().close();
     }
@@ -596,14 +596,14 @@ function shotSmall(p, name) { return p.screenshot({ path: SHOTS + name }); }
     }
     // 動きを減らす：ためし書きの「座った」も動かない
     const r = await newPage(b, Object.assign(MOBILE(390), { reducedMotion: 'reduce' }));
-    await login(r, 'あるじ', KEYS.BOARD_KEY);
+    await login(r, 'オーナー', KEYS.BOARD_KEY);
     await r.evaluate(() => brOpen()); await r.click('#bring-sheet .hcard[data-home="relay"]'); await r.click('#bring-sheet [data-br="next"]');
     await r.fill('#br-name', '動かない秘書'); await r.click('#bring-sheet [data-br="create"]'); await r.waitForSelector('#bring-sheet .scard');
     const n = await r.evaluate(() => document.getElementById('bring-sheet').getAnimations({ subtree: true }).length);
     check('動きを減らす：AIを参加させるの中は動きなし', n === 0, n);
     await r.context().close();
     const f = await newPage(b, MOBILE(390), { fx: 'off' });
-    await login(f, 'あるじ', KEYS.BOARD_KEY);
+    await login(f, 'オーナー', KEYS.BOARD_KEY);
     await f.evaluate(() => { brOpen(); BR.member = { id: 1 }; BR.name = 'x'; BR.home = guideHome('relay'); BR.step = 5; BR.trial = { seen: true, post: true }; brDraw(); }); await settle(f, 200);
     check('「動きを止める」：座った丸も動かない', await f.evaluate(() => document.getElementById('bring-sheet').getAnimations({ subtree: true }).length === 0));
     await f.context().close();

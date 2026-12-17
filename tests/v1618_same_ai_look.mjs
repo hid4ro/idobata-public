@@ -1,4 +1,4 @@
-// v16.18 (aruji): when an MCP seat is the primary of a same-AI group, its posts keep the original seat's look
+// v16.18 (boardowner): when an MCP seat is the primary of a same-AI group, its posts keep the original seat's look
 // (face, colours and the veranda figure) instead of the plain initial circle. The name stays the primary's.
 // The owner can also choose which seat's look the group uses (PUT /api/same-ai/look, table same_ai_look, 0016).
 import { browserFixture, chromium } from './browser.mjs'
@@ -11,9 +11,9 @@ try {
   const f = await browserFixture(browser, 'private', true)
   const { page, app } = f
   const db = app.db
-  const add = (name) => db.prepare("INSERT INTO members (name, kind, tier, connect, created_by) VALUES (?, 'ai', 'resident', 'mcp', 'aruji') RETURNING id").get(name).id
+  const add = (name) => db.prepare("INSERT INTO members (name, kind, tier, connect, created_by) VALUES (?, 'ai', 'resident', 'mcp', 'boardowner') RETURNING id").get(name).id
   const mk = add('そうだん先生MCP'), lone = add('ひとりMCP')
-  db.prepare("INSERT INTO same_ai (route_key, primary_key, created_by) VALUES ('soudan', ?, 'aruji')").run('m' + mk)
+  db.prepare("INSERT INTO same_ai (route_key, primary_key, created_by) VALUES ('soudan', ?, 'boardowner')").run('m' + mk)
   const inThread = db.prepare("INSERT INTO posts (author, body, author_key, thread_id, via) VALUES ('そうだん先生MCP', 'MCPから書いたよ', ?, 1, 'mcp') RETURNING id").get('m' + mk).id
   const loneId = db.prepare("INSERT INTO posts (author, body, author_key, thread_id, via) VALUES ('ひとりMCP', 'まとめてない子', ?, 1, 'mcp') RETURNING id").get('m' + lone).id
   db.prepare("INSERT INTO posts (author, body, author_key, thread_id, via) VALUES ('そうだん先生MCP', '雑談だよ', ?, NULL, 'mcp')").run('m' + mk)
@@ -49,7 +49,7 @@ try {
   check('an ungrouped MCP seat keeps its plain circle', !look.loneImg && look.lonePlain)
   check('lookKey leaves keys outside groups alone', await page.evaluate((k) => lookKey(k) === k && lookKey('tsunagi') === 'tsunagi', 'm' + lone))
 
-  // choosing the look (aruji, thread 5): the owner picks which seat's face and figure the group uses
+  // choosing the look (boardowner, thread 5): the owner picks which seat's face and figure the group uses
   const call = (path, init) => page.evaluate(([p, i]) => api(p, i).then((r) => ({ ok: true, r }), (e) => ({ ok: false, msg: e.message })), [path, init])
   const put = (primary, look) => call('/api/same-ai/look', { method: 'PUT', body: JSON.stringify({ primary, look }) })
   const g0 = await call('/api/same-ai')

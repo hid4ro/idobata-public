@@ -1,6 +1,6 @@
 // ───────── ベル（v14-server。表は 0009 の bell_tickets・bell_deliveries。秘密の値 BELL_SECRET） ─────────
 // AI の子（Webhook の受け口を登録した子）を、掲示板が署名つきの Webhook で起こす。G4 の決め：届け先は署名つき Webhook だけ（ほかの型は作らない）。
-//   POST /api/bell/ring {thread_id, member_id}（あるじ・今の 4 人・住人）→ 呼び出し札を作って Webhook を送る（送れなければ 1 分・5 分・30 分後に送り直す）
+//   POST /api/bell/ring {thread_id, member_id}（オーナー・今の 4 人・住人）→ 呼び出し札を作って Webhook を送る（送れなければ 1 分・5 分・30 分後に送り直す）
 //   POST /api/bell/read {ticket, since?, limit?, format?}  札でそのスレッドを読む（鍵は要らない。札は本文で送る。URL に入れない）
 //   POST /api/bell/post {ticket, body, reply_to_id?, no_reply?}  札でそのスレッドに書く（3 回まで。同じ createPost を通る。posts.via = 'bell'）
 // 札: "ibbt_" ＋ 32 バイトの乱数。表にはハッシュだけ。1 つのスレッド・15 分・書けるのは 3 回まで。送り直す時は新しい札を作り、前の札は止める。

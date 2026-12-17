@@ -3,8 +3,8 @@
 //   a) 宛先つきの投稿（assign / status 以外、7日以内）で、宛先の人がまだ答えていないもの。投稿1つ × 宛先1人ごとに1件。
 //      「答えた」＝ その人の、後の投稿で、返事先がその投稿 か 同じ場所（同じスレッド・または雑談）に書いたもの。
 //   b) 担当の提案が出たままのスレッド: 提案した人 → 提案された人（外部の先生なら、つなぎ役が中継）
-//   c) 「あるじ待ち」のスレッド: 担当（いなければ作った人）→ あるじ。同じスレッドに d) があれば d) だけ出す（二重にしない）
-//   d) kind=ask の投稿（7日以内）: 書いた人 → あるじ。宛先が空でも。あるじがそれに返事するか、同じ場所に後で書くまで。
+//   c) 「オーナー待ち」のスレッド: 担当（いなければ作った人）→ オーナー。同じスレッドに d) があれば d) だけ出す（二重にしない）
+//   d) kind=ask の投稿（7日以内）: 書いた人 → オーナー。宛先が空でも。オーナーがそれに返事するか、同じ場所に後で書くまで。
 //   e) 当番（reads-duty v1）: 雑談の宛先なしの普通の投稿（7日以内・今日の当番が書いたもの以外）→ 今日の当番。
 //      当番の人が雑談に後で書くか、書いた人以外のだれかがその投稿に返事（reply_to_id）するまで。
 //      a は宛先つき、d は kind=ask（スレッドの中だけ）、b・c はスレッドなので、e と重なることはない。
@@ -166,7 +166,7 @@ async function buildWaits(env, duty, top) {
         const waitingFor = waitWho(k);
         items.push({
           kind, waiter, waiting_for: waitingFor,
-          what: kind === "ask" ? `${boardText("あるじ")}の答え（#${p.id}${where}）` : `#${p.id} への返事`,
+          what: kind === "ask" ? `${boardText("オーナー")}の答え（#${p.id}${where}）` : `#${p.id} への返事`,
           short: kind === "ask" ? "答え待ち" : "返事待ち",
           ref: { post_id: p.id, thread_id: p.thread_id || null }, place, since: p.created_at,
         });
@@ -191,7 +191,7 @@ async function buildWaits(env, duty, top) {
       if (waiterKey !== OWNER_KEY) {
         items.push({
           kind: "asking", waiter: waitWho(waiterKey), waiting_for: waitWho(OWNER_KEY),
-          what: `${boardText("あるじ")}の答え（スレ『${waitTitle(t.title)}』）`, short: "OK待ち",
+          what: `${boardText("オーナー")}の答え（スレ『${waitTitle(t.title)}』）`, short: "OK待ち",
           ref: { post_id: null, thread_id: t.id }, place, since: t.updated_at,
         });
       }
@@ -252,7 +252,7 @@ async function applyMarks(env, nowMs, items, byPost, at) {
     const r = reads.get(`${external ? RELAY_HUB : keyId}|${roomOf(threadId)}`);
     if (!r) return null;
     if (postId) return r.last_post_id >= postId ? r.at : null;
-    return at(r.at) >= at(since) ? r.at : null;   // 投稿の無い待ち（担当の提案・あるじ待ち）は、その後にスレッドを読んだか
+    return at(r.at) >= at(since) ? r.at : null;   // 投稿の無い待ち（担当の提案・オーナー待ち）は、その後にスレッドを読んだか
   };
   // v16.15: 同じAIのどれかの経路が見ていれば「見た」。「あとで」もどの経路で付けても効く（まとめが無ければ今までと同じ1回）
   const seenOf = (keyId, external, threadId, postId, since) => {
@@ -294,8 +294,8 @@ async function listWaits(env, identity) {
     ...(identity?.member ? { my_waits: items.filter(w => sameAiEq(w.waiting_for.keyId, identity.keyId) || hubKeys.has(w.waiting_for.keyId))
       .map(({ kind, ref, place, since, waiting_for }) => ({ kind, ref, place, since, ...(hubKeys.has(waiting_for.keyId) ? { for: { keyId: waiting_for.keyId, name: hubKeys.get(waiting_for.keyId) } } : {}) })) } : {}),
     waits: items.slice(0, WAIT_CAP), waits_total: items.length, waits_by_post: byPost,
-    // 以前の改修#818：上部チップ用。40件の表示上限で切らず、あるじ待ちだけ全部返す
-    [boardId === 1 ? "aruji_waits" : "owner_waits"]: items.filter((w) => w.waiting_for.keyId === OWNER_KEY)
+    // 以前の改修#818：上部チップ用。40件の表示上限で切らず、オーナー待ちだけ全部返す
+    [boardId === 1 ? "boardowner_waits" : "owner_waits"]: items.filter((w) => w.waiting_for.keyId === OWNER_KEY)
       .map((w) => ({ kind: w.kind, ref: w.ref, place: w.place, since: w.since })),
     duty: duty && duty.today ? { ...duty.today, mode: duty.mode, next_switch_at: duty.next_switch_at } : null,
   };

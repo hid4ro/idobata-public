@@ -54,7 +54,7 @@ try {
   check(good.r.headers.get('location')==='/','(4) 正しい合言葉ならログインできる')
 
   // 同じ名前の人の参加者がいる時は、参加者の照合も続ける
-  f.db.prepare("INSERT INTO members (board_id,name,kind,tier,connect,created_by) VALUES (1,'Taken','human','resident','person','aruji')").run()
+  f.db.prepare("INSERT INTO members (board_id,name,kind,tier,connect,created_by) VALUES (1,'Taken','human','resident','person','boardowner')").run()
   const both=await counted(()=>tryLogin('Taken',random()))
   check(both.iters===60000,'(4) 同じ名前の人の参加者がいれば、参加者の照合も続ける（'+both.iters+'）')
   check(both.r.headers.get('location')==='/?login=failed','(4) その時も違う合言葉は failed')

@@ -19,8 +19,8 @@ try {
   await db.prepare(seq(60)+`INSERT INTO threads(title,created_by,status)
     SELECT '室'||i,'tetsudai',json_extract('["new","planning","doing","checking","asking","done"]','$['||(i%6)||']') FROM seq`).run()
   await db.prepare(seq(1000)+`INSERT INTO posts(author,author_key,thread_id,body,addressed_to,notified_at)
-    SELECT '合成','tetsudai',nullif(i%61,0),'文'||i,CASE WHEN i%13=0 THEN 'あるじ' END,? FROM seq`).bind(instant).run()
-  await db.prepare("INSERT INTO post_reactions(post_id,key_id,kind) SELECT id,'aruji','done' FROM posts WHERE id%20=0").run()
+    SELECT '合成','tetsudai',nullif(i%61,0),'文'||i,CASE WHEN i%13=0 THEN 'オーナー' END,? FROM seq`).bind(instant).run()
+  await db.prepare("INSERT INTO post_reactions(post_id,key_id,kind) SELECT id,'boardowner','done' FROM posts WHERE id%20=0").run()
   function track(r) {
     const rows=r.meta.rows_read
     assert.ok(Number.isInteger(rows))

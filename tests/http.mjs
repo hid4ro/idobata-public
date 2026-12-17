@@ -77,7 +77,7 @@ for(const role of roles) {
         // The ECDSA signature varies. Only the empty push payload and destination are recorded.
         const {privateKey}=generateKeyPairSync('ec',{namedCurve:'P-256'})
         env.VAPID_PRIVATE_KEY=JSON.stringify(privateKey.export({format:'jwk'}))
-        app.db.prepare("INSERT INTO push_subscriptions(key_id,endpoint) VALUES ('aruji',?)").run(origin+'/push')
+        app.db.prepare("INSERT INTO push_subscriptions(key_id,endpoint) VALUES ('boardowner',?)").run(origin+'/push')
       }
       if(test.mail) Object.assign(env,{NOTIFY_FROM:'test',NOTIFY_TO:'test',EMAIL:{async send(m){sent.push(m)}}})
       if(test.draft) app.db.exec("INSERT INTO outbox(body) VALUES ('合成下書き')")
