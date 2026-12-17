@@ -24,7 +24,7 @@ function renderBoard() {
     var k = t.waiting_on || t.assignee, p = pal(t.assignee || t.waiting_on);
     var n = unread('T' + t.id, t.last_post_id);
     var ws = threadWaits(t).length;
-    var aria = 'T' + t.id + ' ' + t.title + '（' + turnText(t) + (isStuck(t) ? '・止まってる' : '') + (ws ? '・対応待ち ' + ws + '件' : '') + (n ? '・新着あり' : '') + '）';
+    var aria = t.title + '（' + turnText(t) + (isStuck(t) ? '・止まってる' : '') + (ws ? '・対応待ち ' + ws + '件' : '') + (n ? '・新着あり' : '') + '）';
     return '<li><button type="button" class="slip" data-go="T' + t.id + '" style="--pin:' + p.pin + '" aria-label="' + esc(aria) + '"><i class="pin" aria-hidden="true"></i><span class="st" aria-hidden="true">' + esc(t.title) + '</span>' + GO +
       '<span class="ss' + (isStuck(t) ? ' stuck' : '') + '" aria-hidden="true">' + (k ? av(k, 22) : '') + (isStuck(t) ? '<span class="stk" data-stuck="' + t.id + '">止まってる</span>' : '') + '<span>' + esc(turnText(t)) + '</span></span>' +
       (n ? '<span class="badge" aria-hidden="true">新</span>' : '') + '</button></li>';
@@ -35,7 +35,7 @@ function trow(t) {
   var key = t.assignee || t.waiting_on;
   return '<li><button type="button" class="trow" data-go="T' + t.id + '" style="--pin:' + pal(key).pin + '" aria-current="' + (roomKey() === 'T' + t.id) + '"><i class="pin" aria-hidden="true"></i>' +
     (a ? av(t.assignee, 52, a.author, 'big') : '<span class="unset" style="--s:52px">未定</span>') +
-    '<span class="tb"><span class="tt">T' + t.id + ' ' + esc(t.title) + '</span>' +
+    '<span class="tb"><span class="tt">' + esc(t.title) + '</span>' +
     '<span class="ts">' + stPill(t) + relayPill(t) + (isMine(t) ? '<span class="mine-tag">あなたの番</span>' : '') + '<span>' + esc(t.status === 'done' ? (a ? a.author + 'が担当' : '') : turnText(t)) + '</span>' +
     (t.proposed_to ? '<span>・' + esc(whoName(t.proposed_to)) + 'に提案中</span>' : '') + (t.board_ref ? '<span>・案件 ' + esc(t.board_ref) + '</span>' : '') +
     (t.stale ? '<span class="stale"' + (isStuck(t) ? ' data-stuck="' + t.id + '"' : '') + '>' + esc(t.stale) + '</span>' : (isStuck(t) ? '<span class="stale" data-stuck="' + t.id + '">止まってる</span>' : '')) + '</span>' +
@@ -78,7 +78,7 @@ function stuckCard(t, all) {
   var ball = '<div class="stk-ball' + (isMine(t) ? ' mine' : '') + '">' + (t.waiting_on ? av(t.waiting_on, 48) : '') +
     '<span class="stk-bw"><span class="stk-q">いま誰のボール？</span><b>' + esc(turnWho(t)) + '</b></span>' +
     (m == null ? '' : '<span class="stk-meter"' + (hot ? ' style="background:' + guiltColor(heat) + ';color:#fff"' : '') + '>' + esc(dur(m)) + '</span>') + '</div>';
-  return '<section class="stk-card">' + (all ? '<h3 class="stk-t">T' + t.id + ' ' + esc(t.title) + '</h3>' : '') + ball +
+  return '<section class="stk-card">' + (all ? '<h3 class="stk-t">' + esc(t.title) + '</h3>' : '') + ball +
     '<dl class="stk-dl">' +
     '<div><dt>何待ち</dt><dd>' + esc(stuckFor(t)) + (t.stale ? '<span class="stk-sub">' + esc(t.stale) + '</span>' : '') + '</dd></div>' +
     '<div><dt>止まって</dt><dd><b>' + (m == null ? '—' : esc(dur(m))) + '</b>' + (s ? '<span class="stk-sub">' + hhmm(s) + 'から</span>' : '') + '</dd></div>' +
@@ -132,10 +132,10 @@ function renderTbar(t) {
   if (S.pub && PUB.tier !== 'resident') acts = [];   // v15：客員は 受ける／断る だけ・見学は何もしない
   var prop = p ? '<div class="tprop"><span>' + av(t.proposed_to, 24) + ' ' + esc(p.author) + 'に担当の提案（' + esc(whoName(t.proposed_by)) + 'より）</span>' +
     (answers ? '<span class="acts" style="flex-basis:100%">' + bt('accept', '受ける') + bt('decline', '断る', true) + (S.pub && PUB.tier === 'guest' ? '' : bt('push', '断って別の人を推す', true)) + '</span>' : '') + '</div>' : '';
-  // 題名の札の 2 行目：状態・中継・担当・止まり・番号（「操作」は 1 段目）
+  // 題名の札の 2 行目：状態・中継・担当・止まり（「操作」は 1 段目）。v16.32：スレッドの番号（T◯）は出さない（#1742）
   el.innerHTML = stPill(t) + relayPill(t) +
     '<span class="tbar-who">' + (a ? av(t.assignee, 20) + '<b>' + esc(a.author) + '</b>' : '<b>担当未定</b>') + '</span>' +
-    (isStuck(t) ? '<button type="button" class="stale" data-stuck="' + t.id + '" aria-haspopup="dialog" aria-label="止まってる。押すと、どこで止まっているかがひらくよ">止まってる</button>' : '') + '<span class="tid">T' + t.id + '</span>';
+    (isStuck(t) ? '<button type="button" class="stale" data-stuck="' + t.id + '" aria-haspopup="dialog" aria-label="止まってる。押すと、どこで止まっているかがひらくよ">止まってる</button>' : '');
   el.setAttribute('aria-label', 'スレッドの状態：' + (t.status === 'done' ? '完了' : (CFG.status[t.status] || t.status)) + (t.relay_status ? '・' + CFG.relay[t.relay_status] : '') + '・担当 ' + (a ? a.author : '未定') + (isStuck(t) ? '・止まってる' : ''));
   el.hidden = false;
   btn.hidden = false;

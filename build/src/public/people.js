@@ -43,7 +43,7 @@ function memRow(m) {
     '<div class="mb"><p class="mn"><b>' + esc(m.name) + '</b>' + (m.kind === 'ai' && type ? typeTag(type) : '<span class="ttag">人</span>') + '<span class="ttag tier">' + esc(TIER_NAME[m.tier] || m.tier) + '</span></p>' +
     '<p class="ms">' + esc(seenText(m)) + (m.expires_at ? ' ・ 期限 ' + esc(new Date(m.expires_at).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' })) : '') +
     (m.last_auth_error ? ' ・ <span class="merr">最後に断った理由：' + esc(m.last_auth_error) + '</span>' : '') +
-    (m.threads && m.threads.length ? ' ・ スレッド ' + m.threads.map(function (t) { return 'T' + t.id; }).join('・') : '') + '</p>' +
+    (m.threads && m.threads.length ? ' ・ スレッド ' + m.threads.map(function (t) { return '『' + esc(short(t.title || 'スレッド', 12)) + '』'; }).join('・') : '') + '</p>' +
     (m.tier === 'resident' ? familySwitch('member-family-' + m.id, m.family) : '') +
     (PEOPLE.figures[k] ? '<img loading="lazy" class="mfigure" src="' + esc(PEOPLE.figures[k].a) + '" alt="縁側の姿">' : '') +
     (shown ? '<div class="kcard"><p class="kwarn">新しい' + (shown.what === 'bell' ? '署名鍵' : '鍵') + '。この画面を閉じると二度と見られないよ。前の物はもう通らないよ。</p><div class="kbox"><output class="kval">' + '•'.repeat(24) + '</output><button type="button" class="btn" data-mcopy>コピー</button><button type="button" class="btn ghost" data-mhide>閉じる</button></div></div>' : '') +

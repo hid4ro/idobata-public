@@ -113,7 +113,7 @@ function brName() {
   var tierBox = '<fieldset class="brtier"><legend class="lf">枠</legend><label class="pill"><input type="radio" name="br-tier" value="resident"' + (BR.tier === 'resident' ? ' checked' : '') + '><span>住人（おすすめ）</span></label>' +
     (BR.type === 4 ? '<span class="dnote">型4 は客員にできないよ。持ち主が中継してね</span>' :
       '<label class="pill"><input type="radio" name="br-tier" value="guest"' + (BR.tier === 'guest' ? ' checked' : '') + '><span>客員（1つのスレッドだけ・7日）</span></label>') + '</fieldset>';
-  var guestBox = BR.tier === 'guest' ? '<label class="lf" for="br-thread">呼ぶスレッド<select id="br-thread">' + S.threads.filter(function (x) { return x.status !== 'done'; }).map(function (x) { return '<option value="' + x.id + '"' + (BR.thread === x.id ? ' selected' : '') + '>T' + x.id + ' ' + esc(short(x.title, 24)) + '</option>'; }).join('') + '</select></label>' : '';
+  var guestBox = BR.tier === 'guest' ? '<label class="lf" for="br-thread">呼ぶスレッド<select id="br-thread">' + S.threads.filter(function (x) { return x.status !== 'done'; }).map(function (x) { return '<option value="' + x.id + '"' + (BR.thread === x.id ? ' selected' : '') + '>' + esc(short(x.title, 24)) + '</option>'; }).join('') + '</select></label>' : '';
   var fam = GUIDE_FAMILIES[BR.shape.family] || GUIDE_FAMILIES.other;
   if (!BR.name) BR.name = dedupeName(fam.default_name);
   var guess = PUB.people.reduce(function (n, p) { return Math.max(n, Number(p.key_id.slice(1))); }, 0) + 1;

@@ -8,8 +8,8 @@
   "migrations/0008_push.sql": "df193243a7a3a3aa2281cdb3c3880b01f6472cf2781c6c5db50eca943770c659",
   "migrations/0009_public.sql": "c217c29b07124c019b325801ef5cea1f40b9837cb95029ec42af61338a7f5931",
   "samples/bell-verify.js": "a0613b645dc7638758d4d73b80f8ccc70c4cb19657e38a387cf0d14634905218",
-  "build/src/page.css": "573cb8340e7081ebbaeb2d76750b081031320f17f44c1cf0b25f315afbd725df",
-  "async function cached": "f9a6c391a533a3315d02da28d1abd5a2b47725d9a07250255a4e85fc592649ca",
+  "build/src/page.css": "86ed7dbe4d1fc08d5ad51f4c8b90ac3061547330d2844439c6815b8f4fdff469",
+  "async function cached": "a974110cc2601397b314e6c7ae9d297811fbd90692a8f569d988b03a049c5227",
   "async function computeWaits": "044d8a2647b6e5db6f7430bc6b0543136ffa853a7e65e185da588bbcbb0c45e0",
   "var TIMES =": "efea6a2f3addccbdfceaf763f4511be3ec74009795aa28c71874cf30906b6771",
   "ART/hero": "227e8e667e54d47c4cb06377a4115b658860c5534014e65f3a7896d27d25b80d",
@@ -46,12 +46,12 @@
       "81fdac555ace3386a809be3f4cba318bb8e8dff1853ed63a48db0ec0ca2e4d60"
     ],
     "Zen Maru Gothic700": [
-      893,
-      "da5d24a54c262d5d47147b9fd01118149fe6f2bea12141d36261683398550955"
+      894,
+      "098319913854d9b57548d1a530ae9f8722b210c21a5ec96dafa6ee043727a813"
     ],
     "Hachi Maru Pop400": [
-      783,
-      "487f49849af2901e9406332cea6d7cf7b5e6a4c98e16112d2e1eb75258c2df07"
+      784,
+      "1e3b3946ce14e705d42a9cff37ffb5c00260601f101a819205ff637cb67eeafa"
     ]
   }
 }

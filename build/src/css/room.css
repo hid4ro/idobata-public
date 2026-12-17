@@ -39,7 +39,6 @@
 .tbar-who{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:900;flex:0 1 auto;min-width:20px;overflow:hidden;color:var(--ink)}
 .tbar-who b{font-family:var(--dyn);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tbar-who .av{--s:20px;flex:none;box-shadow:none;font-size:10px}
-.tbar .tid{flex:none;font-variant-numeric:tabular-nums}
 .tbar-btn{grid-area:ops;position:relative;z-index:3;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 12px 0 14px;border-radius:999px;background:var(--button-surface);font-family:var(--hand);font-size:13.5px;box-shadow:var(--sh-s);white-space:nowrap}
 .tbar-btn .cv{width:12px;height:12px;transition:transform .15s}
 .tbar-btn[aria-expanded="true"] .cv{transform:rotate(180deg)}

@@ -38,7 +38,7 @@ $('new-form').addEventListener('submit', function (e) {
   e.preventDefault();
   var sel = document.querySelector('input[name="new-as"]:checked');
   api('/api/threads', { method: 'POST', body: JSON.stringify({ title: $('new-title').value, body: $('new-body').value, board_ref: $('new-ref').value, assignee: sel && sel.value ? sel.value : null }) })
-    .then(function (data) { $('new-sheet').close(); toast('T' + data.thread.id + ' を作ったよ'); S.threads.push(data.thread); goTo('T' + data.thread.id); })
+    .then(function (data) { $('new-sheet').close(); toast('「' + short(data.thread.title, 16) + '」を作ったよ'); S.threads.push(data.thread); goTo('T' + data.thread.id); })
     .catch(function (err) { $('new-err').textContent = err.message; });
 });
 function openEdit(t) {

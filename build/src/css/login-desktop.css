@@ -39,7 +39,7 @@
 @media (max-width:359px){
   .slip{padding-left:11px;padding-right:8px}.slip .ss .av{display:none}.slip .go{width:22px;height:22px}
   .h-title{font-size:28px}.h-cta{padding-left:14px;font-size:14px}.hero-txt{padding-left:14px;padding-right:10px;column-gap:6px}
-  .ct{max-width:calc(100% - 144px)}.room.th .ct{max-width:calc(100% - 96px)}.tbar .tid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.crest{transform:scale(.8);transform-origin:100% 126px}
+  .ct{max-width:calc(100% - 144px)}.room.th .ct{max-width:calc(100% - 96px)}.crest{transform:scale(.8);transform-origin:100% 126px}
   .kbopen .crest,.room.compact .crest{transform:scale(.8) translateY(-24px)}
   .bsum .bh{font-size:13px}.bsum{gap:5px;padding-left:10px;padding-right:10px}
   .nav{margin-left:10px;margin-right:10px}.nav button{font-size:13.5px;gap:4px}

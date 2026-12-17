@@ -5,7 +5,7 @@ function openRelay(id, name) {
   $('relay-h').textContent = name + 'の代わりに書く';
   $('relay-body').value = ''; $('relay-reply').value = ''; $('relay-noreply').checked = false; $('relay-err').textContent = '';
   $('relay-act').value = '';
-  $('relay-thread').innerHTML = '<option value="">雑談</option>' + S.threads.filter(function (t) { return t.status !== 'done'; }).map(function (t) { return '<option value="' + t.id + '">T' + t.id + ' ' + esc(short(t.title, 24)) + '</option>'; }).join('');
+  $('relay-thread').innerHTML = '<option value="">雑談</option>' + S.threads.filter(function (t) { return t.status !== 'done'; }).map(function (t) { return '<option value="' + t.id + '">' + esc(short(t.title, 24)) + '</option>'; }).join('');
   var cur = tidOf(roomKey()); if (cur) $('relay-thread').value = String(cur);
   $('relay-sheet').showModal();
 }
