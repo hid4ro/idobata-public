@@ -26,11 +26,14 @@ async function cacheFor(name, value, seconds) {
   } catch {}
 }
 
-// v16.28（#1654/#1658、あるじ決定「1案」）: 最新番号とスレッド更新時刻は既存 FILES KV の
-// sys:latest-marker に置く。投稿・スレッド変更の時にここを更新し、見回り（GET /api/latest）は
-// 12秒のメモリ/Cache API → KV の順で読んで D1 に触らない。KV が無い・壊れている時だけ
-// D1 から1回だけ種を作る。KV は同じキーへ1秒に1回しか書けないので、連投で間引いた分は
-// dirty にして次の latest / 定時処理で流す。直接 SQL で書かれた分は10分ごとの突き合わせで拾う。
+// v16.28（#1654/#1658）: 最新番号とスレッド更新時刻は既存 FILES KV の sys:latest-marker に置き、
+// 見回り（GET /api/latest）は12秒のメモリ/Cache API → KV の順で読んで D1 に触らない。
+// v16.31（A 案、sub3762）: KV の1日の書き込み枠（1,000回、添付の保存と共有）を守るため、投稿のたびには KV へ書かない。
+// 投稿・スレッド変更はこの isolate のメモと Cache API（同じ拠点の見回り）だけを直し、KV へは2分ごとの定時処理が
+// D1 と突き合わせて、違う時だけまとめて書く（1日に書くのは多くて720回、ふだんは投稿のある2分の数だけ）。
+// ほかの拠点で新着に気づくのは、最大で2分ほど遅れることがある。KV に印が無い時だけ、見回りが D1 から種を作って書く。
+// KV を使うのは掲示板1だけ。掲示板2以降は v16.27 までと同じく、12秒のメモリ/Cache API → D1（8行ほど）で答え、
+// 投稿の時はその印を消す（定時処理は掲示板1しか回らないので、KV に古い印が残らないように）。
 const LATEST_KEY = "sys:latest-marker";
 function validLatest(v) {
   return v && Number.isSafeInteger(v.latest_id) && v.latest_id >= 0 &&
@@ -46,6 +49,9 @@ function mergeLatest(a, b) {
     threads_updated_at: [x.threads_updated_at, y.threads_updated_at].filter(Boolean).sort().pop() || null,
   };
 }
+function sameLatest(a, b) {
+  return !!a && !!b && a.latest_id === b.latest_id && a.threads_updated_at === b.threads_updated_at;
+}
 async function readLatestMarker(env) {
   if (!env.FILES) return null;
   try {
@@ -53,53 +59,37 @@ async function readLatestMarker(env) {
     return raw ? validLatest(JSON.parse(raw)) : null;
   } catch { return null; }
 }
-async function storeLatestMarker(env, value, skipKv = false) {
+// メモと Cache API を直す。writeKv の時だけ KV にも書く（定時処理の突き合わせと、KV に印が無い時の種だけ）。
+async function storeLatestMarker(env, value, writeKv = false) {
   const marker = validLatest(value);
   if (!marker) return null;
   memoStore.latestMarker = mergeLatest(memoStore.latestMarker, marker);
   await cacheFor("latest", { ok: true, ...memoStore.latestMarker }, 12);
-  if (!env.FILES || skipKv) return memoStore.latestMarker;
-  const now = Date.now();
-  if (memoStore.latestKvAt && now - memoStore.latestKvAt < 1100) {
-    memoStore.latestDirty = true;
-    return memoStore.latestMarker;
-  }
-  try {
-    await env.FILES.put(LATEST_KEY, JSON.stringify(memoStore.latestMarker));
-    memoStore.latestKvAt = now;
-    memoStore.latestDirty = false;
-  } catch {
-    memoStore.latestDirty = true;
-  }
+  if (!writeKv || !env.FILES) return memoStore.latestMarker;
+  try { await env.FILES.put(LATEST_KEY, JSON.stringify(memoStore.latestMarker)); } catch {}
   return memoStore.latestMarker;
-}
-async function flushLatestMarker(env) {
-  if (memoStore.latestDirty && memoStore.latestMarker) await storeLatestMarker(env, memoStore.latestMarker);
 }
 async function publishLatest(env, patch) {
   let base = mergeLatest(memoStore.latestMarker, await cached("latest"));
   base = mergeLatest(base, await readLatestMarker(env));
   if (!base) base = await boardTop(env);
-  // スレッド時刻だけの変更は KV へ書かない（古い latest_id で上書きしないため）。
-  // 投稿が続く場合はその投稿が、単独の場合は10分ごとの突き合わせが KV へ流す。
-  return storeLatestMarker(env, mergeLatest(base, patch), !(patch && patch.latest_id > 0));
+  return storeLatestMarker(env, mergeLatest(base, patch));
 }
+// 定時処理から（掲示板1だけ）。D1 の今の値（8行ほど）と KV を比べ、違う時だけ書く。
 async function refreshLatestMarker(env) {
-  const top = await boardTop(env);
-  const value = mergeLatest(top, memoStore.latestMarker);
+  if (boardId !== 1) return;
+  const value = mergeLatest(await boardTop(env), memoStore.latestMarker);
   const kv = await readLatestMarker(env);
-  if (!kv || mergeLatest(kv, value).latest_id !== kv.latest_id ||
-      mergeLatest(kv, value).threads_updated_at !== kv.threads_updated_at) {
-    await storeLatestMarker(env, value);
-  } else {
-    memoStore.latestMarker = mergeLatest(memoStore.latestMarker, kv);
-    await flushLatestMarker(env);
-  }
+  if (!kv || !sameLatest(mergeLatest(kv, value), kv)) await storeLatestMarker(env, mergeLatest(kv, value), true);
+  else memoStore.latestMarker = mergeLatest(memoStore.latestMarker, kv);
 }
 async function boardChanged(env, patch) {
   memoStore.waitMemo = null;
   memoStore.boardVersion++;
-  if (patch && env) {
+  if (boardId !== 1) {
+    memoStore.memory.delete("latest");
+    try { await caches.default.delete(CACHE_ROOT + "latest"); } catch {}
+  } else if (patch && env) {
     try { await publishLatest(env, patch); }
     catch { /* 印の更新に失敗しても投稿自体は成立させる。次の突き合わせで直る */ }
   }
@@ -129,21 +119,24 @@ async function boardTop(env) {
 }
 async function latest(env) {
   const hit = await cached("latest");
-  if (hit) {
-    await flushLatestMarker(env);
-    return json(hit);
+  if (hit) return json(hit);
+  if (boardId !== 1) {
+    const version = memoStore.boardVersion;
+    const value = { ok: true, ...await boardTop(env) };
+    if (version === memoStore.boardVersion) await cacheFor("latest", value, 12);
+    return json(value);
   }
   const kv = await readLatestMarker(env);
   if (kv) {
-    const value = mergeLatest(kv, memoStore.latestDirty ? memoStore.latestMarker : null);
-    memoStore.latestMarker = mergeLatest(memoStore.latestMarker, value);
+    // この isolate で KV より新しい投稿を見ていれば、それも足して返す（KV は定時処理が追いつかせる）。
+    const value = mergeLatest(kv, memoStore.latestMarker);
+    memoStore.latestMarker = value;
     await cacheFor("latest", { ok: true, ...value }, 12);
-    await flushLatestMarker(env);
     return json({ ok: true, ...value });
   }
   // KV に印が無い時だけ D1 から種を作る（初回・KV 消失時のみ）
   const value = mergeLatest(await boardTop(env), memoStore.latestMarker);
-  await storeLatestMarker(env, value);
+  await storeLatestMarker(env, value, true);
   return json({ ok: true, ...memoStore.latestMarker });
 }
 

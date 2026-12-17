@@ -22,7 +22,8 @@
       catch (err) { console.error("idobata-board notify failed", err && err.message ? err.message : "unknown"); }
       if (push !== prev.push || mail !== prev.mail) await saveCron(env, { push, mail });
       // 投稿されなかった添付の片付けは10分に1回（毎分だと D1 と KV を無駄に叩くので）
-      if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 6) {
+      // v16.31（A 案）: 掲示板1の最新番号の KV は2分に1回、D1 と突き合わせて違う時だけ書く（掲示板2以降は KV を使わない）。
+      if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 2 === 0) {
         try { await refreshLatestMarker(env); } catch (err) { console.error("idobata-board latest marker refresh failed", err && err.message ? err.message : "unknown"); }
       }
       if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 5) {

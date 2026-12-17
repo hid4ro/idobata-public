@@ -89,9 +89,9 @@
       "kv_delete": 0
     },
     "cron +60s": {
-      "rows_read": 13,
-      "sql": 6,
-      "kv_get": 1,
+      "rows_read": 21,
+      "sql": 7,
+      "kv_get": 2,
       "kv_put": 0,
       "kv_delete": 0
     }

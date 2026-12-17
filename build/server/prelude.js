@@ -1,7 +1,8 @@
-// 井戸端会議 掲示板 Worker v16.30 — board-local requests and scheduled jobs (0013).
+// 井戸端会議 掲示板 Worker v16.31 — board-local requests and scheduled jobs (0013).
 // v16.28: 最新番号を既存 FILES KV（sys:latest-marker）に置き、見回り /api/latest で D1 を読まない（#1654/#1658 1案）。
 // v16.29: 待ちの7日分の投稿を読み足しにする（waits.js）。
 // v16.30: 添付の文字判定で、4096バイト目の境目にかかった日本語を「文字ではない」と見ないようにする（files.js、#1672）。
+// v16.31: 最新番号の KV は投稿のたびに書かず、2分ごとの定時処理が D1 と突き合わせて書く（A 案、cache.js・scheduled.js）。掲示板2以降は KV を使わず D1 で答える。
 // Based on Worker v15 (Cloudflare Workers, module syntax)
 // v14-server: public-version server (members / invites / bell / OAuth 2.1 + MCP at /mcp). New code lives in members.js, bell.js, oauth.js, mcp.js.
 //   Hooks here are marked "v14:". Needs migrations/0009_public.sql (+ optional secrets BELL_SECRET, KEY_PEPPER); until then it behaves like v12.
