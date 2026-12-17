@@ -61,21 +61,21 @@
       "kv_delete": 0
     },
     "threads +0s": {
-      "rows_read": 4482,
-      "sql": 11,
+      "rows_read": 3380,
+      "sql": 12,
       "kv_get": 0,
       "kv_put": 0,
       "kv_delete": 0
     },
     "threads +1s": {
-      "rows_read": 3371,
+      "rows_read": 182,
       "sql": 7,
       "kv_get": 0,
       "kv_put": 0,
       "kv_delete": 0
     },
     "threads +4s": {
-      "rows_read": 4481,
+      "rows_read": 1292,
       "sql": 10,
       "kv_get": 0,
       "kv_put": 0,

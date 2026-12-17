@@ -1326,12 +1326,14 @@ function shapeThread(t) {
 }
 
 async function listThreads(env, identity) {
-  const filter = readFilterSql(identity, "t.id");
-  const { results } = await env.DB.prepare(
-    THREAD_SELECT + (filter ? " WHERE " + filter : "") + " ORDER BY (t.status = 'done'), COALESCE(last_post_at, t.updated_at) DESC, t.id DESC LIMIT 200"
-  ).all();
+  // v16.27: 数と最後の投稿の時刻は MCP の一覧と同じメモ（mcpThreadRows）から。前は THREAD_SELECT の相関サブクエリが、
+  // 呼ばれるたびにスレッドごとの全投稿を読んでいて（投稿数の3〜4倍の行）、D1 の無料枠の1日の読み取りを使い切った。
+  // 並びは前と同じ：終わったスレッドを後ろ、最後の動き（最後の投稿、無ければ更新）の新しい順、同じなら id の大きい順。最大200。
+  const rows = await mcpThreadRows(env, identity, null, true);
+  const moved = (t) => t.last_post_at || t.updated_at || "";
+  rows.sort((a, b) => (a.status === "done") - (b.status === "done") || (moved(a) < moved(b) ? 1 : moved(a) > moved(b) ? -1 : 0) || b.id - a.id);
   const lobby = !identity || canSeeRoom(identity, null) ? await env.DB.prepare("SELECT MAX(id) AS id FROM @posts WHERE thread_id IS NULL").first() : null;
-  return { threads: results.map(shapeThread), lobby_last_id: lobby ? lobby.id || 0 : null };
+  return { threads: rows.slice(0, 200).map(shapeThread), lobby_last_id: lobby ? lobby.id || 0 : null };
 }
 
 async function loadThread(env, id) {
@@ -4589,10 +4591,10 @@ async function readJsonResponse(res) {
 // Post IDs increase, and thread_id, kind and creation time do not change.
 // Check the caller's scope every time. Cache only counts and timestamps.
 
-async function mcpThreadRows(env, identity, id) {
+async function mcpThreadRows(env, identity, id, full) {
   const scope = readFilterSql(identity, "t.id");
   const conditions = [scope && "(" + scope + ")", id && "t.id = ?"].filter(Boolean);
-  const columns = id ? "t.*" : "t.id,t.title,t.status,t.assignee,t.updated_at";
+  const columns = id || full ? "t.*" : "t.id,t.title,t.status,t.assignee,t.updated_at";   // v16.27: full は REST のスレッド一覧（listThreads）用
   const sql = "SELECT " + columns + ", (SELECT MAX(p.id) FROM @posts p WHERE p.thread_id=t.id) AS last_post_id " +
     "FROM @threads t" + (conditions.length ? " WHERE " + conditions.join(" AND ") : "");
   const stmt = env.DB.prepare(sql);
@@ -4602,22 +4604,28 @@ async function mcpThreadRows(env, identity, id) {
     if (!t.last_post_id) { t.post_count = 0; t.last_post_at = null; continue; }
     const old = memoStore.mcpCounts.get(t.id);
     if (old?.top === t.last_post_id) Object.assign(t, old.stats);
-    else missing.push(t);
+    else missing.push({ t, from: old && old.top < t.last_post_id ? old : null });
   }
   if (missing.length) {
     // Recount only the threads that changed, up to the exact snapshot above.
+    // v16.27: a thread counted before is counted only after the post it was counted up to, and added on
+    // (posts are never deleted, and thread_id, kind and created_at do not change), so a busy thread is not read again from the start.
     const { results } = await env.DB.prepare(
       "SELECT j.key AS pos, MAX(p.created_at) AS last_post_at, " +
       "SUM(CASE WHEN p.kind IS NOT 'assign' AND p.kind IS NOT 'status' THEN 1 ELSE 0 END) AS post_count " +
       "FROM json_each(?) j CROSS JOIN posts p WHERE @pScope AND p.thread_id = json_extract(j.value,'$[0]') " +
-      "AND p.id <= json_extract(j.value,'$[1]') GROUP BY j.key"
-    ).bind(JSON.stringify(missing.map(t => [t.id, t.last_post_id]))).all();
-    for (const { pos, ...stats } of results) {
-      const t = missing[pos];
+      "AND p.id > json_extract(j.value,'$[2]') AND p.id <= json_extract(j.value,'$[1]') GROUP BY j.key"
+    ).bind(JSON.stringify(missing.map(({ t, from }) => [t.id, t.last_post_id, from ? from.top : 0]))).all();
+    const found = new Map(results.map(({ pos, ...stats }) => [Number(pos), stats]));
+    missing.forEach(({ t, from }, pos) => {
+      const add = found.get(pos) || { last_post_at: null, post_count: 0 };
+      const stats = from
+        ? { last_post_at: [from.stats.last_post_at, add.last_post_at].filter(Boolean).sort().pop() || null, post_count: from.stats.post_count + (add.post_count || 0) }
+        : { last_post_at: add.last_post_at, post_count: add.post_count || 0 };
       Object.assign(t, stats);
       if (memoStore.mcpCounts.size >= 1024) memoStore.mcpCounts.delete(memoStore.mcpCounts.keys().next().value);
       memoStore.mcpCounts.set(t.id, { top: t.last_post_id, stats });
-    }
+    });
   }
   return rows;
 }

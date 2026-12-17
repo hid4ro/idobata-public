@@ -119,7 +119,7 @@ const site=all.filter(r=>r.via==='siteDB'&&unscoped(r).length).map(r=>r.file+'|'
 check(JSON.stringify(site)===JSON.stringify(SITE),'siteDB で掲示板の表を素で読み書きする文は、見直し済みの '+SITE.length+' 本だけ',
   'now:\n'+site.join('\n'))
 const dynamic=all.filter(r=>!/\b(SELECT|INSERT|UPDATE|DELETE|WITH|PRAGMA|CREATE)\b/i.test(r.sql)).map(r=>r.file+'|'+r.sql.split(' ')[0]).sort()
-check(JSON.stringify(dynamic)===JSON.stringify(['build/mcp.js|{sql}','build/server/boards.js|{boardSQL}','build/server/cache.js|{TOP_SQL}','build/server/threads.js|{THREAD_SELECT}','build/server/threads.js|{THREAD_SELECT}']),
-  'SQL が変数の prepare() は、手で見た 5 か所だけ（mcp の sql・見張りそのもの・TOP_SQL・THREAD_SELECT×2）',dynamic.join('\n'))
+check(JSON.stringify(dynamic)===JSON.stringify(['build/mcp.js|{sql}','build/server/boards.js|{boardSQL}','build/server/cache.js|{TOP_SQL}','build/server/threads.js|{THREAD_SELECT}']),
+  'SQL が変数の prepare() は、手で見た 4 か所だけ（mcp の sql・見張りそのもの・TOP_SQL・THREAD_SELECT。v16.27 でスレッド一覧は mcp の sql に寄せた）',dynamic.join('\n'))
 check(!unknownConsts.size,'SQL の中の \${定数} は、全部ソースの中身に置き換えて見た',[...unknownConsts].join(','))
 console.log(ok+' ok / 0 fail')

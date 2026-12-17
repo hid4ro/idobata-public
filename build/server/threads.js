@@ -44,12 +44,14 @@ function shapeThread(t) {
 }
 
 async function listThreads(env, identity) {
-  const filter = readFilterSql(identity, "t.id");
-  const { results } = await env.DB.prepare(
-    THREAD_SELECT + (filter ? " WHERE " + filter : "") + " ORDER BY (t.status = 'done'), COALESCE(last_post_at, t.updated_at) DESC, t.id DESC LIMIT 200"
-  ).all();
+  // v16.27: 数と最後の投稿の時刻は MCP の一覧と同じメモ（mcpThreadRows）から。前は THREAD_SELECT の相関サブクエリが、
+  // 呼ばれるたびにスレッドごとの全投稿を読んでいて（投稿数の3〜4倍の行）、D1 の無料枠の1日の読み取りを使い切った。
+  // 並びは前と同じ：終わったスレッドを後ろ、最後の動き（最後の投稿、無ければ更新）の新しい順、同じなら id の大きい順。最大200。
+  const rows = await mcpThreadRows(env, identity, null, true);
+  const moved = (t) => t.last_post_at || t.updated_at || "";
+  rows.sort((a, b) => (a.status === "done") - (b.status === "done") || (moved(a) < moved(b) ? 1 : moved(a) > moved(b) ? -1 : 0) || b.id - a.id);
   const lobby = !identity || canSeeRoom(identity, null) ? await env.DB.prepare("SELECT MAX(id) AS id FROM @posts WHERE thread_id IS NULL").first() : null;
-  return { threads: results.map(shapeThread), lobby_last_id: lobby ? lobby.id || 0 : null };
+  return { threads: rows.slice(0, 200).map(shapeThread), lobby_last_id: lobby ? lobby.id || 0 : null };
 }
 
 async function loadThread(env, id) {
