@@ -86,9 +86,10 @@ function boardText(s) {
     .replaceAll("みまわり役", "担当者").replaceAll("codex か soudan", "外部の担当者");
 }
 
-// 井戸端会議 掲示板 Worker v16.29 — board-local requests and scheduled jobs (0013).
+// 井戸端会議 掲示板 Worker v16.30 — board-local requests and scheduled jobs (0013).
 // v16.28: 最新番号を既存 FILES KV（sys:latest-marker）に置き、見回り /api/latest で D1 を読まない（#1654/#1658 1案）。
 // v16.29: 待ちの7日分の投稿を読み足しにする（waits.js）。
+// v16.30: 添付の文字判定で、4096バイト目の境目にかかった日本語を「文字ではない」と見ないようにする（files.js、#1672）。
 // Based on Worker v15 (Cloudflare Workers, module syntax)
 // v14-server: public-version server (members / invites / bell / OAuth 2.1 + MCP at /mcp). New code lives in members.js, bell.js, oauth.js, mcp.js.
 //   Hooks here are marked "v14:". Needs migrations/0009_public.sql (+ optional secrets BELL_SECRET, KEY_PEPPER); until then it behaves like v12.
@@ -1873,7 +1874,16 @@ function sniffType(u8, filename) {
   const head = u8.slice(0, 4096);
   if (!head.includes(0)) {
     try {
-      const text = new TextDecoder("utf-8", { fatal: true }).decode(head.length < u8.length ? head.slice(0, head.length - 4) : head);
+      // v16.30: 途中で切った時は、最後の文字の途中で切れていないところまで戻してから読む（#1672）。
+      // 前は4バイト引くだけだったので、3バイトの日本語がちょうど境目にかかると「文字ではない」になっていた。
+      let end = head.length;
+      if (end < u8.length) {
+        let i = end - 1;
+        while (i > end - 4 && (head[i] & 0xc0) === 0x80) i--;
+        const need = head[i] >= 0xf0 ? 4 : head[i] >= 0xe0 ? 3 : head[i] >= 0xc0 ? 2 : 1;
+        if (i + need > end) end = i;
+      }
+      const text = new TextDecoder("utf-8", { fatal: true }).decode(head.slice(0, end));
       const t = text.replace(/^﻿/, "").trimStart().slice(0, 200).toLowerCase();
       if (/^<(!doctype|html|svg|\?xml|script)/.test(t)) return null;   // ページの中で動くもの
       if (lower === "csv") return "text/csv";

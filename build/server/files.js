@@ -63,7 +63,16 @@ function sniffType(u8, filename) {
   const head = u8.slice(0, 4096);
   if (!head.includes(0)) {
     try {
-      const text = new TextDecoder("utf-8", { fatal: true }).decode(head.length < u8.length ? head.slice(0, head.length - 4) : head);
+      // v16.30: 途中で切った時は、最後の文字の途中で切れていないところまで戻してから読む（#1672）。
+      // 前は4バイト引くだけだったので、3バイトの日本語がちょうど境目にかかると「文字ではない」になっていた。
+      let end = head.length;
+      if (end < u8.length) {
+        let i = end - 1;
+        while (i > end - 4 && (head[i] & 0xc0) === 0x80) i--;
+        const need = head[i] >= 0xf0 ? 4 : head[i] >= 0xe0 ? 3 : head[i] >= 0xc0 ? 2 : 1;
+        if (i + need > end) end = i;
+      }
+      const text = new TextDecoder("utf-8", { fatal: true }).decode(head.slice(0, end));
       const t = text.replace(/^﻿/, "").trimStart().slice(0, 200).toLowerCase();
       if (/^<(!doctype|html|svg|\?xml|script)/.test(t)) return null;   // ページの中で動くもの
       if (lower === "csv") return "text/csv";
