@@ -86,15 +86,19 @@ function bucketCount() {
     var id = it[0], room = it[1];
     if (oldest === null || id < oldest.id) oldest = { id: id, open: false };
     var mark = Math.max((b.marks || {})[room] || 0, seen[room] || 0, seen.all || 0);
-    if (id <= mark) return;
+    if (id <= mark || bkAcked(id)) return;   // v16.37：自分宛て一覧で既読にした分も数えない
     n++; if (it[2]) me = true;
     if (oldest.id === id) oldest.open = true;
   });
   return { n: n, me: me, plus: !!(b.more && oldest && oldest.open) };
 }
+var bucketWas = null;
 function renderBucket() {
   var c = bucketCount(), el = $('wcount'), board = bucketEl.closest('.board');
   var n = c ? c.n : 0, lv = !n ? 0 : n < 5 ? 1 : n < 10 ? 2 : 3;
+  // v16.37（#1889）：空になった桶は、ぽんと跳ねてから引き上がる（下がっていた時だけ）
+  if (bucketWas && !n) playOnce(bucketEl, 'emptied');
+  bucketWas = n;
   board.dataset.bucket = String(lv);
   board.classList.toggle('spill', !!(c && n && c.me));
   bucketEl.style.setProperty('--wd', BUCKET_DEPTH[lv] + 'px');
@@ -102,7 +106,8 @@ function renderBucket() {
   if (!n) { el.innerHTML = ''; el.removeAttribute('title'); return; }
   var num = n + (c.plus ? '+' : '');
   el.innerHTML = '<span class="sr">前に開いた後の</span>新着<b>' + num + '</b><span class="sr">件</span>' + (c.me ? '<i class="wme">あなた宛て</i>' : '');
-  el.title = '前に開いた後の新着 ' + num + ' 件' + (c.me ? '（あなた宛てあり）' : '');
+  el.title = '前に開いた後の新着 ' + num + ' 件' + (c.me ? '（あなた宛てあり）' : '') + '。押すと一覧';
+  if (bkSheet.open && bkDrawnFor !== S.bucket) { bkDraw(); bkFetch(); }   // v16.37：一覧が開いている間に桶を読み直したら、一覧も描き直す
 }
 bucketEl.addEventListener('animationiteration', function (e) { if (e.target === bucketEl && !loading) bucketEl.classList.remove('dip'); });
 // 引っぱって更新（スマホのホーム、いちばん上で下へ引く）：つるべの桶が下りてきて、離すと読み直す

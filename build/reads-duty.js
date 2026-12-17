@@ -13,7 +13,7 @@
 //
 // 足した道（どれもログインの cookie か x-board-key が要る。cookie で書く時は今までどおり x-board-ui: 1 も要る）:
 //   POST   /api/read            {room: "lobby"|"thread:<id>", last_post_id}  見た所を進める（戻さない）→ {room, last_post_id, at, advanced}
-//   GET    /api/bucket          井戸の桶（v16.36）→ {marks, items:[[id, room, to_me]], more}
+//   GET    /api/bucket          井戸の桶（v16.36）→ {marks, items:[[id, room, to_me]], more, floor（v16.37）}
 //   POST   /api/later           {post_id, until}  自分を待っている投稿を「あとで」に（until は今より後・7日以内）→ {post_id, key_id, until}
 //   DELETE /api/later/<post_id>  自分の「あとで」を外す → {post_id, key_id, removed}
 //   GET    /api/duty            雑談の当番 → {ready, scope, mode, members:[{keyId,name}], today:{keyId,name}|null, next_switch_at, updated_by, updated_at}
@@ -206,7 +206,8 @@ async function bucketView(env, identity) {
     });
     items.push([p.id, room, toMe ? 1 : 0]);
   }
-  return { marks, items, more: results.length === BUCKET_SCAN };
+  // v16.37：floor＝読んだうちでいちばん古い番号（more の時、これより前は分からない。画面が既読を部屋の先頭からつなぐ時に使う）
+  return { marks, items, more: results.length === BUCKET_SCAN, floor: results.length ? results[results.length - 1].id : 0 };
 }
 
 // ── あとで ──

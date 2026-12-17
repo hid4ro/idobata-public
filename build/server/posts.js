@@ -10,16 +10,23 @@ function shapePost({ author_key, options, ...p }) {
   return { ...p, author: who ? who.author : p.author, addressed_to: addressed, options: opts, author_id: who ? who.keyId : isMemberKeyId(author_key) ? author_key : null };
 }
 
+const IDS_MAX = 40;
 async function listPosts(env, url, identity) {
   const since = parseInt(url.searchParams.get("since") || "0", 10) || 0;
   let limit = parseInt(url.searchParams.get("limit") || String(DEFAULT_LIMIT), 10) || DEFAULT_LIMIT;
   limit = Math.min(Math.max(limit, 1), MAX_LIMIT);
   const t = url.searchParams.get("thread") || "all";
-  let where = "id > ?";
-  const binds = [since];
-  if (t === "lobby" || t === "0") where += " AND thread_id IS NULL";
+  // v16.37（#1877・#1878）：?ids=1,2,3 … 自分宛て一覧で、開いた時に見えている分の本文だけを読む（番号ごとの読み・最大 IDS_MAX 件）。
+  // 読める部屋だけ（客員・見学は memberReadWhere で絞る）。合言葉で読んでも「見た」には進めない（飛び飛びの番号なので）
+  const idsParam = url.searchParams.get("ids");
+  const ids = idsParam === null ? null : [...new Set(idsParam.split(",").map((v) => parseInt(v, 10)).filter((n) => Number.isInteger(n) && n > 0))].slice(0, IDS_MAX);
+  if (ids && !ids.length) fail(400, "ids が不正だよ");
+  let where = ids ? "id IN (SELECT value FROM json_each(?))" : "id > ?";
+  const binds = [ids ? JSON.stringify(ids) : since];
+  if (ids) limit = ids.length;
+  else if (t === "lobby" || t === "0") where += " AND thread_id IS NULL";
   else if (/^\d+$/.test(t)) { where += " AND thread_id = ?"; binds.push(Number(t)); }
-  where += memberReadWhere(identity, t);   // v14: guests / viewers only see their rooms ("" for everyone else)
+  where += memberReadWhere(identity, ids ? "all" : t);   // v14: guests / viewers only see their rooms ("" for everyone else)
   binds.push(limit);
 
   const { results } = await env.DB.prepare(
@@ -29,7 +36,7 @@ async function listPosts(env, url, identity) {
   const posts = results.map(shapePost);
   await attachFiles(env, posts);
   await attachReactions(env, posts);   // v12: 反応（表が無ければ null）
-  await autoRead(env, identity, posts);   // reads-duty: 合言葉で読んだ分を「見た」に（画面の cookie では付けない）
+  if (!ids) await autoRead(env, identity, posts);   // reads-duty: 合言葉で読んだ分を「見た」に（画面の cookie では付けない）
   await sameAi(env);
   sameAiDecorate(posts, identity);   // v16.20: まとめた AI を1人として（same_ai・you）。まとめが無ければ何も足さない
   await attachMyReplies(env, posts, identity);   // v16.24: 見ている本人が返した返事の番号（my_reply）

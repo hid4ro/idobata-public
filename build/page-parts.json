@@ -8,6 +8,7 @@
     "src/css/reads.css",
     "src/css/motion.css",
     "src/css/reactions.css",
+    "src/css/bucket-list.css",
     "src/css/themes.css"
   ],
   "body": [
@@ -41,6 +42,7 @@
     "src/page/gestures.js",
     "src/page/icons.js",
     "src/page/reactions.js",
+    "src/page/bucket-list.js",
     "src/page/effects.js",
     "src/page/push.js",
     "src/page/boot.js"

@@ -1,0 +1,64 @@
+/* v16.37（#1877・#1878・#1889）：井戸の桶から開く自分宛て一覧 */
+/* 新着の数の札は押せる（指で押しやすいよう、見た目より広く当たる） */
+.board .wcount{pointer-events:auto;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.board .wcount::before{content:"";position:absolute;inset:-12px -8px}
+.board .wcount:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (hover:hover){.board .wcount:hover{border-color:var(--acc);color:var(--ink)}}
+/* 押すと桶がかたむいて中身をあける・空になった桶はぽんと跳ねてから上がる（上がるのは v16.36 の translate のうつり変わり） */
+.board .wbucket.pour{animation:bkPour .8s cubic-bezier(.3,.6,.3,1)}
+@keyframes bkPour{0%{transform:rotate(0)}35%,60%{transform:rotate(-34deg)}100%{transform:rotate(0)}}
+.board .wbucket.emptied{animation:bkEmptied .9s cubic-bezier(.3,1.4,.5,1)}
+@keyframes bkEmptied{0%{transform:rotate(0) scale(1)}25%{transform:rotate(12deg) scale(1.08)}50%{transform:rotate(-9deg) scale(.96)}75%{transform:rotate(4deg)}100%{transform:rotate(0) scale(1)}}
+
+/* 一覧 */
+#bk-sheet .dsheet{gap:12px}
+.bk-tabs{display:flex;gap:8px}
+.bk-tab{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 12px;border-radius:999px;background:var(--button-surface);color:var(--ink);font-weight:900;font-size:14px;box-shadow:inset 0 0 0 1.5px var(--line2)}
+.bk-tab b{min-width:22px;padding:0 6px;border-radius:999px;background:var(--paper2);font-variant-numeric:tabular-nums}
+.bk-tab[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink);box-shadow:none}
+.bk-tab[aria-pressed="true"] b{background:rgba(255,255,255,.25)}
+.bk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.bk-bar .dnote{margin:0;flex:1 1 180px}
+.bk-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.bk-item{position:relative;padding:12px 12px 12px 14px;border-radius:18px;background:var(--card-surface);box-shadow:inset 0 0 0 1.5px var(--line);overflow:hidden}
+.bk-item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,var(--line2))}
+.bk-item.tome{box-shadow:inset 0 0 0 2px var(--red-bg),inset 0 0 0 1.5px var(--line)}
+.bk-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;font-size:13px;color:var(--ink2)}
+.bk-head .nm{color:var(--ink);font-size:14.5px;font-weight:900}
+.bk-head .num{font-weight:800}
+.bk-head time{margin-left:auto;font-weight:800}
+.bk-tome{padding:1px 8px;border-radius:999px;background:var(--red-bg);color:var(--red-t);font-size:12px;font-weight:900}
+.bk-room{padding:1px 8px;border-radius:999px;background:var(--paper2);color:var(--ink2);font-size:12px;font-weight:800;max-width:100%;overflow-wrap:anywhere}
+.bk-txt{margin:8px 0 0;font-family:var(--dyn);font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.bk-txt.clip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+.bk-txt.err{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--red-t);font-weight:800}
+.bk-more-txt{min-height:44px;padding:0 4px;background:none;color:var(--acc);font-weight:900;font-size:13.5px}
+.bk-att{margin:4px 0 0;font-size:13px;font-weight:800;color:var(--ink2)}
+.bk-rx{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.bk-rx button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;padding:0 10px;border-radius:999px;background:var(--button-surface);color:var(--rc);box-shadow:inset 0 0 0 1.5px var(--line2)}
+.bk-rx button svg{width:22px;height:22px}
+.bk-rx button b{color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
+.bk-rx button[aria-pressed="true"]{background:color-mix(in srgb,var(--rc) 16%,var(--paper));box-shadow:inset 0 0 0 2.5px var(--rc)}
+.bk-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bk-acts .btn{flex:1 1 auto;min-height:48px;padding:0 14px}
+.bk-acts .btn svg{width:16px;height:16px;flex:none}
+.bk-read{background:#2e6b45;color:#fff}
+.bk-reply{margin-top:10px}
+.bk-reply textarea{display:block;width:100%;min-height:88px;padding:10px 12px;border:1.5px solid var(--line2);border-radius:14px;background:var(--paper);color:var(--ink);font-family:var(--dyn);font-size:16px;line-height:1.55;resize:vertical}
+.bk-reply textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.bk-sk{display:grid;gap:8px;margin-top:10px}
+.bk-sk i{display:block;height:12px;border-radius:6px;background:var(--paper2)}
+.bk-sk i+i{width:60%}
+.bk-empty{padding:26px 8px;text-align:center;font-weight:900;color:var(--ink2)}
+.bk-morebtn{width:100%}
+/* 取り消しの札（画面の下・一覧の中） */
+.undo-bar{position:fixed;z-index:31;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);padding:6px 6px 6px 16px;border-radius:999px;background:var(--ink);color:var(--page);font-size:14px;font-weight:900;box-shadow:0 6px 18px rgba(40,25,15,.25)}
+.undo-bar[hidden]{display:none}
+.undo-bar .undo-msg{min-width:0;overflow-wrap:anywhere}
+.undo-bar .btn{flex:none;min-height:44px;padding:0 16px}
+.undo-bar.in-sheet{position:sticky;top:0;left:auto;bottom:auto;transform:none;width:auto;max-width:none;z-index:2}
+.undo-bar.in{animation:undoIn .28s cubic-bezier(.3,1.3,.5,1)}
+@keyframes undoIn{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+@media (min-width:1000px){.undo-bar:not(.in-sheet){bottom:28px}}
+/* 細い画面では札の左右を少し詰めて、反応の7つを1行に収める */
+@media (max-width:420px){.bk-item{padding:12px 8px 12px 12px}}

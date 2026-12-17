@@ -106,9 +106,11 @@ function pawRow(seal) {
 // 井戸を 5 回押すと、桶がくるっと 1 回転（井戸は押せる物ではないので、押した所が井戸の絵の上で、ほかのボタンでない時だけ数える）
 var wellTaps = [];
 $('home').addEventListener('click', function (e) {
-  if (!motionOk() || !e.target.closest || interactive(e.target) || e.target.closest('[data-go],[data-wait],.hero')) return;
+  if (!e.target.closest || interactive(e.target) || e.target.closest('[data-go],[data-wait],.hero')) return;
   var r = $('well').getBoundingClientRect();
   if (!r.width || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+  if (bucketCount() && bucketCount().n) { wellTaps = []; bkOpen(); return; }   // v16.37：桶に新着がある時は、押すと一覧がこぼれ出る（空の時は今までどおり 5 回でくるっと）。動きを止めていても一覧は開く
+  if (!motionOk()) return;
   var now = Date.now();
   wellTaps = wellTaps.filter(function (t) { return now - t < 3000; });
   wellTaps.push(now);

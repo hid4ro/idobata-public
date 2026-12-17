@@ -124,3 +124,12 @@
 <div class="dacts"><a class="btn ghost" id="viewer-open" target="_blank" rel="noopener">新しいタブでひらく</a></div>
 </div></dialog>
 
+
+<dialog id="bk-sheet" aria-labelledby="bk-h"><div class="dsheet bkl">
+<div class="dhead"><h2 id="bk-h">前に開いた後の新着</h2><button class="btn ghost" type="button" data-close>閉じる</button></div>
+<div class="bk-tabs" role="group" aria-label="見る分"><button type="button" class="bk-tab" data-bktab="me" aria-pressed="true">あなた宛て <b id="bk-n-me">0</b></button><button type="button" class="bk-tab" data-bktab="all" aria-pressed="false">新着ぜんぶ <b id="bk-n-all">0</b></button></div>
+<div class="bk-bar"><button type="button" class="btn ghost bk-allread" id="bk-allread">ぜんぶ既読</button><p class="dnote">既読にしても、少しのあいだ「取り消す」で戻せるよ</p></div>
+<div class="undo-bar in-sheet" id="bk-undo" role="status" hidden><span class="undo-msg"></span><button type="button" class="btn ghost" data-undo>取り消す</button></div>
+<ul class="bk-list" id="bk-list"></ul>
+<button type="button" class="btn ghost bk-morebtn" id="bk-more" hidden>もっと見る</button>
+</div></dialog>
