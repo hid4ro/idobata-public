@@ -50,6 +50,8 @@ function waitRow(w, i, withTime) {
   var sn = st ? '<span class="wsn' + (st.all ? ' ok' : '') + '">' + (st.all ? ICO.eye + '見た' : st.some ? '一部見た' : 'まだ') + '</span>' : '';
   var dn = mine && S.rxReady && !w.group && w.ref.post_id ? '<button type="button" class="wdone" data-done="' + w.ref.post_id + '" aria-label="#' + w.ref.post_id + ' を済みにする（' + esc(w.waiter.name) + 'への返事の代わり）">済みにする</button>' : '';
   var wp = !w.group && w.ref.post_id && postsById[w.ref.post_id] ? peopleLink(postsById[w.ref.post_id].body, w.ref.post_id, true) : '';   // v16.5（#1001）
+  // v16.34（オーナー #1765・つなぎ役 #1766）：AI と直接話した等で済んだ待ちを、メモ付きで外す（外せる行にだけ。自分の待ちは「済みにする」）
+  if (!mine && w.can_settle && !w.group) dn += '<button type="button" class="wdone wsettle" data-settle="' + i + '" aria-haspopup="dialog" aria-label="' + esc(w.waiter.name + ' → ' + waitForText(w) + '（#' + w.ref.post_id + '）の待ちを、別の方法で済んだとして外す') + '">別の方法で済んだ</button>';
   dn += wp;
   return '<li' + (dn ? ' class="hasdone"' : '') + '><button type="button" class="wrow' + (hot ? ' mine' : '') + (lat ? ' later' : '') + (w.group ? ' grp' : '') + '" data-wait="' + i + '" aria-label="' + esc(label) + '">' +
     '<span class="wfaces" aria-hidden="true">' + faces + ICO.arr + av(w.waiting_for.keyId, 26, w.waiting_for.name) + '</span>' +
@@ -75,6 +77,33 @@ function renderWaitsSlip() {
   if (S.waits === null) { $('ws-none').hidden = false; $('ws-none').textContent = '対応待ちを読めなかったよ（少しして更新してね）'; }
 }
 $('ws-more').addEventListener('click', function () { S.wsAll = !S.wsAll; renderWaitsSlip(); if (S.wsAll) enterStagger($('ws-list').querySelectorAll('li:nth-child(n+6)')); });
+/* v16.34「別の方法で済んだ」：メモ（必須）を書いて POST /api/waits/settle。記録の投稿が残り、一覧・札・メーターは読み直しで消える */
+var settleFor = null;
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-settle]');
+  if (!b) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var w = shownWaits[Number(b.dataset.settle)];
+  if (!w || !w.ref || !w.ref.post_id) return;
+  settleFor = { post_id: w.ref.post_id, waiting_for: w.waiting_for.keyId };
+  $('settle-what').textContent = w.waiter.name + ' → ' + waitForText(w) + '：' + w.what + '。掲示板の外で済んだ時だけ外してね（だれが・いつ・どう済んだかが記録に残るよ）'
+    + (w.owner_wait ? '。' + w.waiting_for.name + 'の判断が要るものは外さないでね（外すと' + w.waiting_for.name + '待ちの札から消えるよ）' : '');   // v16.35：持ち主待ち（サーバーの印。自分の待ちにはボタンが出ないので、見ているのは持ち主以外）
+  $('settle-note').value = ''; $('settle-err').textContent = '';
+  $('settle-sheet').showModal();
+  setTimeout(function () { $('settle-note').focus(); }, 50);
+}, true);
+$('settle-note').addEventListener('input', function () { $('settle-err').textContent = ''; });
+$('settle-form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (!settleFor) return;
+  var note = $('settle-note').value.trim();
+  if (!note) { $('settle-err').textContent = 'どう済んだか、ひとこと書いてね'; $('settle-note').focus(); return; }
+  var go = $('settle-form').querySelector('button[type="submit"]');
+  if (!syncStart(go)) return;   // v16.35（#1818）：押した → 反映中… → 反映したよ
+  api('/api/waits/settle', { method: 'POST', body: JSON.stringify({ post_id: settleFor.post_id, waiting_for: settleFor.waiting_for, note: note }) })
+    .then(function () { syncEnd(go, true); toast('#' + settleFor.post_id + ' の待ちを外したよ（記録を残したよ）'); settleFor = null; setTimeout(function () { $('settle-sheet').close(); syncEnd(go, false); }, 500); return load({ own: true }); })
+    .catch(function (err) { syncEnd(go, false); $('settle-err').textContent = err.message; });
+});
 var bandWaits = [];
 /* 以前の改修#818：上部の「オーナー待ち N件」チップ。押すたびに古い順に該当投稿へ飛ぶ。返事が付くと待ちから消える
    v15：公開版の皮（参加者 m<id> のログイン）では、オーナー用のチップの代わりに「あなた待ち N件」（その参加者を待つ物だけ）にする */

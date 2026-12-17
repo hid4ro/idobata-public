@@ -35,10 +35,17 @@ function drawRx(id) {
   var fa = document.activeElement, fk = fa && fa.closest && fa.closest('.rxc') && bub.contains(fa) ? fa.closest('.rxc').dataset.k : null;
   if (old) { if (html) old.outerHTML = html; else old.remove(); }
   else if (html) bub.querySelector('.mf').insertAdjacentHTML('beforebegin', html);
+  // v16.35（#1818）：反応は押した瞬間に画面を変えるので、送っている間は足元に「反映中…」、届いたら少し「反映したよ」
+  var st = bub.querySelector('.rxst'), sx = rxSync[id];
+  if (!sx) { if (st) st.remove(); }
+  else {
+    if (!st) { bub.querySelector('.mf').insertAdjacentHTML('afterbegin', '<span class="rxst" role="status"></span>'); st = bub.querySelector('.rxst'); }
+    st.className = 'rxst ' + sx; st.innerHTML = sx === 'on' ? '<span class="sync-dot" aria-hidden="true"></span>反映中…' : '✓ 反映したよ';
+  }
   if (fk) { var n = bub.querySelector('.rxc[data-k="' + fk + '"]') || bub.querySelector('[data-rxopen]'); if (n) n.focus({ preventScroll: true }); }   // キーで押した時、押した所に居続ける
 }
 // 押した瞬間に画面を変えて、すぐ 1 回送る。同じ投稿へ続けて押した時は、前の分が終わってから順に送る（数がずれない）
-var rxQueue = {}, rxSeq = {};
+var rxQueue = {}, rxSeq = {}, rxSync = {}, rxLeft = {}, rxSyncT = {}, rxFail = {};   // v16.35：rxSync[id] = 'on'（送っている）／'done'（届いた直後）
 function react(id, kind, at) {
   if (PUB.tier === 'viewer') return;
   var p = postsById[id];
@@ -59,13 +66,23 @@ function react(id, kind, at) {
   }
   if (on) rxCheer(id, kind, at, first);
   var seq = rxSeq[id] = (rxSeq[id] || 0) + 1;
+  rxLeft[id] = (rxLeft[id] || 0) + 1; rxSync[id] = 'on'; clearTimeout(rxSyncT[id]); drawRx(id);
+  var settled = function (ok) {   // v16.35：最後の 1 回が終わったら「反映したよ」を 1.6 秒（失敗は読み直しで元に戻り、理由は toast）
+    if (!ok) rxFail[id] = true;   // v16.36（中継レビュー）：続けて押した中に失敗が1つでもあれば「反映したよ」は出さない
+    if (--rxLeft[id] > 0) return;
+    ok = ok && !rxFail[id]; delete rxFail[id];
+    rxSync[id] = ok ? 'done' : null; drawRx(id);
+    if (ok) rxSyncT[id] = setTimeout(function () { rxSync[id] = null; drawRx(id); }, 1600);
+  };
   rxQueue[id] = (rxQueue[id] || Promise.resolve()).then(function () {
     return api('/api/react', { method: 'POST', body: JSON.stringify({ post_id: id, kind: kind }) }).then(function (res) {
+      settled(true);
       if (rxSeq[id] !== seq) return;
       var q = postsById[id];
       if (q && res && res.reactions) { q.reactions = res.reactions; rxSeen[id] = rxTotal(res.reactions); drawRx(id); }
       if (ended || (kind === 'done' && !on)) setTimeout(function () { load(); }, ended ? 1200 : 0);   // 待ちが済んだ・戻した：一覧と札を読み直す
     }, function (err) {
+      settled(false);
       if (err.message === 'unauthorized') return;
       toast(err.message, true);
       if (err.status === 503) S.rxReady = false;
@@ -95,12 +112,13 @@ function wiggleAv(id) {
 function rxDone(id, btn) {
   if (!S.rxReady || !id) return;
   if (postsById[id]) { react(id, 'done'); return; }
-  if (btn.getAttribute('aria-busy') === 'true') return;
-  btn.setAttribute('aria-busy', 'true');
+  if (!syncStart(btn, 'done:' + id)) return;   // v16.35（#1818）：押した → 反映中… → 反映したよ
   api('/api/react', { method: 'POST', body: JSON.stringify({ post_id: id, kind: 'done' }) }).then(function (r) {
+    syncEnd(btn, true);
     toast(r && r.on ? '#' + id + ' を済みにしたよ（投稿の ✓済み をもう一度押すと戻せるよ）' : '#' + id + ' の済みを外したよ');
     return load();
-  }, function (err) { if (err.message !== 'unauthorized') toast(err.message, true); }).then(function () { btn.removeAttribute('aria-busy'); });
+  }, function (err) { syncEnd(btn, false); if (err.message !== 'unauthorized') toast(err.message, true); })
+    .then(function () { syncFree('done:' + id); }, function () { syncFree('done:' + id); });
 }
 document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-done]');

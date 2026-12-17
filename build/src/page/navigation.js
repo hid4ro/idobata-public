@@ -64,6 +64,7 @@ function render() {
   var openUnread = S.threads.some(function (x) { return x.status !== 'done' && unread('T' + x.id, x.last_post_id) && r !== 'T' + x.id; });
   $('nd-lobby').hidden = !(unread('lobby', S.lobbyLast) && r !== 'lobby');
   $('nd-threads').hidden = !openUnread;
+  renderBucket();   // v16.36
   // ホーム
   renderHero(); renderWaitsSlip(); renderBoard();
   // 部屋
@@ -76,6 +77,7 @@ function render() {
   $('back').setAttribute('aria-label', tid ? 'スレッド一覧へ戻る' : '縁側へ戻る');
   var h1 = $('room-title');
   h1.classList.toggle('dyn', !!tid);
+  if (t) h1.title = t.title; else h1.removeAttribute('title');   // v16.36：2行で切れても全部の題名が分かるように
   if (r === 'threads') {
     h1.textContent = 'スレッド';
     var open = S.threads.filter(function (x) { return x.status !== 'done'; }).length;

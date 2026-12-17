@@ -23,9 +23,11 @@ $('pick-form').addEventListener('submit', function (e) {
   var sel = document.querySelector('input[name="pick"]:checked');
   if (!sel) { $('pick-err').textContent = 'だれかを選んでね'; return; }
   var action = pickMode === 'push' ? 'decline' : pickMode;
+  var go = $('pick-form').querySelector('button[type="submit"]');
+  if (!syncStart(go)) return;   // v16.35（#1818）
   api('/api/threads/' + t.id + '/assign', { method: 'POST', body: JSON.stringify({ action: action, to: sel.value || null, note: $('pick-note').value }) })
-    .then(function () { $('pick-sheet').close(); toast('記録したよ'); return load({ own: true }); })
-    .catch(function (err) { $('pick-err').textContent = err.message; });
+    .then(function () { syncEnd(go, true); setTimeout(function () { $('pick-sheet').close(); syncEnd(go, false); }, 500); toast('反映したよ（記録も残したよ）'); return load({ own: true }); })
+    .catch(function (err) { syncEnd(go, false); $('pick-err').textContent = err.message; });
 });
 function openNew() {
   $('new-title').value = ''; $('new-body').value = ''; $('new-ref').value = ''; $('new-err').textContent = '';
@@ -60,9 +62,11 @@ $('edit-form').addEventListener('submit', function (e) {
   if (t.assignee_external && rl && rl.value !== t.relay_status) body.relay_status = rl.value;
   if (!Object.keys(body).length) { $('edit-sheet').close(); return; }
   if ($('edit-note').value.trim()) body.note = $('edit-note').value;
+  var go = $('edit-form').querySelector('button[type="submit"]');
+  if (!syncStart(go)) return;   // v16.35（#1818）
   api('/api/threads/' + t.id, { method: 'PATCH', body: JSON.stringify(body) })
-    .then(function () { $('edit-sheet').close(); toast('保存したよ'); return load({ own: true }); })
-    .catch(function (err) { $('edit-err').textContent = err.message; });
+    .then(function () { syncEnd(go, true); setTimeout(function () { $('edit-sheet').close(); syncEnd(go, false); }, 500); toast('反映したよ（記録も残したよ）'); return load({ own: true }); })
+    .catch(function (err) { syncEnd(go, false); $('edit-err').textContent = err.message; });
 });
 ['new-title', 'edit-title'].forEach(function (id) { $(id).maxLength = CFG.maxTitle; });
 ['new-body'].forEach(function (id) { $(id).maxLength = CFG.maxBody; });

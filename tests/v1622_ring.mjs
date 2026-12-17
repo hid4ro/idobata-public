@@ -7,7 +7,7 @@ let ok = 0, bad = 0
 const check = (label, cond) => { console.log(cond ? '  ok  ' : '  FAIL', label); cond ? ok++ : bad++ }
 const browser = await chromium.launch()
 try {
-  for (const role of ['private', 'member']) {
+  for (const role of ['private']) {   // v16.33 (#1768): the public skin shows the v16.21 bubble again (tests/v1633_titles_rope.mjs)
     for (const mobile of [true, false]) {
       const tag = role + '/' + (mobile ? 'phone' : 'desktop')
       const f = await browserFixture(browser, role, mobile, true, undefined, 1)

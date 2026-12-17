@@ -122,10 +122,10 @@ async function notifyItems(env, keyId, prefs, sinceId, sinceAt, sinceRx, waitIte
     }
   }
   if (prefs.reactions) {
-    try {
+    try {   // v16.34：「別の方法で済んだ」の行（settled:…）は反応ではないので知らせない
       const { results } = await env.DB.prepare(
         "SELECT r.post_id, r.key_id, r.kind, p.thread_id, t.title FROM @post_reactions r JOIN @posts p ON p.id = r.post_id LEFT JOIN @threads t ON t.id = p.thread_id " +
-          "WHERE r.rowid > ? AND r.key_id != ? AND (p.author_key = ? OR (p.author_key IS NULL AND p.author = ?)) ORDER BY r.rowid LIMIT 50"
+          "WHERE r.rowid > ? AND r.key_id != ? AND r.kind NOT LIKE 'settled:%' AND (p.author_key = ? OR (p.author_key IS NULL AND p.author = ?)) ORDER BY r.rowid LIMIT 50"
       ).bind(sinceRx || 0, keyId, keyId, me ? me.author : keyId).all();
       for (const r of results || []) {
         items.push({ type: "reaction", post_id: r.post_id, thread_id: r.thread_id,

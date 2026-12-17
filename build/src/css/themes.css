@@ -114,6 +114,10 @@
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{transition:none!important;scroll-behavior:auto!important;animation:none!important}:is(.leaf,.pt:not(.pt-hotaru),.steam,.sring,.pull,.hnote,.fxl){display:none}.msg .bub{transform:none!important}}
 /* 止めた時の蛍は、光る点だけ（v9 と同じ） */
 :root[data-fx="off"] .pt-hotaru>b{opacity:.85}
+/* v16.36：「動きを止める」・動きを減らす設定では、桶は下げない・水もこぼさない（新着の数字だけ） */
+:root[data-fx="off"] .board .wbucket{translate:none}
+:root[data-fx="off"] .board .wspill{display:none!important}
+@media (prefers-reduced-motion:reduce){.board .wbucket{translate:none}.board .wspill{display:none!important}}
 @media (prefers-reduced-motion:reduce){.pt-hotaru>b{opacity:.85}}
 /* 人が書いた文字が入る所は、本文の字（JIS 第1水準まで入れた 500 の太さ）を使う。太字は端末が太らせる */
 .wtext,.qbtn,.lv,.csub,.trow .ts,.trow .tw,.obox,.rec .rt,.toast,.opt,.tpanel,.tprop,.rto,.vname,.tbar-who,.chip .fn,.err,.status{font-family:var(--dyn)}
@@ -181,3 +185,19 @@ button.stuck-chip>span{display:inline-flex;align-items:center;height:26px;paddin
 .stk-bw b{font-family:var(--hand);font-weight:400;font-size:24px;line-height:1.15;color:var(--ink);overflow-wrap:anywhere}
 .stk-ball.mine .stk-bw b{color:var(--red-t)}
 .stk-meter{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#c2410c;color:#fff;font-size:14px;font-weight:900;white-space:nowrap}
+/* v16.33（オーナー「文字切れなんとかしておくれ　デザイン変えたりしてもいいから　全体的に」、ほかの指定に負けないよう最後に置く）：1行で「…」にしていた所は、2行まで折り返して全部見せる。
+   それでも入らない長さの時だけ、2行目の終わりで「…」。「あなた待ち」などの小さな札は折らず、縮めない */
+.h-sub,.csub,.wtext span:not(.ytag):not(.ltag),.slip .st,.slip .ss>span:last-child{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:clip}
+.wtext b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}   /* 1 行目（札＋だれから）は折り返すだけ。札が中にあるので行数では切らない */
+.wrow .wtext span.ytag,.ytag{flex:none;overflow:visible;text-overflow:clip;white-space:nowrap}
+.slip .ss{white-space:normal}
+/* v16.36（ポートフォリオ係の撮影で）：PC 幅でスレッドを開いた時の題名の札も、2行まで折り返す（スレッドの題名だけ。「雑談」「スレッド」などの短い見出しは今までどおり。キーボードが出ている時・縮めた時は今までどおり1行） */
+.ct h1.dyn{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:clip}
+.kbopen .ct h1.dyn,.room.compact .ct h1.dyn{-webkit-line-clamp:1;overflow-wrap:normal;word-break:break-all}
+/* v16.36：対応待ちの行の「あなた待ち」は、行の枠（折り返しの所）で外へ広がる輪が切れて、右に赤い括弧のように見えた。行の中では札の内側で光らせる */
+.wtext .ytag::after{animation-name:pingIn}
+@keyframes pingIn{0%{box-shadow:inset 0 0 0 2px rgba(255,255,255,.8);opacity:.9}70%,100%{box-shadow:inset 0 0 0 8px rgba(255,255,255,0);opacity:0}}
+.slip .ss>.av,.slip .ss>.stk{flex:none}
+.slip .st{-webkit-line-clamp:3}   /* 札の題名は 3 行まで（題名は 80 文字まで書けるので、3 行に入らない時だけ「…」） */
+/* v16.34：夜の「別の方法で済んだ」 */
+:root[data-time="night"] .wdone.wsettle{color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}

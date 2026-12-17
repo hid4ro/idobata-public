@@ -75,6 +75,35 @@ function bucketDip(on) {
   if (on) { if (motionOk()) bucketEl.classList.add('dip'); }
   else if (!motionOk()) bucketEl.classList.remove('dip');
 }
+// v16.36（sub3800・#1844）：井戸の桶。前に開いた後の新着（自分の投稿は数えない）で桶が下がる（0／1〜4／5〜9／10 以上の4段）。
+// 開いた部屋の分は、その端末の「見た」（seen）とサーバーの既読の大きい方で数えないので、開くと 1 秒で引き上がる。
+// 自分宛てが1件でもあれば水がこぼれる。「動きを減らす」の時は桶を動かさず、数字だけ
+var BUCKET_DEPTH = [0, 7, 14, 21];
+function bucketCount() {
+  var b = S.bucket, n = 0, me = false, oldest = null;
+  if (!b || !b.items) return null;
+  b.items.forEach(function (it) {
+    var id = it[0], room = it[1];
+    if (oldest === null || id < oldest.id) oldest = { id: id, open: false };
+    var mark = Math.max((b.marks || {})[room] || 0, seen[room] || 0, seen.all || 0);
+    if (id <= mark) return;
+    n++; if (it[2]) me = true;
+    if (oldest.id === id) oldest.open = true;
+  });
+  return { n: n, me: me, plus: !!(b.more && oldest && oldest.open) };
+}
+function renderBucket() {
+  var c = bucketCount(), el = $('wcount'), board = bucketEl.closest('.board');
+  var n = c ? c.n : 0, lv = !n ? 0 : n < 5 ? 1 : n < 10 ? 2 : 3;
+  board.dataset.bucket = String(lv);
+  board.classList.toggle('spill', !!(c && n && c.me));
+  bucketEl.style.setProperty('--wd', BUCKET_DEPTH[lv] + 'px');
+  el.hidden = !n;
+  if (!n) { el.innerHTML = ''; el.removeAttribute('title'); return; }
+  var num = n + (c.plus ? '+' : '');
+  el.innerHTML = '<span class="sr">前に開いた後の</span>新着<b>' + num + '</b><span class="sr">件</span>' + (c.me ? '<i class="wme">あなた宛て</i>' : '');
+  el.title = '前に開いた後の新着 ' + num + ' 件' + (c.me ? '（あなた宛てあり）' : '');
+}
 bucketEl.addEventListener('animationiteration', function (e) { if (e.target === bucketEl && !loading) bucketEl.classList.remove('dip'); });
 // 引っぱって更新（スマホのホーム、いちばん上で下へ引く）：つるべの桶が下りてきて、離すと読み直す
 var homeEl = $('home'), pullEl = $('pull'), pullY0 = null, pullD = 0, PULL_AT = 64;

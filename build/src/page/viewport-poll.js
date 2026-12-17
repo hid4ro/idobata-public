@@ -37,11 +37,12 @@ setInterval(function () {
   if (document.hidden || !S.viewer) return;
   fetch('/api/latest').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (!d) return;
-    if (latestSeen.id && (d.latest_id !== latestSeen.id || d.threads_updated_at !== latestSeen.t)) load();
-    latestSeen.id = d.latest_id; latestSeen.t = d.threads_updated_at;
+    var changed = latestSeen.id && (d.latest_id !== latestSeen.id || d.threads_updated_at !== latestSeen.t);
+    latestSeen.id = d.latest_id; latestSeen.t = d.threads_updated_at;   // v16.36：先に覚えてから読み直す（桶はこの番号が変わった時だけ読む）
+    if (changed) load();
   }).catch(function () {});
 }, 30000);
-document.addEventListener('visibilitychange', function () { if (!document.hidden && S.viewer) load(); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden && S.viewer) { S.bucketSig = null; load(); } });   // v16.36：裏から戻った時は桶も1回読み直す
 // 1分ごとに、経った時間（何分待ち・何分止まり）と空の時間帯を描き直す
 setInterval(function () {
   applyTime(true);

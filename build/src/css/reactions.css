@@ -85,6 +85,8 @@
 /* v12：済みにする・返事いらない（てつだい役の #679・#680） */
 .wdone{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 12px;border-radius:999px;background:var(--button-surface);color:#22573a;font-size:13px;font-weight:900;box-shadow:inset 0 0 0 2px #2e6b45;white-space:nowrap}
 .wdone[aria-busy="true"]{opacity:.6}
+/* v16.34「別の方法で済んだ」：済みにする（緑）と見分けるため、落ち着いた茶色 */
+.wdone.wsettle{color:#5c4d42;box-shadow:inset 0 0 0 2px #8a7a6c}
 .mf .wdone{margin-left:0}
 .wlist li.hasdone{display:flex;gap:6px;align-items:stretch}
 .wlist li.hasdone .wrow{flex:1;min-width:0}
@@ -105,3 +107,13 @@
 /* 井戸を 5 回押すと、桶が綱のまわりで くるっと 2 回まわる（横の向きだけ。付け根より上へは行かない） */
 @keyframes bucketLoop{0%{transform:scaleX(1)}25%{transform:scaleX(-1)}50%{transform:scaleX(1)}75%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
 
+/* v16.35（#1818）：押した → 反映中… → 反映したよ。色だけにしないで文字も変える */
+[data-sync="on"]{opacity:1;cursor:progress}
+[data-sync="on"] .sync-dot{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:currentColor;animation:syncPulse .9s ease-in-out infinite alternate}
+[data-sync="done"]{color:#22573a;box-shadow:inset 0 0 0 2px #2e6b45}
+.rxst{font-size:12px;font-weight:800;color:var(--ink2);align-self:center}
+.rxst.on .sync-dot{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:currentColor;animation:syncPulse .9s ease-in-out infinite alternate}
+.rxst.done{color:#22573a}
+@keyframes syncPulse{from{opacity:.25}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){[data-sync="on"] .sync-dot,.rxst.on .sync-dot{animation:none}}
+:root[data-time="night"] [data-sync="done"],:root[data-time="night"] .rxst.done{color:var(--ok)}

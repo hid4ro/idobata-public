@@ -12,7 +12,7 @@ const read={room:'thread:1',last_post_id:1}
 const react={post_id:1,kind:'done'}
 const payload={
   '/api/posts':post,'/api/threads':{title:'追加室'},'/api/threads/{id}':{title:'変更'},
-  '/api/threads/{id}/assign':{action:'accept'},'/api/read':read,'/api/react':react,
+  '/api/threads/{id}/assign':{action:'accept'},'/api/read':read,'/api/react':react,'/api/waits/settle':{post_id:1,note:'別の方法で済んだ'},
   '/api/later':{post_id:1,until:'2026-12-14T03:00:00Z'},'/api/duty':{members:['tetsudai']},
   '/api/notify/subscribe':{endpoint:origin+'/push',keys:{p256dh:'x'.repeat(32),auth:'a'.repeat(16)}},
   '/api/notify/unsubscribe':{id:1},'/api/notify/prefs':{reactions:true},

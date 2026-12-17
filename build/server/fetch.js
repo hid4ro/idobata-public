@@ -53,6 +53,7 @@ const handler = {
       if (path === "/api/files" && method === "POST") return json({ ok: true, file: await uploadFile(request, env, identity) }, 201);
       if (path === "/api/outbox" && method === "GET") return json({ ok: true, ...(await outboxView(env)) });
       if (path === "/api/waits" && method === "GET") return json({ ok: true, viewer: identity.keyId, ...(await listWaits(env)) });
+      if (path === "/api/waits/settle" && method === "POST") return json({ ok: true, ...(await settleWait(env, identity, await readBody(request), ctx)) });   // v16.34 別の方法で済んだ（記録の投稿は通知しない）
       if (path === "/api/outbox/drain" && method === "POST") {
         await drainOutbox(env, ctx, null);
         return json({ ok: true, ...(await outboxView(env)) });
@@ -85,6 +86,7 @@ const handler = {
         return json({ ok: true, thread: await assignThread(env, identity, Number(m[1]), await readBody(request), ctx) });
       }
       // reads-duty v1
+      if (path === "/api/bucket" && method === "GET") return json({ ok: true, ...(await bucketView(env, identity)) });   // v16.36: 井戸の桶
       if (path === "/api/read" && method === "POST") return json({ ok: true, ...(await markRead(env, identity, roomBody)) });
       if (path === "/api/later" && method === "POST") return json({ ok: true, ...(await setLater(env, identity, await readBody(request))) });
       m = path.match(/^\/api\/later\/(\d+)$/);

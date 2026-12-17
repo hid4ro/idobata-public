@@ -89,7 +89,7 @@ function lastSpeakerArt() {
   if (feedKey() !== 'lobby') return null;
   for (var i = S.posts.length - 1; i >= 0; i--) {
     var p = S.posts[i];
-    if (p.kind === 'assign' || p.kind === 'status') continue;
+    if (p.kind === 'assign' || p.kind === 'status' || p.kind === 'settle') continue;
     var m = since(p.created_at);
     if (m == null || m > 3) return null;
     var a = pal(p.author_id).art;

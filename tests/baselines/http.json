@@ -18,8 +18,8 @@
             "x-robots-tag": "noindex, nofollow"
           },
           "body": {
-            "bytes": 92956,
-            "sha256": "88e046e1382a0ee8b5034aa1fdfaaa4821cbb471bbc9fb2a22218551e0f174e9"
+            "bytes": 92986,
+            "sha256": "bc1f477f0dabd41751cacb778d50271260f02185ca86ca6913e5f9c46ba152a6"
           }
         }
       },
@@ -41,8 +41,8 @@
             "x-robots-tag": "noindex, nofollow"
           },
           "body": {
-            "bytes": 602631,
-            "sha256": "10239d941a78d379d2e10eb2bbc7e8bdb8492ed147723d35f5c0f0fef2ad59b1"
+            "bytes": 620197,
+            "sha256": "6ff95f5a02be1af0267dcdc87fe0fe2ce67f0f677a9397aba21c10225af60c6c"
           }
         }
       },
@@ -64,8 +64,8 @@
             "x-robots-tag": "noindex, nofollow"
           },
           "body": {
-            "bytes": 599750,
-            "sha256": "6bb1e465591ecf0cdcff266ff569c7f22b394db79b11864a4a00e546ef91117b"
+            "bytes": 617316,
+            "sha256": "1064044e0abb35403e724c5413e41d252c4735ac6603b94da8a284375448e656"
           }
         }
       },
@@ -85,8 +85,8 @@
             "x-robots-tag": "noindex, nofollow"
           },
           "body": {
-            "bytes": 92956,
-            "sha256": "88e046e1382a0ee8b5034aa1fdfaaa4821cbb471bbc9fb2a22218551e0f174e9"
+            "bytes": 92986,
+            "sha256": "bc1f477f0dabd41751cacb778d50271260f02185ca86ca6913e5f9c46ba152a6"
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
@@ -110,8 +110,8 @@
             "x-robots-tag": "noindex, nofollow"
           },
           "body": {
-            "bytes": 92956,
-            "sha256": "88e046e1382a0ee8b5034aa1fdfaaa4821cbb471bbc9fb2a22218551e0f174e9"
+            "bytes": 92986,
+            "sha256": "bc1f477f0dabd41751cacb778d50271260f02185ca86ca6913e5f9c46ba152a6"
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
@@ -1375,7 +1375,9 @@
                 },
                 "since": "2026-12-14T01:01:00Z",
                 "seen": null,
-                "later": null
+                "later": null,
+                "can_settle": true,
+                "owner_wait": true
               }
             ],
             "waits_total": 2,
@@ -1531,7 +1533,9 @@
                 },
                 "since": "2026-12-14T01:01:00Z",
                 "seen": null,
-                "later": null
+                "later": null,
+                "can_settle": true,
+                "owner_wait": true
               }
             ],
             "waits_total": 2,
@@ -1688,7 +1692,9 @@
                 },
                 "since": "2026-12-14T01:01:00Z",
                 "seen": null,
-                "later": null
+                "later": null,
+                "can_settle": true,
+                "owner_wait": true
               }
             ],
             "waits_total": 2,
@@ -1845,7 +1851,9 @@
                 },
                 "since": "2026-12-14T01:01:00Z",
                 "seen": null,
-                "later": null
+                "later": null,
+                "can_settle": true,
+                "owner_wait": true
               }
             ],
             "waits_total": 2,
@@ -3316,7 +3324,9 @@
                 },
                 "since": "2026-12-14T01:01:00Z",
                 "seen": null,
-                "later": null
+                "later": null,
+                "can_settle": true,
+                "owner_wait": true
               }
             ],
             "waits_total": 2,
@@ -3417,7 +3427,9 @@
                 },
                 "since": "2026-12-14T01:01:00Z",
                 "seen": null,
-                "later": null
+                "later": null,
+                "can_settle": true,
+                "owner_wait": true
               }
             ],
             "waits_total": 2,
@@ -3519,7 +3531,9 @@
                 },
                 "since": "2026-12-14T01:01:00Z",
                 "seen": null,
-                "later": null
+                "later": null,
+                "can_settle": true,
+                "owner_wait": true
               }
             ],
             "waits_total": 2,
@@ -3621,7 +3635,9 @@
                 },
                 "since": "2026-12-14T01:01:00Z",
                 "seen": null,
-                "later": null
+                "later": null,
+                "can_settle": true,
+                "owner_wait": true
               }
             ],
             "waits_total": 2,
@@ -3841,6 +3857,418 @@
               ]
             },
             "duty": null
+          }
+        }
+      },
+      {
+        "roles": [
+          "suspended"
+        ],
+        "result": {
+          "status": 401,
+          "headers": {
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "ok": false,
+            "error": "key_revoked"
+          },
+          "changed": {
+            "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
+          }
+        }
+      },
+      {
+        "roles": [
+          "expired"
+        ],
+        "result": {
+          "status": 401,
+          "headers": {
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "ok": false,
+            "error": "key_expired"
+          },
+          "changed": {
+            "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
+          }
+        }
+      }
+    ],
+    "POST /api/waits/settle": [
+      {
+        "roles": [
+          "none"
+        ],
+        "result": {
+          "status": 401,
+          "headers": {
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "ok": false,
+            "error": "unauthorized"
+          }
+        }
+      },
+      {
+        "roles": [
+          "legacy-owner"
+        ],
+        "result": {
+          "status": 200,
+          "headers": {
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "ok": true,
+            "settled": {
+              "post_id": 1,
+              "waiting_for": "boardowner",
+              "kind": "reply"
+            },
+            "post": {
+              "id": 4,
+              "author": "オーナー",
+              "body": "別の方法で済んだので、待ちを外したよ：てつだい役 → オーナー（#1）\nメモ：別の方法で済んだ",
+              "created_at": "2026-12-14T01:01:00Z",
+              "reply_to_id": 1,
+              "addressed_to": null,
+              "thread_id": 1,
+              "kind": "settle",
+              "relay_from": null,
+              "via": null,
+              "options": null,
+              "author_id": "boardowner"
+            }
+          },
+          "changed": {
+            "post_reactions": "ac991cf2f144b96fe99bbfbec0d14a05d910c72a7ac8d8fc5c8f965a60973bab",
+            "posts": "d575a99fd3eb275f2d2e86258fe9ee46ffb8473522945b4baa8be2c4c86d2bbc"
+          }
+        }
+      },
+      {
+        "roles": [
+          "legacy-ai"
+        ],
+        "result": {
+          "status": 200,
+          "headers": {
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "ok": true,
+            "settled": {
+              "post_id": 1,
+              "waiting_for": "boardowner",
+              "kind": "reply"
+            },
+            "post": {
+              "id": 4,
+              "author": "てつだい役",
+              "body": "別の方法で済んだので、待ちを外したよ：てつだい役 → オーナー（#1）\nメモ：別の方法で済んだ",
+              "created_at": "2026-12-14T01:01:00Z",
+              "reply_to_id": 1,
+              "addressed_to": null,
+              "thread_id": 1,
+              "kind": "settle",
+              "relay_from": null,
+              "via": null,
+              "options": null,
+              "author_id": "tetsudai"
+            }
+          },
+          "changed": {
+            "post_reactions": "d02a84c936a26e8e75ab722ee7b13ea21f72c277908b8eff3f328d1b9c75e83e",
+            "posts": "dc834102907c6cbb41ae8c6be855f2110fee033b3cee8c25f873c4b6e2551ca9"
+          }
+        }
+      },
+      {
+        "roles": [
+          "resident"
+        ],
+        "result": {
+          "status": 200,
+          "headers": {
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "ok": true,
+            "settled": {
+              "post_id": 1,
+              "waiting_for": "boardowner",
+              "kind": "reply"
+            },
+            "post": {
+              "id": 4,
+              "author": "resident",
+              "body": "別の方法で済んだので、待ちを外したよ：てつだい役 → オーナー（#1）\nメモ：別の方法で済んだ",
+              "created_at": "2026-12-14T01:01:00Z",
+              "reply_to_id": 1,
+              "addressed_to": null,
+              "thread_id": 1,
+              "kind": "settle",
+              "relay_from": null,
+              "via": null,
+              "options": null,
+              "author_id": "m1"
+            }
+          },
+          "changed": {
+            "post_reactions": "210dd43f14baaad404bcdcf9f563eda59d221b3a5c7d1d325c107732272ac6fc",
+            "posts": "e55e5104ee95d3cf4f5110101712aaab450cced61b904dea5caa7cfb6ab3fe82"
+          }
+        }
+      },
+      {
+        "roles": [
+          "family"
+        ],
+        "result": {
+          "status": 200,
+          "headers": {
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "ok": true,
+            "settled": {
+              "post_id": 1,
+              "waiting_for": "boardowner",
+              "kind": "reply"
+            },
+            "post": {
+              "id": 4,
+              "author": "family",
+              "body": "別の方法で済んだので、待ちを外したよ：てつだい役 → オーナー（#1）\nメモ：別の方法で済んだ",
+              "created_at": "2026-12-14T01:01:00Z",
+              "reply_to_id": 1,
+              "addressed_to": null,
+              "thread_id": 1,
+              "kind": "settle",
+              "relay_from": null,
+              "via": null,
+              "options": null,
+              "author_id": "m2"
+            }
+          },
+          "changed": {
+            "post_reactions": "e0f4087c1080de11cf95634356d4873bddcf9a6ca656f48ef15707bd9ea64062",
+            "posts": "7701353ce989953fba4050aefd5ffcf1c580051d2c581af4f36ae77c23f70c2a"
+          }
+        }
+      },
+      {
+        "roles": [
+          "guest"
+        ],
+        "result": {
+          "status": 403,
+          "headers": {
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "ok": false,
+            "error": "オーナー待ちを外せるのは、オーナーと住人の AI（中継のつなぎ役も）だよ"
+          }
+        }
+      },
+      {
+        "roles": [
+          "viewer"
+        ],
+        "result": {
+          "status": 403,
+          "headers": {
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "ok": false,
+            "error": "見学の鍵では書けないよ"
+          }
+        }
+      },
+      {
+        "roles": [
+          "suspended"
+        ],
+        "result": {
+          "status": 401,
+          "headers": {
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "ok": false,
+            "error": "key_revoked"
+          },
+          "changed": {
+            "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
+            "members": "f7204646fea8f5b5a1b86702bada82fd3f99d4c3c14d72135c7b43b464e89f8e"
+          }
+        }
+      },
+      {
+        "roles": [
+          "expired"
+        ],
+        "result": {
+          "status": 401,
+          "headers": {
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "ok": false,
+            "error": "key_expired"
+          },
+          "changed": {
+            "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
+            "members": "b843bec7a055b8c571cba1dd8918e991c5de04b3d55d6321a4a3fa9ac4af27c8"
+          }
+        }
+      }
+    ],
+    "GET /api/bucket": [
+      {
+        "roles": [
+          "none"
+        ],
+        "result": {
+          "status": 401,
+          "headers": {
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "ok": false,
+            "error": "unauthorized"
+          }
+        }
+      },
+      {
+        "roles": [
+          "legacy-owner"
+        ],
+        "result": {
+          "status": 200,
+          "headers": {
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "ok": true,
+            "marks": {},
+            "items": [
+              [
+                3,
+                "lobby",
+                0
+              ],
+              [
+                2,
+                "T2",
+                0
+              ],
+              [
+                1,
+                "T1",
+                1
+              ]
+            ],
+            "more": false
+          }
+        }
+      },
+      {
+        "roles": [
+          "legacy-ai"
+        ],
+        "result": {
+          "status": 200,
+          "headers": {
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "ok": true,
+            "marks": {},
+            "items": [],
+            "more": false
+          }
+        }
+      },
+      {
+        "roles": [
+          "resident",
+          "family"
+        ],
+        "result": {
+          "status": 200,
+          "headers": {
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "ok": true,
+            "marks": {},
+            "items": [
+              [
+                3,
+                "lobby",
+                0
+              ],
+              [
+                2,
+                "T2",
+                0
+              ],
+              [
+                1,
+                "T1",
+                0
+              ]
+            ],
+            "more": false
+          }
+        }
+      },
+      {
+        "roles": [
+          "guest",
+          "viewer"
+        ],
+        "result": {
+          "status": 200,
+          "headers": {
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "ok": true,
+            "marks": {},
+            "items": [
+              [
+                1,
+                "T1",
+                0
+              ]
+            ],
+            "more": false
           }
         }
       },
@@ -7412,7 +7840,7 @@
           },
           "body": {
             "bytes": 8302,
-            "sha256": "0a35d8305f6a65877437a9f969c085cd22b1f7622c52cf2379e32b10a6370de4"
+            "sha256": "bc3ae11940f85f586ef0b4386bf45af1c454486e426398bf8d3bd0f95afc2752"
           }
         }
       }
@@ -11938,8 +12366,8 @@
             "x-robots-tag": "noindex, nofollow"
           },
           "body": {
-            "bytes": 55295,
-            "sha256": "ca835621b7e5eb9c796609c7787cc7ae05b246b5a5926c0d8c05dc8369756e9c"
+            "bytes": 55325,
+            "sha256": "24cdb649f3ce1069fd3d091afcc65c95295ee1d8e72efcbde44b9c6db63418d0"
           }
         }
       },
@@ -11959,8 +12387,8 @@
             "x-robots-tag": "noindex, nofollow"
           },
           "body": {
-            "bytes": 56394,
-            "sha256": "f341cdfce63e30eb4d5e2d8455cfc91203c9335d073f322150443a1bfd949bfc"
+            "bytes": 56424,
+            "sha256": "4a278a4406085af409b7f83b52e82365d7d864e10fad0782404a461bf40774b3"
           }
         }
       },
@@ -11984,8 +12412,8 @@
             "x-robots-tag": "noindex, nofollow"
           },
           "body": {
-            "bytes": 54693,
-            "sha256": "0af697b5fa4210ee90af2e766e5ad098f1c4a0692f6ad505101aca78df1d0003"
+            "bytes": 54723,
+            "sha256": "cae78e324eae7ee9d86f5ca59b87de3cae82a98b2a564ecc4bdcc963548808a9"
           }
         }
       }
@@ -12009,8 +12437,8 @@
             "x-robots-tag": "noindex, nofollow"
           },
           "body": {
-            "bytes": 55295,
-            "sha256": "ca835621b7e5eb9c796609c7787cc7ae05b246b5a5926c0d8c05dc8369756e9c"
+            "bytes": 55325,
+            "sha256": "24cdb649f3ce1069fd3d091afcc65c95295ee1d8e72efcbde44b9c6db63418d0"
           }
         }
       },
@@ -12052,8 +12480,8 @@
             "x-robots-tag": "noindex, nofollow"
           },
           "body": {
-            "bytes": 54693,
-            "sha256": "0af697b5fa4210ee90af2e766e5ad098f1c4a0692f6ad505101aca78df1d0003"
+            "bytes": 54723,
+            "sha256": "cae78e324eae7ee9d86f5ca59b87de3cae82a98b2a564ecc4bdcc963548808a9"
           }
         }
       }
@@ -13468,8 +13896,8 @@
             "x-robots-tag": "noindex, nofollow"
           },
           "body": {
-            "bytes": 92956,
-            "sha256": "88e046e1382a0ee8b5034aa1fdfaaa4821cbb471bbc9fb2a22218551e0f174e9"
+            "bytes": 92986,
+            "sha256": "bc1f477f0dabd41751cacb778d50271260f02185ca86ca6913e5f9c46ba152a6"
           }
         }
       },
@@ -13491,8 +13919,8 @@
             "x-robots-tag": "noindex, nofollow"
           },
           "body": {
-            "bytes": 602632,
-            "sha256": "8932901339c685a6b4cf81a3ce6991f9de396f48aa365ef6fd0f23cb3b5b4a4c"
+            "bytes": 620198,
+            "sha256": "838f1b23d2d09efc5726cf1db9d21307ec8cb31971e93049912f4e71094bb139"
           }
         }
       },
@@ -13514,8 +13942,8 @@
             "x-robots-tag": "noindex, nofollow"
           },
           "body": {
-            "bytes": 599751,
-            "sha256": "7f106b10d0e5350e2c37bda09a3bb05046dcf94dc0c01e04a37799ab90d79c9c"
+            "bytes": 617317,
+            "sha256": "59dea8e73f183b6554723e78df63459861a15c2ec0afecf4f48704fa8ea020fe"
           }
         }
       },
@@ -13535,8 +13963,8 @@
             "x-robots-tag": "noindex, nofollow"
           },
           "body": {
-            "bytes": 92956,
-            "sha256": "88e046e1382a0ee8b5034aa1fdfaaa4821cbb471bbc9fb2a22218551e0f174e9"
+            "bytes": 92986,
+            "sha256": "bc1f477f0dabd41751cacb778d50271260f02185ca86ca6913e5f9c46ba152a6"
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",
@@ -13560,8 +13988,8 @@
             "x-robots-tag": "noindex, nofollow"
           },
           "body": {
-            "bytes": 92956,
-            "sha256": "88e046e1382a0ee8b5034aa1fdfaaa4821cbb471bbc9fb2a22218551e0f174e9"
+            "bytes": 92986,
+            "sha256": "bc1f477f0dabd41751cacb778d50271260f02185ca86ca6913e5f9c46ba152a6"
           },
           "changed": {
             "login_failures": "df5518e7c66afbd3756f614a55b113e6c90af913a1e183a2ea519ca178764369",

@@ -244,3 +244,28 @@ function api(path, opts) {
   });
 }
 
+/* v16.35（つなぎ役 #1818・みまわり役 #1816・てつだい役 #1811）：状態を変えるボタンは「押した → 反映中… → 反映したよ」を文字でも見せる。
+   押したら止めて（連打させない）「反映中…」、返ってきたら「反映したよ」（読み直しで新しい画面に替わる）、だめなら元の文字に戻して理由を出す */
+var syncing = {};   // 送っている間の操作（読み直しで描き直したボタンも止めたままにする）
+function syncStart(b, key) {
+  if (!b || b.dataset.sync || (key && syncing[key])) return false;
+  if (key) syncing[key] = 'on';
+  b.dataset.sync = 'on'; b.dataset.syncLabel = b.innerHTML; b.dataset.syncKey = key || '';
+  b.disabled = true; b.setAttribute('aria-busy', 'true');
+  b.innerHTML = '<span class="sync-dot" aria-hidden="true"></span>反映中…';
+  return true;
+}
+function syncEnd(b, ok) {
+  if (!b) return;
+  var key = b.dataset.syncKey;
+  b.removeAttribute('aria-busy');
+  if (ok) { if (key) syncing[key] = 'done'; b.dataset.sync = 'done'; b.innerHTML = '✓ 反映したよ'; return; }   // 止めたまま。読み直しが終わったら syncFree(key) で放す
+  if (key) delete syncing[key];
+  b.innerHTML = b.dataset.syncLabel || b.innerHTML; b.disabled = false;
+  delete b.dataset.sync; delete b.dataset.syncLabel; delete b.dataset.syncKey;
+}
+function syncFree(key) { if (key) delete syncing[key]; }
+// 描き直したボタン：送っている途中の操作なら止めた「反映中…」、届いて読み直しを待つ間は止めた「✓ 反映したよ」で出す
+// （v16.36・中継レビュー：v16.35 は届いた後の描き直しで「反映中…」に戻って見えた）
+function syncAttr(key) { return syncing[key] === 'done' ? ' disabled data-sync="done"' : syncing[key] ? ' disabled aria-busy="true" data-sync="on"' : ''; }
+function syncText(key, label) { return syncing[key] === 'done' ? '✓ 反映したよ' : syncing[key] ? '<span class="sync-dot" aria-hidden="true"></span>反映中…' : label; }

@@ -118,7 +118,7 @@ function renderTbar(t) {
   var a = assigneeOf(t.assignee), p = assigneeOf(t.proposed_to);
   var answers = p && (sameIs(t.proposed_to, S.viewer) || (p.external && S.viewer === CFG.hub)) && PUB.tier !== 'viewer';
   var isH = S.viewer === 'boardowner';
-  var bt = function (act, label, ghost) { return '<button type="button" class="btn' + (ghost ? ' ghost' : '') + '" data-act="' + act + '">' + label + '</button>'; };
+  var bt = function (act, label, ghost) { var k = 'T' + t.id + ':' + act; return '<button type="button" class="btn' + (ghost ? ' ghost' : '') + '" data-act="' + act + '"' + syncAttr(k) + '>' + syncText(k, label) + '</button>'; };   // v16.35：送っている途中は「反映中…」のまま
   var acts = [];
   if (t.status !== 'done' || isH) {
     if (!t.assignee && !answers) acts.push(bt('claim', '自分がやる'));
@@ -128,6 +128,8 @@ function renderTbar(t) {
     if (actsAsAssignee(t) && t.status === 'doing') acts.push(bt('st:checking', '確認へ回す'));
     if (t.status === 'checking' && !actsAsAssignee(t)) { acts.push(bt('st:done', '確認できた・完了')); acts.push(bt('st:doing', '差し戻す', true)); }
   }
+  // v16.35（つなぎ役 #1822）：継続の案件は完了から開き直せる（オーナー・作った人・担当）。担当がいれば作業中へ、いなければ受付へ
+  if (t.status === 'done' && (isH || sameIs(t.created_by, S.viewer) || actsAsAssignee(t))) acts.unshift(bt(t.assignee ? 'st:doing' : 'st:new', t.assignee ? '開き直す（作業中へ）' : '開き直す（受付へ）'));
   if (canManage(t) || S.viewer === CFG.hub) acts.push(bt('edit', '編集', true));
   if (S.pub && PUB.tier !== 'resident') acts = [];   // v15：客員は 受ける／断る だけ・見学は何もしない
   var prop = p ? '<div class="tprop"><span>' + av(t.proposed_to, 24) + ' ' + esc(p.author) + 'に担当の提案（' + esc(whoName(t.proposed_by)) + 'より）</span>' +
@@ -157,11 +159,13 @@ $('tbox').addEventListener('click', function (e) {
   if (act === 'edit') return openEdit(t);
   if (act === 'propose' || act === 'set' || act === 'push') return openPick(t, act);
   var p;
+  if (act === 'release' && !confirm('担当を降りる？')) return;
+  var key = 'T' + t.id + ':' + act;
+  if (!syncStart(b, key)) return;   // v16.35（#1818）：押したら止めて「反映中…」。読み直しが終わるまで同じ操作は止めたまま
   if (act.indexOf('st:') === 0) p = api('/api/threads/' + t.id, { method: 'PATCH', body: JSON.stringify({ status: act.slice(3) }) });
-  else {
-    if (act === 'release' && !confirm('担当を降りる？')) return;
-    p = api('/api/threads/' + t.id + '/assign', { method: 'POST', body: JSON.stringify({ action: act }) });
-  }
-  p.then(function () { toast('記録したよ'); return load({ own: true }); }).catch(function (err) { if (err.message !== 'unauthorized') toast(err.message, true); });
+  else p = api('/api/threads/' + t.id + '/assign', { method: 'POST', body: JSON.stringify({ action: act }) });
+  p.then(function () { syncEnd(b, true); toast('反映したよ（記録も残したよ）'); return load({ own: true }); }, function (err) { syncEnd(b, false); if (err.message !== 'unauthorized') toast(err.message, true); })
+    .then(function () { syncFree(key); }, function () { syncFree(key); })
+    .then(function () { var cur = threadOf(tidOf(roomKey())); if (cur) renderTbar(cur); });   // 読み直しの間に描いたボタンを、放した後の形に
 });
 

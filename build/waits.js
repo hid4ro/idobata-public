@@ -16,7 +16,12 @@
 //      ・待たれている人が、その投稿に反応（どの種類でも。「✓済み」＝done も）を付けたら、その人の待ちは済む（a〜d の宛先・ask、e の当番）。
 //        同じ投稿の、ほかの人の待ちは残る。
 //      ・書いた人が「返事はいらない」（nowait。投稿の時の no_reply: true）にした投稿からは、a〜e の待ちを作らない。
+//   g) v16.34（オーナー #1765・つなぎ役 #1766）「別の方法で済んだ」：AIと直接話した等で済んだ待ち（a・d・e）を、メモ付きで外せる。
+//      反応の表に key_id＝外した人・kind＝"settled:<待たれていた人の鍵>"（当番の待ちは "settled:@duty"）の行を足す（表の形は変えない）。
+//      外した記録は kind="settle" の投稿（返事先＝その投稿・同じ場所・宛先なし）。この投稿は返事に数えない（ほかの待ちを消さない）。
+//      外せる人・道は settle.js（POST /api/waits/settle と MCP の settle_wait）。
 const WAIT_DAYS = 7;
+const SETTLED_PREFIX = "settled:", SETTLED_DUTY = "@duty", SETTLE_KIND = "settle";   // g) v16.34
 const WAIT_CAP = 40;
 
 function waitWho(keyId, fallbackName) {
@@ -48,15 +53,21 @@ async function waitReactions(env, recent) {
     if (/no such table/i.test(String(err && err.message))) return null;
     throw err;
   }
-  const by = new Map(), nowait = new Set();
+  const by = new Map(), nowait = new Set(), settled = new Map();
   for (const r of rows) {
     const post = posts ? posts.get(r.post_id) : r;
     if (!post) continue;
     if (r.kind === "nowait") { if (postKeyId(post.author, post.author_key) === r.key_id) nowait.add(r.post_id); continue; }
+    if (String(r.kind).startsWith(SETTLED_PREFIX)) {   // g) 別の方法で済んだ（外した人の反応には数えない）
+      if (!settled.has(r.post_id)) settled.set(r.post_id, new Set());
+      settled.get(r.post_id).add(String(r.kind).slice(SETTLED_PREFIX.length));
+      continue;
+    }
     if (!by.has(r.post_id)) by.set(r.post_id, new Set());
     by.get(r.post_id).add(r.key_id);
   }
-  return { nowait, reacted: (postId, keyId) => Boolean(keyId && by.has(postId) && by.get(postId).has(keyId)) };
+  return { nowait, reacted: (postId, keyId) => Boolean(keyId && by.has(postId) && by.get(postId).has(keyId)),
+    settled: (postId, keyId) => Boolean(keyId && settled.has(postId) && settled.get(postId).has(keyId)) };
 }
 
 // 既読・あとで・当番は印とは別に変わる。既読とあとでは毎回、コピーに付け直す。
@@ -136,6 +147,7 @@ async function buildWaits(env, duty, top) {
     const byKey = {};
     const same = sameAiOn();
     for (const q of later) {
+      if (q.kind === SETTLE_KIND) continue;   // g) 外した記録は返事に数えない
       const key = canon(postKeyId(q.author, q.author_key));   // v16.15: 同じAIの別の経路の返事も、その AI の返事
       if (key) (byKey[key] ||= []).push(q);
       // v16.15: まとめがある時だけ、中継の投稿を中継された先生（のまとめ先）の返事にも数える
@@ -162,6 +174,7 @@ async function buildWaits(env, duty, top) {
         if (k === waiterKey || (author && k === canon(author.keyId))) continue;
         if (answered(k, p)) continue;
         if (rx && sameAiKeys(k).some((x) => rx.reacted(p.id, x))) continue;   // f) 待たれている人（同じAIのどの経路でも）が反応した
+        if (rx && sameAiKeys(k).some((x) => rx.settled(p.id, x))) continue;   // g) 別の方法で済んだ
         const where = p.thread_id ? `・スレ『${waitTitle(p.t_title)}』` : "";
         const waitingFor = waitWho(k);
         items.push({
@@ -212,9 +225,9 @@ async function buildWaits(env, duty, top) {
     ).all()).results;
     const open = lobby.filter((p) => whoKey(p) !== dk && !(rx && rx.nowait.has(p.id)));   // f) 返事はいらない
     if (open.length) {
-      const after = contiguous ? recent.filter(q => q.thread_id == null && q.id > open[0].id) : (await env.DB.prepare(
-        "SELECT id, author, author_key, reply_to_id FROM @posts WHERE thread_id IS NULL AND id > ? AND id <= ? ORDER BY id LIMIT 5000"
-      ).bind(open[0].id, top).all()).results;
+      const after = (contiguous ? recent.filter(q => q.thread_id == null && q.id > open[0].id) : (await env.DB.prepare(
+        "SELECT id, author, author_key, reply_to_id, kind FROM @posts WHERE thread_id IS NULL AND id > ? AND id <= ? ORDER BY id LIMIT 5000"
+      ).bind(open[0].id, top).all()).results).filter((q) => q.kind !== SETTLE_KIND);   // g) 外した記録は返事に数えない
       // 人ごとに、雑談に書いた一番新しい番号。消える条件は「今日の当番」か「その投稿の日の当番」が、それより後に雑談に書いたこと。
       // （0時に当番が替わっても、前の当番が普通に書いて片付けた分は戻らない。その日の当番は今の並びで数え直す）
       const lastBy = {};
@@ -229,6 +242,7 @@ async function buildWaits(env, duty, top) {
         if ((lastBy[dk] || 0) > p.id || (dayDuty && (lastBy[dayDuty] || 0) > p.id)) continue;
         if ((repliers[p.id] || []).some((k) => k !== author)) continue;
         if (rx && (rx.reacted(p.id, dk) || (dayDuty && rx.reacted(p.id, dayDuty)))) continue;   // f) 当番が反応した
+        if (rx && rx.settled(p.id, SETTLED_DUTY)) continue;   // g) 別の方法で済んだ（当番が替わっても戻らない）
         const a = identityOf(p.author, p.author_key);
         items.push({
           kind: "duty", waiter: waitWho(postKeyId(p.author, p.author_key), a ? a.author : p.author), waiting_for: waitingFor,
@@ -293,7 +307,7 @@ async function listWaits(env, identity) {
   return {
     ...(identity?.member ? { my_waits: items.filter(w => sameAiEq(w.waiting_for.keyId, identity.keyId) || hubKeys.has(w.waiting_for.keyId))
       .map(({ kind, ref, place, since, waiting_for }) => ({ kind, ref, place, since, ...(hubKeys.has(waiting_for.keyId) ? { for: { keyId: waiting_for.keyId, name: hubKeys.get(waiting_for.keyId) } } : {}) })) } : {}),
-    waits: items.slice(0, WAIT_CAP), waits_total: items.length, waits_by_post: byPost,
+    waits: markSettle(identity, items.slice(0, WAIT_CAP), hubKeys), waits_total: items.length, waits_by_post: byPost,
     // 以前の改修#818：上部チップ用。40件の表示上限で切らず、オーナー待ちだけ全部返す
     [boardId === 1 ? "boardowner_waits" : "owner_waits"]: items.filter((w) => w.waiting_for.keyId === OWNER_KEY)
       .map((w) => ({ kind: w.kind, ref: w.ref, place: w.place, since: w.since })),

@@ -59,6 +59,25 @@
 .pull{position:absolute;left:50%;top:-58px;z-index:6;width:40px;height:58px;transform:translate(-50%,0);pointer-events:none;opacity:0;transition:transform .25s ease,opacity .2s ease}
 .pull.show{opacity:1;transition:none}
 .pull .rope{left:19px}
+/* v16.33（オーナー #1767）：桶が井戸へ下りる時（dip、26px）にロープが屋根の下から離れて切れて見えたので、ロープを上へ長くのばす。
+   上の分は .wclip（屋根の下から）で隠れるので、桶がどこまで下りても屋根からつながって、のび縮みして見える */
+.board .wbucket .rope{top:-44px;height:66px}
+/* v16.36（sub3800・#1844）：井戸の桶。前に開いた後の新着で桶が下がる（--wd：0／7／14／21px）。開くと 1 秒で引き上がる。
+   ゆれ（transform）とは別の translate で下げるので、ゆれ・読み込みの dip と重ねてよい。ロープは上へ 44px のびているので、21px 下がっても屋根からつながる */
+.board .wbucket{translate:0 var(--wd,0px);transition:translate 1s cubic-bezier(.3,.7,.3,1)}
+/* こぼれる水：自分宛てが1件でもある時だけ。井戸の手前のふち（絵の 178/260）から、しずくが3つ外へ */
+.board .wspill{position:absolute;right:6px;top:-66px;width:118px;aspect-ratio:290/260;z-index:1;pointer-events:none;display:none}
+.board.spill .wspill{display:block}
+.wspill i{position:absolute;top:58%;width:6px;height:8px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#5fb0dc;box-shadow:inset -1px -1px 0 rgba(0,0,0,.14),0 0 0 1px rgba(255,255,255,.6);opacity:0;animation:spill 2.4s cubic-bezier(.3,.5,.6,1) infinite}
+.wspill i:nth-child(1){left:36%;--sx:-18px}
+.wspill i:nth-child(2){left:47%;--sx:-4px;animation-delay:.8s}
+.wspill i:nth-child(3){left:56%;--sx:16px;animation-delay:1.6s}
+@keyframes spill{0%{opacity:0;transform:translate(0,0) scale(.5)}10%{opacity:1}35%{transform:translate(calc(var(--sx) * .5),-12px) scale(1)}80%{opacity:.9}100%{opacity:0;transform:translate(var(--sx),10px) scale(.9)}}
+/* 新着の数（数字はそのまま）。井戸の絵の左下、スレッドの板の上の空きに */
+.board .wcount{position:absolute;right:112px;top:-30px;z-index:1;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line2);color:var(--ink2);font-size:12px;line-height:18px;font-weight:700;white-space:nowrap;pointer-events:none;box-shadow:0 1px 2px rgba(60,40,20,.12)}
+.board .wcount b{font-size:14px;font-variant-numeric:tabular-nums}
+.board .wcount .wme{font-style:normal;font-size:11px;padding:0 6px;border-radius:999px;background:var(--red-bg);color:var(--red-t)}
+@media (min-width:1000px){.board .wspill{width:140px;right:14px;top:-74px}.board .wcount{right:140px;top:-34px}}
 .pull .bk{left:8px;transform-origin:50% 0;transition:transform .15s ease}
 .pull.ready .bk{transform:rotate(-8deg) scale(1.1)}
 .pull.busy .bk{animation:swing .6s ease-in-out infinite alternate}

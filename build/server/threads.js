@@ -4,7 +4,7 @@ const THREAD_SELECT =
   "SELECT t.*, " +
   "(SELECT MAX(id) FROM @posts p WHERE p.thread_id = t.id) AS last_post_id, " +
   "(SELECT MAX(created_at) FROM @posts p WHERE p.thread_id = t.id) AS last_post_at, " +
-  "(SELECT COUNT(*) FROM @posts p WHERE p.thread_id = t.id AND p.kind IS NOT 'assign' AND p.kind IS NOT 'status') AS post_count " +
+  "(SELECT COUNT(*) FROM @posts p WHERE p.thread_id = t.id AND p.kind IS NOT 'assign' AND p.kind IS NOT 'status' AND p.kind IS NOT 'settle') AS post_count " +
   "FROM @threads t";
 
 function minutesSince(iso) {
@@ -68,6 +68,21 @@ function cleanText(v, max, label) {
   return s || null;
 }
 
+// v16.33: 同じ掲示板に同じ題名のスレッドがあれば、後から来た方に「（2）」「（3）」…を付けて見分けられるようにする
+// （画面の番号 T◯ を v16.32 で消したため）。作る時と題名を変える時だけ、この掲示板の題名を読む（スレッドの数の行）。
+async function uniqueTitle(env, title, exceptId) {
+  const { results } = await env.DB.prepare("SELECT title FROM @threads WHERE id != ?").bind(exceptId || 0).all();
+  const used = new Set((results || []).map((r) => r.title));
+  if (!used.has(title)) return title;
+  for (let n = 2; ; n++) {
+    const tail = "（" + n + "）";
+    const cps = [...title];
+    while (cps.join("").length + tail.length > MAX_TITLE) cps.pop();   // 長さは cleanText と同じ数え方で 80 まで
+    const t = cps.join("") + tail;
+    if (!used.has(t)) return t;
+  }
+}
+
 async function createThread(env, identity, data, ctx) {
   const title = cleanText(data.title, MAX_TITLE, "題名");
   if (!title) fail(400, "題名が必要だよ");
@@ -83,7 +98,7 @@ async function createThread(env, identity, data, ctx) {
 
   const row = await env.DB.prepare(
     `INSERT INTO threads (@col title, status, board_ref, created_by, updated_by) VALUES (@val ?, 'new', ?, ?, ?) RETURNING id`
-  ).bind(title, boardRef, identity.keyId, identity.keyId).first();
+  ).bind(await uniqueTitle(env, title, 0), boardRef, identity.keyId, identity.keyId).first();
   await boardChanged(env, { latest_id: 0, threads_updated_at: isoNow() });
   const id = row.id;
 

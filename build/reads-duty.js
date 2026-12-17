@@ -13,6 +13,7 @@
 //
 // 足した道（どれもログインの cookie か x-board-key が要る。cookie で書く時は今までどおり x-board-ui: 1 も要る）:
 //   POST   /api/read            {room: "lobby"|"thread:<id>", last_post_id}  見た所を進める（戻さない）→ {room, last_post_id, at, advanced}
+//   GET    /api/bucket          井戸の桶（v16.36）→ {marks, items:[[id, room, to_me]], more}
 //   POST   /api/later           {post_id, until}  自分を待っている投稿を「あとで」に（until は今より後・7日以内）→ {post_id, key_id, until}
 //   DELETE /api/later/<post_id>  自分の「あとで」を外す → {post_id, key_id, removed}
 //   GET    /api/duty            雑談の当番 → {ready, scope, mode, members:[{keyId,name}], today:{keyId,name}|null, next_switch_at, updated_by, updated_at}
@@ -171,6 +172,41 @@ async function outboxReadMark(env, d, out) {
       `(SELECT MAX(id) AS m FROM @posts WHERE ${threadId ? "thread_id = ?" : "thread_id IS NULL"} AND (created_at <= ? OR id = ?)) ` +
       "WHERE m IS NOT NULL " + READ_UPSERT
   ).bind(...binds).run(), null);
+}
+
+// ── 井戸の桶（v16.36、sub3800・#1844）：前に開いた後の新着。自分の投稿と、担当・状態・済みの印の投稿は数えない ──
+// 新しい方から BUCKET_SCAN 件だけ読む（D1 の読みを1回 BUCKET_SCAN 行までに抑える）。数える所は画面（その端末で開いた印）と合わせて決める。
+// 返す形: {marks: {lobby|T<id>: 見た番号}, items: [[番号, "lobby"|"T<id>", 宛てなら1]], more: 読み切れていない古い新着があるかも}
+const BUCKET_SCAN = 120;
+const BUCKET_SKIP = new Set(["assign", "status", "settle"]);
+function bucketRoom(threadId) { return threadId ? "T" + threadId : "lobby"; }
+async function bucketView(env, identity) {
+  await sameAi(env);
+  const me = canon(identity.keyId);
+  const rows = await optional("bucket marks", async () => (await env.DB.prepare(
+    "SELECT room, last_post_id FROM @room_reads WHERE key_id = ?").bind(identity.keyId).all()).results, []);
+  const marks = {};
+  for (const r of rows) {
+    const t = /^thread:(\d+)$/.exec(r.room);
+    const k = r.room === "lobby" ? "lobby" : t ? "T" + t[1] : null;
+    if (k) marks[k] = Math.max(marks[k] || 0, r.last_post_id || 0);
+  }
+  const { results } = await env.DB.prepare(
+    `SELECT id, author, author_key, thread_id, kind, addressed_to FROM @posts ORDER BY id DESC LIMIT ${BUCKET_SCAN}`).all();
+  const items = [];
+  for (const p of results) {
+    if (BUCKET_SKIP.has(p.kind) || !canSeeRoom(identity, p.thread_id)) continue;
+    const room = bucketRoom(p.thread_id);
+    if (p.id <= (marks[room] || 0)) continue;
+    if (canon(postKeyId(p.author, p.author_key)) === me) continue;
+    const toMe = splitAddressed(p.addressed_to).some((n) => {
+      const i = identityOf(n, null);
+      const k = i ? i.keyId : isMemberKeyId(n) ? n : null;
+      return !!k && canon(k) === me;
+    });
+    items.push([p.id, room, toMe ? 1 : 0]);
+  }
+  return { marks, items, more: results.length === BUCKET_SCAN };
 }
 
 // ── あとで ──

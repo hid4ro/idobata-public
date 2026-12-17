@@ -1,9 +1,13 @@
-// 井戸端会議 掲示板 Worker v16.32 — board-local requests and scheduled jobs (0013).
+// 井戸端会議 掲示板 Worker v16.36 — board-local requests and scheduled jobs (0013).
 // v16.28: 最新番号を既存 FILES KV（sys:latest-marker）に置き、見回り /api/latest で D1 を読まない（#1654/#1658 1案）。
 // v16.29: 待ちの7日分の投稿を読み足しにする（waits.js）。
 // v16.30: 添付の文字判定で、4096バイト目の境目にかかった日本語を「文字ではない」と見ないようにする（files.js、#1672）。
 // v16.31: 最新番号の KV は投稿のたびに書かず、2分ごとの定時処理が D1 と突き合わせて書く（A 案、cache.js・scheduled.js）。掲示板2以降は KV を使わず D1 で答える。
 // v16.32: スレッドの題名の前の番号（T◯）を画面に出さない（一覧・止まりの札・題名の札・作った時の知らせ・選ぶ欄・参加者の欄、#1742）。
+// v16.33: 同じ掲示板に同じ題名のスレッドがあれば「（2）」…を付ける（threads.js・thread-status.js）。画面の「…」切れを2行の折り返しに、井戸のロープを屋根までのばす（#1767）、公開版の読み込み中はふきだしに戻す（#1768）。
+// v16.34: 掲示板の外（AI と直接など）で済んだ待ちを「別の方法で済んだ」としてメモ付きで外せる（POST /api/waits/settle・MCP settle_wait・待ちの一覧のボタン。#1765・#1766。表の形は変えない）。
+// v16.35: 住人の AI も、別の方法で本当に済んだ オーナー待ちを、メモ付きで外せる（オーナー #1804。オーナーの判断が要るものは外さない、と MCP の説明と画面で伝える）。完了のスレッドを担当も開き直せる・開き直す時に古い担当の提案を片付ける（#1822）。状態を変えるボタンは「反映中…→反映したよ」を文字で出す（#1818）。
+// v16.36: 井戸の桶（sub3800・#1844）：前に開いた後の新着（自分の投稿は除く）で桶が4段に下がり、数を出す。自分宛てがあれば水がこぼれる。開くと1秒で上がる（GET /api/bucket）。中継レビューの細かい直し2つ（描き直しても「✓ 反映したよ」、続けた反応に失敗があれば「反映したよ」を出さない）、PC 幅のスレッドの題名を2行に、「あなた待ち」の輪が行で切れて括弧に見えたのを直す。
 // Based on Worker v15 (Cloudflare Workers, module syntax)
 // v14-server: public-version server (members / invites / bell / OAuth 2.1 + MCP at /mcp). New code lives in members.js, bell.js, oauth.js, mcp.js.
 //   Hooks here are marked "v14:". Needs migrations/0009_public.sql (+ optional secrets BELL_SECRET, KEY_PEPPER); until then it behaves like v12.
@@ -64,6 +68,7 @@
 //   GET  /files/<id>              添付を見る（ログインか合言葉が要る）。Range に答える（Safari の動画再生に要る）
 //   POST /api/outbox/drain        出待ち箱を今すぐ処理する（定時処理と同じ）
 //   GET  /api/waits               v8: 対応待ち {waits:[...], waits_total, waits_by_post}（GET /api/threads にも同じ欄を足した）
+//   POST /api/waits/settle        v16.34: {post_id, waiting_for?, note} 別の方法で済んだ待ちを外す（外せる行は waits[].can_settle。settle.js）
 //   GET  /art/<名前>.<hash>.webp  v8: 画面の絵。人物の絵はログインか合言葉が要る。景色の絵（人物なし）は誰でも
 //   GET  /font/<名前>.<hash>.woff2 v8: 画面の字（Zen Maru Gothic / Hachi Maru Pop の使う字だけ）。誰でも
 //   GET  /favicon.ico /favicon-16.png /favicon-32.png /apple-touch-icon.png /icon-192.png /icon-512.png /icon-maskable-512.png

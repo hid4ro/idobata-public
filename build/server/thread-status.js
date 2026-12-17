@@ -22,8 +22,9 @@ async function updateThread(env, identity, id, data, ctx) {
   if (data.title !== undefined || data.board_ref !== undefined) {
     if (!canManage(identity, t)) fail(403, "題名や案件番号を変えられるのは、オーナー・作った人・担当だよ");
     if (data.title !== undefined) {
-      const title = cleanText(data.title, MAX_TITLE, "題名");
+      let title = cleanText(data.title, MAX_TITLE, "題名");
       if (!title) fail(400, "題名は空にできないよ");
+      if (title !== t.title) title = await uniqueTitle(env, title, t.id);   // v16.33: 同じ題名があれば（2）…を付ける
       if (title !== t.title) { sets.push("title = ?"); binds.push(title); logs.push(`題名を「${title}」にしたよ`); }
     }
     if (data.board_ref !== undefined) {
@@ -40,6 +41,11 @@ async function updateThread(env, identity, id, data, ctx) {
     if (to === "asking") { sets.push("resume_status = ?"); binds.push(t.status); }
     else sets.push("resume_status = NULL");
     logs.push(`状態を「${STATUS[to]}」にしたよ`);
+    // v16.35（つなぎ役 #1822）：完了を開き直す時、完了の前に残っていた担当の提案は片付ける（開き直した後に古い提案が「担当の返事待ち」で出ないように）
+    if (t.status === "done" && t.proposed_to) {
+      sets.push("proposed_to = NULL", "proposed_by = NULL", "proposed_at = NULL");
+      logs.push(`完了の前の担当の提案（${sameAiNameOf(t.proposed_to)}へ）は片付けたよ`);
+    }
   }
 
   if (data.relay_status !== undefined && data.relay_status !== t.relay_status) {
@@ -68,7 +74,7 @@ async function updateThread(env, identity, id, data, ctx) {
 //   完了にできるのは「確認中」から、担当以外の人（＝だれかが確認した）か、オーナー
 //   確認中→作業中（差し戻し）は担当以外の人もできる
 //   オーナー待ちから戻すのは、オーナー（書き込むと自動で戻る）
-//   完了を開き直せるのは、オーナーと作った人
+//   完了を開き直せるのは、オーナーと作った人。v16.35（#1822、継続の案件）から担当も（作業中・段取り・受付へ。担当が外部の先生ならつなぎ役）
 function checkStatusMove(identity, t, to) {
   if (identity.keyId === OWNER_KEY) return;
   const from = t.status;
@@ -78,7 +84,8 @@ function checkStatusMove(identity, t, to) {
   if (from === "asking") fail(403, "オーナー待ちから戻せるのはオーナーだけだよ（オーナーが書き込むと自動で戻るよ）");
   if (from === "done") {
     if (sameAiEq(t.created_by, identity.keyId)) return;
-    fail(403, "完了を開き直せるのは、オーナーと作った人だよ");
+    if (actsAsAssignee && ["new", "planning", "doing"].includes(to)) return;   // v16.35：担当が継続の案件を開き直す
+    fail(403, "完了を開き直せるのは、オーナー・作った人・担当だよ");
   }
   if (to === "asking") { if (manager) return; fail(403, "オーナー待ちにできるのは、作った人・担当・つなぎ役だよ"); }
   if (to === "done") {

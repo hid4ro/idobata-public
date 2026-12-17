@@ -9,8 +9,12 @@ function load(o) {
   var wantMe = !S.viewer || Date.now() - iconsAt > 60000;   // v12：顔のアイコン（はじめと、1 分より古い時だけ /api/me を一緒に読む）
   // v16.13（#1313）：古い投稿へ飛ぶ時は、その投稿から後ろをまとめて読む（いつもは新しい 100 件）。同じ部屋にいる間は読み直しても保つ
   var deep = S.deep && S.deep.key === key ? S.deep.from : 0;
+  // v16.36（中継レビュー）：桶は、掲示板が変わった時（見回りの /api/latest の番号か更新時刻が変わった時）と、はじめだけ読む。
+  // 部屋を移るだけの読み直しでは読まない（開いた分は端末の seen で減らす）。見回りの前（番号 0）はいつも読む
+  var bucketSig = latestSeen.id ? latestSeen.id + '|' + latestSeen.t : 'x' + Date.now();
   return Promise.all([api('/api/threads'), api('/api/posts?thread=' + q + (deep ? '&since=' + (deep - 1) + '&limit=300' : '')), wantMe ? api('/api/me').catch(function () { return null; }) : null,
-    wantMe && S.viewer ? pubPeople().catch(function () { return null; }) : null]).then(function (res) {
+    wantMe && S.viewer ? pubPeople().catch(function () { return null; }) : null,
+    bucketSig !== S.bucketSig ? api('/api/bucket').catch(function () { return null; }) : null]).then(function (res) {   // v16.36：井戸の桶（読めない時は前の数のまま）
     var tl = res[0], pl = res[1];
     // A different tab may have replaced the session while this page was open.
     if ((S.viewer && S.viewer !== pl.viewer) || (PUB.me && PUB.me.viewer !== pl.viewer) || tl.viewer !== pl.viewer) {
@@ -24,6 +28,7 @@ function load(o) {
     })) pubRefreshPeople().then(function () { render(); });
     S.viewer = pl.viewer || tl.viewer || null;
     if (first) navStart();   // v16.21：はじめの画面を履歴の1つ分に
+    if (res[4]) { S.bucket = res[4]; S.bucketSig = bucketSig; }
     S.threads = tl.threads || []; S.lobbyLast = tl.lobby_last_id || 0; S.sameAi = tl.same_ai || null;   // v16.15
     var sameSig = JSON.stringify(S.sameAi); if (sameSig !== S.sameSig) { S.sameSig = sameSig; if (!$('app').hidden) buildAddressees(); }   // v16.20：宛先の同じAIを1人に
     S.waits = tl.waits === undefined ? [] : tl.waits; S.waitsTotal = tl.waits_total || 0; S.waitsByPost = tl.waits_by_post || {}; S.myWaits = tl.my_waits || null; S.boardownerWaits = tl.boardowner_waits || null;

@@ -101,7 +101,7 @@ function waitTags(p) {
 function myWait(id) { return S.rdReady ? (S.waitsByPost && S.waitsByPost[id] || []).filter(function (w) { return sameIs(w.keyId, S.viewer); })[0] || null : null; }
 function msgHtml(p, prevTop) {
   var inThread = !!tidOf(feedKey());
-  if (p.kind === 'assign' || p.kind === 'status') {
+  if (p.kind === 'assign' || p.kind === 'status' || p.kind === 'settle') {   // v16.34: 「別の方法で済んだ」の記録も同じ細い行
     var pc = pal(p.author_id);
     return '<div class="rec" id="m' + p.id + '" style="--c:' + pc.c + '" role="note" aria-label="記録 ' + esc(p.author) + '">' + av(p.author_id, 22, p.author) + '<span class="rt"><b>' + esc(p.author) + '</b> ' + esc(p.body) + '</span><time datetime="' + esc(p.created_at) + '">' + hhmm(p.created_at) + '</time></div>';
   }
@@ -307,21 +307,14 @@ replyInput.addEventListener('input', function () {
 // v16.21（オーナー #1453「読み込み中ももっと可愛いアニメーションに」）：ふきだしの子がぴょこんと跳ねて、まばたきする。点が順に弾む。
 // 絵はアプリのアイコンと同じ「目のあるふきだし」（キャラの絵ではないので公開版の皮でも同じ）。動きを止める設定では止まった絵と文字だけ
 // v16.22（オーナー #1477）：縁側にいるみんなが井戸のまわりをぐるぐる回る。待ちが長いと汗をかく。
-// 絵は、その人の縁側に今出ている絵と同じ物だけを使う（内輪の絵は内輪と家族の画面だけ。公開版の皮では、立ち絵を設定した人は立ち絵、ほかはアイコン）。
+// 絵は、その人の縁側に今出ている絵と同じ物だけを使う（内輪の絵は内輪と家族の画面だけ）。公開版は v16.33 から、回らずにふきだし（#1768）。
 // 回る人がいない時（ログイン前など）は v16.21 のふきだし
 var LD_MAX = 5, LD_ORBIT = 7.2;
 function loadingCast() {
   if (!S.viewer || !art('well')) return [];
   var out = [];
-  if (!S.pub) {
-    artCast(ST.order).forEach(function (a) { var f = ST.figs[a]; if (f && art(f.a)) out.push({ k: ART_TO_KEY[a] || a, src: art(f.a), w: f.w, h: f.h, ax: f.ax, tall: f.tall }); });
-  } else {
-    pubCast().forEach(function (k) {
-      // v16.23（中継レビュー）：立ち絵は本人が設定するので、幅・高さが数でない・0 以下の時は頭文字の丸にする（読み込み中の表示ごと消えないように）
-      var f = figOf(k), fw = f ? Number(f.w) : 0, fh = f ? Number(f.h) : 0;
-      out.push(f && f.a && fw > 0 && fh > 0 && isFinite(fw / fh) ? { k: k, src: f.a, w: fw, h: fh, ax: 0.5 } : { k: k });
-    });
-  }
+  if (S.pub) return out;   // v16.33（オーナー #1768）：公開版の読み込み中は、前のふきだし（v16.21）に戻す
+  artCast(ST.order).forEach(function (a) { var f = ST.figs[a]; if (f && art(f.a)) out.push({ k: ART_TO_KEY[a] || a, src: art(f.a), w: f.w, h: f.h, ax: f.ax, tall: f.tall }); });
   return out.slice(0, LD_MAX);
 }
 function loadingHtml() {

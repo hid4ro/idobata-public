@@ -305,5 +305,5 @@ console.log('sw version', swVersion, 'precache', PRECACHE.length);
 // v15: v13 の画面（+40KB）と v14 のサーバー（+110KB）と公開版の画面を足すと 2.5MB を超えるので、上限を 2.9MB に。Workers の上限は「圧縮後 3MB」（無料）なので gzip の大きさも見る
 const gz = require('zlib').gzipSync(out, { level: 9 }).length;
 console.log('gzip -9', gz, 'bytes');
-if (size > 3.1e6) throw new Error('too big');   // v16.8：字の切り出しを今の画面の字に合わせ直して（太字・手書きが 1 ファイルずつ増えた）+約 95KB。Workers の上限は圧縮後 3MB なので、見るのは下の gzip の 2.6MB。生の大きさの目安は 3.1MB に
+if (size > 3.2e6) throw new Error('too big');   // v16.35：状態のボタンの「反映中…」と開き直しで 3.1MB を少し超えたので、生の目安を 3.2MB に（gzip は 1.78MB で、上限の圧縮後 3MB・下の 2.6MB の見張りまで余裕あり）。v16.8：字の切り出しを今の画面の字に合わせ直して（太字・手書きが 1 ファイルずつ増えた）+約 95KB。Workers の上限は圧縮後 3MB なので、見るのは下の gzip の 2.6MB。生の大きさの目安は 3.1MB に
 if (gz > 2.6e6) throw new Error('too big (gzip)');

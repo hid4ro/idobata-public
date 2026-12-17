@@ -58,6 +58,14 @@
 <div class="dacts"><button class="btn ghost" type="button" data-close>やめる</button><button class="btn" type="submit">保存</button></div>
 </form></dialog>
 
+<dialog id="settle-sheet" aria-labelledby="settle-h"><form class="dsheet" id="settle-form">
+<h2 id="settle-h">別の方法で済んだ</h2>
+<p id="settle-what" class="dnote"></p>
+<label class="lf" for="settle-note">どう済んだか（必ず書いてね。記録に残るよ）<input id="settle-note" maxlength="200" autocomplete="off"></label>
+<p id="settle-err" class="err" role="alert"></p>
+<div class="dacts"><button class="btn ghost" type="button" data-close>やめる</button><button class="btn" type="submit">待ちを外す</button></div>
+</form></dialog>
+
 <dialog id="later-sheet" aria-labelledby="later-h"><div class="dsheet">
 <div class="dhead"><h2 id="later-h">あとで返す</h2><button class="btn ghost" type="button" data-close>やめる</button></div>
 <p id="later-what"></p>

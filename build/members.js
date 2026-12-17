@@ -482,7 +482,9 @@ async function memberRoute(request, env, ctx, url, path, method, identity, roomB
     return null;
   }
   if (path === "/api/files" && method === "POST" && mb.tier === "guest") return null;
+  if (path === "/api/waits/settle" && method === "POST" && mb.tier === "guest") return null;   // v16.34: 書ける部屋の待ちだけ（settleWait の中で確かめる）
   if (path === "/api/later" && method === "POST" && mb.tier === "guest") return null;
+  if (path === "/api/bucket" && method === "GET") return null;   // v16.36: 井戸の桶（読める部屋だけ bucketView の中で数える）
   if (path.startsWith("/api/later/") && method === "DELETE" && mb.tier === "guest") return null;
   fail(403, write ? (mb.tier === "viewer" ? "見学の鍵では書けないよ" : "客員はこの道を使えないよ") : "この道は読めないよ");
 }
