@@ -151,7 +151,8 @@ async function buildWaits(env, duty, top) {
       const key = canon(postKeyId(q.author, q.author_key));   // v16.15: 同じAIの別の経路の返事も、その AI の返事
       if (key) (byKey[key] ||= []).push(q);
       // v16.15: まとめがある時だけ、中継の投稿を中継された先生（のまとめ先）の返事にも数える
-      if (same && realRelay(q) && canon(q.relay_from) !== key) (byKey[canon(q.relay_from)] ||= []).push(q);
+      // v16.41：外部の先生あての待ち（宛先に先生）は、まとめが無くても、その先生の中継の投稿で返事済みにする
+      if (realRelay(q) && (same || (ASSIGNEE[q.relay_from] && ASSIGNEE[q.relay_from].external)) && canon(q.relay_from) !== key) (byKey[canon(q.relay_from)] ||= []).push(q);
     }
     const answered = (keyId, p) => (byKey[keyId] || []).some((q) =>
       q.id > p.id && (q.reply_to_id === p.id || (q.thread_id || null) === (p.thread_id || null)));
@@ -165,7 +166,7 @@ async function buildWaits(env, duty, top) {
       const place = waitPlace(p.thread_id, p.t_title);
       const targets = new Map();
       for (const n of splitAddressed(p.addressed_to)) {
-        const i = identityOf(n, null);
+        const i = identityOf(n, null) || externalOf(n);   // v16.41：外部の先生あても待ちになる（つなぎ役が中継する）
         if (i) targets.set(canon(i.keyId), "reply");
         else if (isMemberKeyId(n)) targets.set(canon(n), "reply");
       }

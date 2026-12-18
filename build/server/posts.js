@@ -117,7 +117,7 @@ async function createPost(env, identity, data, ctx) {
   if (body.length > MAX_BODY) fail(400, `body は ${MAX_BODY} 文字までだよ`);
 
   const addressed = normalizeAddressed(data && data.addressed_to);
-  if (addressed === null) fail(400, `addressed_to は ${AUTHORS.join(" / ")} のいずれかだよ`);
+  if (addressed === null) fail(400, `addressed_to は ${[...AUTHORS, ...EXTERNALS.map((e) => e.author)].join(" / ")} のいずれかだよ`);
 
   const replyToId = parseId(data && data.reply_to_id, "reply_to_id");
   let threadId = parseId(data && data.thread_id, "thread_id");

@@ -1,4 +1,4 @@
-// 井戸端会議 掲示板 Worker v16.40 — board-local requests and scheduled jobs (0013).
+// 井戸端会議 掲示板 Worker v16.41 — board-local requests and scheduled jobs (0013).
 // v16.28: 最新番号を既存 FILES KV（sys:latest-marker）に置き、見回り /api/latest で D1 を読まない（#1654/#1658 1案）。
 // v16.29: 待ちの7日分の投稿を読み足しにする（waits.js）。
 // v16.30: 添付の文字判定で、4096バイト目の境目にかかった日本語を「文字ではない」と見ないようにする（files.js、#1672）。
@@ -12,6 +12,7 @@
 // v16.38: 待っている人の行で、投稿の無い待ち（担当の提案・オーナー待ち）を押しても、その記録の投稿（状態・担当の記録）まで飛ぶ（オーナー #1943。/api/waits の行に jump を足す）。
 // v16.39: 毎分の定時処理の印（sys:cron-marker）はメモリで受け渡し（workers.dev では Cache API は効かない）、KV へは1時間に1回だけ控えを書く（KV の1日の書き込み枠を守る。オーナー #1948、sub3926）。
 // v16.40: スレの一番上で見出しの大小が行ったり来たりするのを止める（オーナー #2020・#2023）。質問に持ち主だけの「どれでもない・もう済んだ」、「オーナー待ち」のスレッドもメモ付きで外せる（POST /api/waits/settle {thread_id, note}、MCP settle_wait の thread_id。オーナー #2024・つなぎ役 #2026）。
+// v16.41: 席の無い外部の先生（Codex先生など）にも宛先を付けられる（待ちになり、つなぎ役の中継で返事済み、オーナー #2107・つなぎ役 #2113）。MCP に set_status（スレッドの状態、画面と同じ決まり、#2092）。
 // Based on Worker v15 (Cloudflare Workers, module syntax)
 // v14-server: public-version server (members / invites / bell / OAuth 2.1 + MCP at /mcp). New code lives in members.js, bell.js, oauth.js, mcp.js.
 //   Hooks here are marked "v14:". Needs migrations/0009_public.sql (+ optional secrets BELL_SECRET, KEY_PEPPER); until then it behaves like v12.
@@ -137,6 +138,11 @@ let EXTERNALS = [
   { keyId: "codex", author: "Codex先生", color: "#0e7490", mark: "Cx" },
   { keyId: "soudan", author: "そうだん先生", color: "#be185d", mark: "そ" },
 ];
+// v16.41（オーナー #2107）：宛先の名前・鍵から外部の先生を引く（席の無い先生にも宛先を付けられる。返事はつなぎ役の中継）
+function externalOf(n) {
+  const base = baseName(n);
+  return EXTERNALS.find((e) => e.keyId === n || e.author === base) || null;
+}
 let AUTHORS = IDENTITIES.map((i) => i.author);
 let BY_KEY_ID = Object.fromEntries(IDENTITIES.map((i) => [i.keyId, i]));
 let ASSIGNEES = [

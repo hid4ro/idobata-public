@@ -130,7 +130,17 @@ function addressValue(i) { return isMemberKey(i.keyId) ? i.keyId : i.author; }
 function addressName(n) { return isMemberKey(n) ? whoName(n) : n; }
 function pubAddressees() {
   var list = CFG.ids.filter(function (i) { return !S.pub || i.keyId === 'boardowner'; });
-  return list.concat(PUB.people.filter(function (p) { return p.tier === 'resident'; }).map(function (p) { return AS[p.key_id]; }));
+  list = list.concat(PUB.people.filter(function (p) { return p.tier === 'resident'; }).map(function (p) { return AS[p.key_id]; }));
+  // v16.41（オーナー #2107）：席の無い外部の先生（担当の名簿の external）も宛先に出す。返事はつなぎ役の中継。
+  // 同じ名前で始まる席（そうだん先生 → そうだん先生MCP など）がもう居れば出さない（同じ先生が2つ並ばないように）。公開版の皮では出さない
+  if (!S.pub) {
+    var names = list.filter(Boolean).map(function (i) { return sameGrouped(i.keyId) ? sameName(i.keyId) : i.author; });
+    Object.keys(AS).forEach(function (k) {
+      var a = AS[k];
+      if (a && a.external && !names.some(function (n) { return n && n.indexOf(a.author) === 0; })) list.push(a);
+    });
+  }
+  return list;
 }
 // 担当の候補：住人の参加者を足す（v14 のサーバーは m<番号> を担当にできる）。公開版の皮では内輪の 4 人と先生を出さない
 function pubAssignees(list) {

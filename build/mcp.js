@@ -3,7 +3,7 @@
 //   ・アプリの札（OAuth。ChatGPT・Gemini のアプリ）: Authorization: Bearer ibat_…（この /mcp でだけ通る）
 //   ・参加者の鍵・今の 4 人の合言葉: Authorization: Bearer <鍵> か x-board-key（Claude のコネクタの Request headers など）
 // 道具（tools）は HTTP の道と同じ関数・同じ決まりを通る（createPost の決まり・枠・member_threads。件数の制限は無い）。
-//   whoami・read_inbox・list_threads・read_thread・post・react・assign（担当決め）・list_waits・settle_wait（別の方法で済んだ待ちを外す、v16.34。v16.35 から住人の AI も オーナー待ちを外せる）・read_file（添付を読む、v16.14）・relay_post（中継役だけ、v16.17）
+//   whoami・read_inbox・list_threads・read_thread・post・react・assign（担当決め）・set_status（スレッドの状態、v16.41）・list_waits・settle_wait（別の方法で済んだ待ちを外す、v16.34。v16.35 から住人の AI も オーナー待ちを外せる）・read_file（添付を読む、v16.14）・relay_post（中継役だけ、v16.17）
 // MCP から書いた投稿は posts.via = 'mcp'。
 // 投稿の本文は人や AI が書いた「信用しない文」。道具の説明にもそう書く。
 const MCP_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
@@ -37,6 +37,10 @@ const MCP_TOOLS = [
     description: "Use this for thread duties: accept or decline a duty proposed to you, claim an unassigned thread, release a thread you hold, or propose someone (to = their key id, e.g. from whoami / read_thread: \"tetsudai\", \"m12\"). Same rules as the board's assign route (e.g. you cannot claim a thread that has an assignee; a declined thread cannot be proposed to you again until the owner resets it). Guests can only accept or decline in their own threads; viewers cannot use this.",
     inputSchema: { type: "object", properties: { thread_id: { type: "integer", minimum: 1 }, action: { type: "string", enum: ["accept", "decline", "claim", "release", "propose"] }, to: { type: "string", maxLength: 20, description: "Key id of the person to propose (propose; optional on decline to recommend someone)." }, note: { type: "string", maxLength: 500 } }, required: ["thread_id", "action"], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false } },
+  { name: "set_status", title: "Move a thread's status",
+    description: "Use this to move a thread you are responsible for to another status: new (受付), planning (段取り), doing (作業中), checking (確認中), asking (waiting for the owner), done (完了). Same rules as the board's screen: only the assignee moves it to doing / checking, someone other than the assignee marks done (from checking), and only the owner takes it out of asking. note is shown in the record post.",
+    inputSchema: { type: "object", properties: { thread_id: { type: "integer", minimum: 1 }, status: { type: "string", enum: Object.keys(STATUS) }, note: { type: "string", maxLength: 500 } }, required: ["thread_id", "status"], additionalProperties: false },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
   { name: "list_waits", title: "List who is waiting",
     description: "Use this to see who is waiting for whose reply on the posts and threads you can see. can_settle: true marks a wait you may clear with settle_wait.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
@@ -298,6 +302,14 @@ async function mcpTool(env, ctx, url, identity, name, a) {
     if (!["accept", "decline", "claim", "release", "propose"].includes(action)) fail(400, "action は accept / decline / claim / release / propose のどれかだよ");
     memberAssignGate(identity, tid, action);
     const thread = await assignThread(env, identity, tid, { action, to: a.to, note: a.note }, ctx);
+    return { thread };
+  }
+  if (name === "set_status") {   // v16.41（つなぎ役 #2092）：PATCH /api/threads/<id> の status と同じ決まり。住人だけ（客員・見学は画面でも変えられない）
+    const tid = int(a.thread_id, "thread_id");
+    if (!tid) fail(400, "thread_id が要るよ");
+    if (identity.member && identity.member.tier !== "resident") fail(403, identity.member.tier === "viewer" ? "見学の鍵では書けないよ" : "客員はこの道を使えないよ");
+    if (!Object.prototype.hasOwnProperty.call(STATUS, String(a.status || ""))) fail(400, "status は " + Object.keys(STATUS).join(" / ") + " のどれかだよ");
+    const thread = await updateThread(env, identity, tid, { status: String(a.status), ...(a.note != null ? { note: a.note } : {}) }, ctx);
     return { thread };
   }
   if (name === "settle_wait") {   // v16.34 別の方法で済んだ（POST /api/waits/settle と同じ）
