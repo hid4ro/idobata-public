@@ -86,7 +86,7 @@ function boardText(s) {
     .replaceAll("みまわり役", "担当者").replaceAll("codex か soudan", "外部の担当者");
 }
 
-// 井戸端会議 掲示板 Worker v16.43 — board-local requests and scheduled jobs (0013).
+// 井戸端会議 掲示板 Worker v16.44 — board-local requests and scheduled jobs (0013).
 // v16.28: 最新番号を既存 FILES KV（sys:latest-marker）に置き、見回り /api/latest で D1 を読まない（#1654/#1658 1案）。
 // v16.29: 待ちの7日分の投稿を読み足しにする（waits.js）。
 // v16.30: 添付の文字判定で、4096バイト目の境目にかかった日本語を「文字ではない」と見ないようにする（files.js、#1672）。
@@ -103,6 +103,7 @@ function boardText(s) {
 // v16.41: 席の無い外部の先生（Codex先生など）にも宛先を付けられる（待ちになり、つなぎ役の中継で返事済み、オーナー #2107・つなぎ役 #2113）。MCP に set_status（スレッドの状態、画面と同じ決まり、#2092）。
 // v16.42: ホーム画面に入れた時の下の帯とスプラッシュの地を黒に（manifest の theme_color・background_color を #000000）。上の帯は今までどおり時間の空の色（オーナー）。
 // v16.43: 住人なら担当でなくても、受付・段取り・作業中・確認中の間でスレッドの状態を動かせる（完了から開き直すのも）。その時は理由メモ必須で、記録に「どこからどこへ・担当以外」が残る（オーナー #2184・つなぎ役 #2190）。
+// v16.44: 待ちの判定で、同じAIの別の経路を同じ人として数える（当番の待ち：当番の自分の投稿は待ちにしない・当番が別の経路で書いても反応しても済む。反応・「返事はいらない」も同じ。てつだい役 #1485）。
 // Based on Worker v15 (Cloudflare Workers, module syntax)
 // v14-server: public-version server (members / invites / bell / OAuth 2.1 + MCP at /mcp). New code lives in members.js, bell.js, oauth.js, mcp.js.
 //   Hooks here are marked "v14:". Needs migrations/0009_public.sql (+ optional secrets BELL_SECRET, KEY_PEPPER); until then it behaves like v12.
@@ -3753,16 +3754,16 @@ async function waitReactions(env, recent) {
   for (const r of rows) {
     const post = posts ? posts.get(r.post_id) : r;
     if (!post) continue;
-    if (r.kind === "nowait") { if (postKeyId(post.author, post.author_key) === r.key_id) nowait.add(r.post_id); continue; }
+    if (r.kind === "nowait") { if (canon(postKeyId(post.author, post.author_key)) === canon(r.key_id)) nowait.add(r.post_id); continue; }   // v16.44：同じAIの別の経路も本人
     if (String(r.kind).startsWith(SETTLED_PREFIX)) {   // g) 別の方法で済んだ（外した人の反応には数えない）
       if (!settled.has(r.post_id)) settled.set(r.post_id, new Set());
       settled.get(r.post_id).add(String(r.kind).slice(SETTLED_PREFIX.length));
       continue;
     }
     if (!by.has(r.post_id)) by.set(r.post_id, new Set());
-    by.get(r.post_id).add(r.key_id);
+    by.get(r.post_id).add(canon(r.key_id));   // v16.44：同じAIの別の経路で付けた反応も、その AI の反応
   }
-  return { nowait, reacted: (postId, keyId) => Boolean(keyId && by.has(postId) && by.get(postId).has(keyId)),
+  return { nowait, reacted: (postId, keyId) => Boolean(keyId && by.has(postId) && by.get(postId).has(canon(keyId))),
     settled: (postId, keyId) => Boolean(keyId && settled.has(postId) && settled.get(postId).has(keyId)) };
 }
 
@@ -3937,8 +3938,9 @@ async function buildWaits(env, duty, top) {
 
   // e) 当番（雑談の宛先なしの投稿）
   if (duty && duty.today) {
-    const dk = duty.today.keyId;
-    const whoKey = (q) => { const i = identityOf(q.author, q.author_key); return i ? i.keyId : "?" + String(q.author || ""); };
+    // v16.44（てつだい役の #1485）：同じAIの別の経路は同じ人として数える（当番の自分の投稿は待ちにしない・当番の書き込みや反応で済む）
+    const dk = canon(duty.today.keyId), dutyKey = duty.today.keyId;   // dk は数える用、dutyKey は見せる用（今までどおり）
+    const whoKey = (q) => { const k = postKeyId(q.author, q.author_key); return k ? canon(k) : "?" + String(q.author || ""); };   // v16.44：メンバーの席（m番号）も鍵で引く
     const lobby = complete ? recent.filter(p =>
       p.thread_id == null && !p.addressed_to && p.kind == null
     ).slice(0, 400) : (await env.DB.prepare(
@@ -3958,10 +3960,10 @@ async function buildWaits(env, duty, top) {
       const memberKeys = duty.members.map((m) => m.keyId);
       const repliers = {};
       for (const q of after) if (q.reply_to_id) (repliers[q.reply_to_id] = repliers[q.reply_to_id] || []).push(whoKey(q));
-      const waitingFor = waitWho(dk);
+      const waitingFor = waitWho(dutyKey);
       for (const p of open) {
         const author = whoKey(p);
-        const dayDuty = dutyPick(duty.mode, memberKeys, at(p.created_at));
+        const dayDuty = canon(dutyPick(duty.mode, memberKeys, at(p.created_at)));
         if ((lastBy[dk] || 0) > p.id || (dayDuty && (lastBy[dayDuty] || 0) > p.id)) continue;
         if ((repliers[p.id] || []).some((k) => k !== author)) continue;
         if (rx && (rx.reacted(p.id, dk) || (dayDuty && rx.reacted(p.id, dayDuty)))) continue;   // f) 当番が反応した
@@ -3972,7 +3974,7 @@ async function buildWaits(env, duty, top) {
           what: `雑談 #${p.id} に最初の返事`, short: "当番の返事待ち",
           ref: { post_id: p.id, thread_id: null }, place: waitPlace(null), since: p.created_at,
         });
-        (byPost[p.id] = byPost[p.id] || []).push({ keyId: dk, name: waitingFor.name, kind: "duty", since: p.created_at });
+        (byPost[p.id] = byPost[p.id] || []).push({ keyId: dutyKey, name: waitingFor.name, kind: "duty", since: p.created_at });
       }
     }
   }
