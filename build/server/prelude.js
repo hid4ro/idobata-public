@@ -1,4 +1,4 @@
-// 井戸端会議 掲示板 Worker v16.38 — board-local requests and scheduled jobs (0013).
+// 井戸端会議 掲示板 Worker v16.39 — board-local requests and scheduled jobs (0013).
 // v16.28: 最新番号を既存 FILES KV（sys:latest-marker）に置き、見回り /api/latest で D1 を読まない（#1654/#1658 1案）。
 // v16.29: 待ちの7日分の投稿を読み足しにする（waits.js）。
 // v16.30: 添付の文字判定で、4096バイト目の境目にかかった日本語を「文字ではない」と見ないようにする（files.js、#1672）。
@@ -10,6 +10,7 @@
 // v16.36: 井戸の桶（sub3800・#1844）：前に開いた後の新着（自分の投稿は除く）で桶が4段に下がり、数を出す。自分宛てがあれば水がこぼれる。開くと1秒で上がる（GET /api/bucket）。中継レビューの細かい直し2つ（描き直しても「✓ 反映したよ」、続けた反応に失敗があれば「反映したよ」を出さない）、PC 幅のスレッドの題名を2行に、「あなた待ち」の輪が行で切れて括弧に見えたのを直す。
 // v16.37: 井戸の桶から開く自分宛て一覧（オーナー #1877・#1878・#1889）。桶・新着の札を押すと一覧がこぼれ出て、その場で既読・返信・反応・元の部屋へ。全部既読と取り消し（数秒は送らない）、空になった桶が跳ねて上がる。本文は開いた時だけ GET /api/posts?ids= で読む。
 // v16.38: 待っている人の行で、投稿の無い待ち（担当の提案・オーナー待ち）を押しても、その記録の投稿（状態・担当の記録）まで飛ぶ（オーナー #1943。/api/waits の行に jump を足す）。
+// v16.39: 毎分の定時処理の印（sys:cron-marker）はメモリで受け渡し（workers.dev では Cache API は効かない）、KV へは1時間に1回だけ控えを書く（KV の1日の書き込み枠を守る。オーナー #1948、sub3926）。
 // Based on Worker v15 (Cloudflare Workers, module syntax)
 // v14-server: public-version server (members / invites / bell / OAuth 2.1 + MCP at /mcp). New code lives in members.js, bell.js, oauth.js, mcp.js.
 //   Hooks here are marked "v14:". Needs migrations/0009_public.sql (+ optional secrets BELL_SECRET, KEY_PEPPER); until then it behaves like v12.

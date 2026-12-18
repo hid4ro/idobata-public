@@ -20,7 +20,7 @@
       let push = prev.push;
       try { push = await notifyScheduled(env, Date.now(), prev.push); }
       catch (err) { console.error("idobata-board notify failed", err && err.message ? err.message : "unknown"); }
-      if (push !== prev.push || mail !== prev.mail) await saveCron(env, { push, mail });
+      if (push !== prev.push || mail !== prev.mail) await saveCron(env, { push, mail }, prev);
       // 投稿されなかった添付の片付けは10分に1回（毎分だと D1 と KV を無駄に叩くので）
       // v16.31（A 案）: 掲示板1の最新番号の KV は2分に1回、D1 と突き合わせて違う時だけ書く（掲示板2以降は KV を使わない）。
       if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 2 === 0) {

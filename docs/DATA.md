@@ -29,7 +29,7 @@
 |`f/{fileId}`|添付本体。files.kv_key と対応|
 |`icon:{keyId}` / `iconmeta:{keyId}`|個人アイコンと目録|
 |`figure:{keyId}` / `figuremeta:{keyId}`|アップロードした姿と目録|
-|`sys:cron-marker`|メール・Push の確認位置|
+|`sys:cron-marker`|メール・Push の確認位置（v16.39 から毎分の受け渡しは isolate のメモリ、KV へは1時間に1回の控えだけ）|
 
 短期メモリ・Cache API とブラウザの SW キャッシュは別管理。絵・書体・アプリ印・manifest は Worker 内にある。
 個人アイコンと添付の URL の `?v=2` は古い HTTP キャッシュを避けるためのもので、KV キーは変わらない。[配信規則](API.md#配信) に従い、保護画像と添付を毎回認証する。

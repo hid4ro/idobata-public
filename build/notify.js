@@ -261,18 +261,32 @@ async function notifyTest(env, identity) {
 }
 
 // 毎分の確認用。メールも同じ1件にまとめ、変化がない分は書き込まない。
+// v16.39（#1948/sub3926）: KV の1日の書き込み枠（1,000回）をほぼこの印が食っていたので、
+// 毎分の受け渡しはメモリ（と Cache API）だけにし、KV へは1時間に1回だけ控えを書く。
+// workers.dev では Cache API が効かないので、実際の受け渡しは同じ isolate のメモリだけ。
+// 新しい isolate は KV の控え（最大1時間前）から始め、読んだ控えもメモリに置いて次の分からは KV を読まない。
+// 控えが古くても、メールは D1 の notified_at、プッシュは notify_prefs の印の奪い合いで二重送信しない
+// （古い控えから始めた最初の1回だけ、プッシュの確認が D1 を読み直すことがある）。
 const CRON_KEY = "sys:cron-marker";
+const CRON_KV_EVERY = 3600000;
 async function readCron(env) {
   if (!notifySecrets(env) && !emailConfigured(env)) return {};
+  const hot = await cached("cron");
+  if (hot) return hot;
   try {
     const raw = await env.FILES.get(CRON_KEY);
-    if (raw) return JSON.parse(raw) || {};
+    const copy = raw && JSON.parse(raw);
+    if (copy) { await cacheFor("cron", copy, 7200); return copy; }
   } catch {}
-  return await cached("cron") || {};
+  return {};
 }
-async function saveCron(env, state) {
-  await cacheFor("cron", state, 600);
-  try { await env.FILES.put(CRON_KEY, JSON.stringify(state)); }
+async function saveCron(env, state, prev = {}) {
+  const now = Date.now();
+  const toKv = !(prev.kv_at <= now && prev.kv_at > now - CRON_KV_EVERY);
+  const next = { ...state, kv_at: toKv ? now : prev.kv_at };
+  await cacheFor("cron", next, 7200);
+  if (!toKv) return;
+  try { await env.FILES.put(CRON_KEY, JSON.stringify(next)); }
   catch (err) { console.error("idobata-board cron marker write failed", err?.message); }
 }
 async function notifyScheduled(env, nowMs, prev) {

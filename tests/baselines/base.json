@@ -2,7 +2,7 @@
   "build/sw.js": "4f2cbf9d7813c67064ab3324ab73d210851e1a108e59cd5b8e98a96aafa6776c",
   "build/sw-kill.js": "80c6c9009cd400938d42482fec09143d23815f6312c62a5237416ad48d09af5d",
   "build/server-tail.js": "3c3959fb960ebd444d6e26d76cc0894392ed4273f9599f4abf25b0a17fefb909",
-  "build/notify.js": "b96a5237a88e5514c1b372eb7777567d695ebcef4178f3d2724093b45e15edc2",
+  "build/notify.js": "601eee0b35545a36f62363e451b6f48977873643cb8cac082a2e7d4cc276140f",
   "build/icons.js": "a76daf4e8de50b84e93dced981be499ab9b3a3a4c6f5633349695c8f199b8048",
   "migrations/0007_reactions.sql": "19c9bf3317625318b5cdededb0e84884369d8e2a2343e36eb82a252bd81228dd",
   "migrations/0008_push.sql": "e17f8d5ca20cff80d72dc691139fa96753c8eb321030f7c148e207ccbaf7a9dd",
@@ -46,8 +46,8 @@
       "81fdac555ace3386a809be3f4cba318bb8e8dff1853ed63a48db0ec0ca2e4d60"
     ],
     "Zen Maru Gothic700": [
-      897,
-      "f6717c5a104f802766187578c1f578852d1e950b7dbf66ee9924ab9e17ed7e5d"
+      900,
+      "2cb39faf9c33fa05a3037ffda4721c049bfe17be3938e28df0993cc79af2af54"
     ],
     "Hachi Maru Pop400": [
       786,
