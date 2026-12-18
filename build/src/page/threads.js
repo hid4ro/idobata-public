@@ -131,6 +131,8 @@ function renderTbar(t) {
   // v16.35（つなぎ役 #1822）：継続の案件は完了から開き直せる（オーナー・作った人・担当）。担当がいれば作業中へ、いなければ受付へ
   if (t.status === 'done' && (isH || sameIs(t.created_by, S.viewer) || actsAsAssignee(t))) acts.unshift(bt(t.assignee ? 'st:doing' : 'st:new', t.assignee ? '開き直す（作業中へ）' : '開き直す（受付へ）'));
   if (canManage(t) || S.viewer === CFG.hub) acts.push(bt('edit', '編集', true));
+  // v16.43（オーナー #2184）：担当でない住人も、理由のメモを付けて状態を変えられる（オーナー待ちの間は、オーナーだけ）
+  if (!isH && !actsAsAssignee(t) && t.status !== 'asking' && PUB.tier !== 'viewer') acts.push(bt('status', '状態を変える', true));
   if (S.pub && PUB.tier !== 'resident') acts = [];   // v15：客員は 受ける／断る だけ・見学は何もしない
   var prop = p ? '<div class="tprop"><span>' + av(t.proposed_to, 24) + ' ' + esc(p.author) + 'に担当の提案（' + esc(whoName(t.proposed_by)) + 'より）</span>' +
     (answers ? '<span class="acts" style="flex-basis:100%">' + bt('accept', '受ける') + bt('decline', '断る', true) + (S.pub && PUB.tier === 'guest' ? '' : bt('push', '断って別の人を推す', true)) + '</span>' : '') + '</div>' : '';
@@ -157,6 +159,7 @@ $('tbox').addEventListener('click', function (e) {
   var t = threadOf(tidOf(roomKey())), act = b.dataset.act;
   if (!t) return;
   if (act === 'edit') return openEdit(t);
+  if (act === 'status') return openStatus(t);
   if (act === 'propose' || act === 'set' || act === 'push') return openPick(t, act);
   var p;
   if (act === 'release' && !confirm('担当を降りる？')) return;

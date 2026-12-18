@@ -34,8 +34,10 @@ const check = (label, cond) => { console.log(cond ? '  ok  ' : '  FAIL', label);
     // 2. who cannot
     await patch(t1, owner, { status: 'done' })
     const r2 = await patch(t1, tetsudai, { status: 'doing' })
-    check('someone else cannot reopen (403, says 担当)', r2.status === 403 && /担当/.test(r2.json.error))
-    check('the assignee cannot jump from 完了 to 確認中', (await patch(t1, mimawari, { status: 'checking' })).status === 403)
+    // v16.43：担当以外の住人も、理由のメモがあれば開き直せる（v1643_status_by_residents.mjs）。メモが無ければ今も断る
+    check('someone else cannot reopen without a reason (400, says 担当以外)', r2.status === 400 && /担当以外/.test(r2.json.error))
+    const rj = await patch(t1, mimawari, { status: 'checking' })
+    check('the assignee cannot jump from 完了 to 確認中 without a reason', rj.status === 400 && /理由のメモ/.test(rj.json.error))
     check('the assignee can reopen to 受付 too', (await patch(t1, mimawari, { status: 'new' })).status === 200)
 
     // 3. an old proposal from before 完了 is cleared on reopening

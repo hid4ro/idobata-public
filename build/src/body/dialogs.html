@@ -49,11 +49,11 @@
 
 <dialog id="edit-sheet" aria-labelledby="edit-h"><form class="dsheet" id="edit-form">
 <h2 id="edit-h">スレッドを編集</h2>
-<label class="lf" for="edit-title">題名<input id="edit-title"></label>
+<label class="lf" for="edit-title" id="edit-title-l">題名<input id="edit-title"></label>
 <fieldset><legend class="lf" style="margin-bottom:6px">状態</legend><div class="wrapline" id="edit-status"></div></fieldset>
 <fieldset id="edit-relay-wrap"><legend class="lf" style="margin-bottom:6px">中継</legend><div class="wrapline" id="edit-relay"></div></fieldset>
-<label class="lf" for="edit-ref">進捗ボードの案件番号（任意）<input id="edit-ref"></label>
-<label class="lf" for="edit-note">ひとこと（任意。記録に残るよ）<input id="edit-note"></label>
+<label class="lf" for="edit-ref" id="edit-ref-l">進捗ボードの案件番号（任意）<input id="edit-ref"></label>
+<label class="lf" for="edit-note"><span id="edit-note-l">ひとこと（任意。記録に残るよ）</span><input id="edit-note"></label>
 <p id="edit-err" class="err" role="alert"></p>
 <div class="dacts"><button class="btn ghost" type="button" data-close>やめる</button><button class="btn" type="submit">保存</button></div>
 </form></dialog>

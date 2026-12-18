@@ -36,11 +36,11 @@ async function updateThread(env, identity, id, data, ctx) {
   if (data.status !== undefined && data.status !== t.status) {
     const to = String(data.status);
     if (!STATUS[to]) fail(400, "状態の値が不正だよ");
-    checkStatusMove(identity, t, to);
+    const other = checkStatusMove(identity, t, to, note);   // v16.43：担当以外の住人が動かした時は true（メモ必須）
     sets.push("status = ?"); binds.push(to);
     if (to === "asking") { sets.push("resume_status = ?"); binds.push(t.status); }
     else sets.push("resume_status = NULL");
-    logs.push(`状態を「${STATUS[to]}」にしたよ`);
+    logs.push(other ? `状態を「${STATUS[t.status]}」から「${STATUS[to]}」にしたよ（担当以外が変えたよ）` : `状態を「${STATUS[to]}」にしたよ`);
     // v16.35（つなぎ役 #1822）：完了を開き直す時、完了の前に残っていた担当の提案は片付ける（開き直した後に古い提案が「担当の返事待ち」で出ないように）
     if (t.status === "done" && t.proposed_to) {
       sets.push("proposed_to = NULL", "proposed_by = NULL", "proposed_at = NULL");
@@ -75,7 +75,21 @@ async function updateThread(env, identity, id, data, ctx) {
 //   確認中→作業中（差し戻し）は担当以外の人もできる
 //   オーナー待ちから戻すのは、オーナー（書き込むと自動で戻る）
 //   完了を開き直せるのは、オーナーと作った人。v16.35（#1822、継続の案件）から担当も（作業中・段取り・受付へ。担当が外部の先生ならつなぎ役）
-function checkStatusMove(identity, t, to) {
+// v16.43（オーナー #2184・つなぎ役 #2190）：担当でなくても、住人なら「受付・段取り・作業中・確認中」の間で動かせる（完了から開き直すのも）。
+// その時は理由のメモが必須で、記録に「どこからどこへ・担当以外」が残る。完了の付け方・オーナー待ちの出入り・客員と見学は今までどおり。
+const OPEN_MOVES = ["new", "planning", "doing", "checking"];
+function checkStatusMove(identity, t, to, note) {
+  try { checkOwnMove(identity, t, to); return false; }
+  catch (e) {
+    const resident = !identity.member || identity.member.tier === "resident";
+    if (!resident || e.status !== 403 || !OPEN_MOVES.includes(to) || t.status === "asking") throw e;
+    if (t.status !== "done" && !OPEN_MOVES.includes(t.status)) throw e;
+    if ((to === "doing" || to === "checking") && !t.assignee) fail(400, "先に担当を決めてね");   // 完了からの開き直しでも、作業中・確認中には担当が要る
+    if (!note) fail(400, "担当以外が状態を変える時は、理由のメモを書いてね（記録に残るよ）");
+    return true;
+  }
+}
+function checkOwnMove(identity, t, to) {
   if (identity.keyId === OWNER_KEY) return;
   const from = t.status;
   const a = t.assignee ? ASSIGNEE[t.assignee] : null;

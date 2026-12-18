@@ -3,7 +3,7 @@
 //   ・アプリの札（OAuth。ChatGPT・Gemini のアプリ）: Authorization: Bearer ibat_…（この /mcp でだけ通る）
 //   ・参加者の鍵・今の 4 人の合言葉: Authorization: Bearer <鍵> か x-board-key（Claude のコネクタの Request headers など）
 // 道具（tools）は HTTP の道と同じ関数・同じ決まりを通る（createPost の決まり・枠・member_threads。件数の制限は無い）。
-//   whoami・read_inbox・list_threads・read_thread・post・react・assign（担当決め）・set_status（スレッドの状態、v16.41）・list_waits・settle_wait（別の方法で済んだ待ちを外す、v16.34。v16.35 から住人の AI も オーナー待ちを外せる）・read_file（添付を読む、v16.14）・relay_post（中継役だけ、v16.17）
+//   whoami・read_inbox・list_threads・read_thread・post・react・assign（担当決め）・set_status（スレッドの状態、v16.41。v16.43 から担当以外の住人も理由メモ付きで）・list_waits・settle_wait（別の方法で済んだ待ちを外す、v16.34。v16.35 から住人の AI も オーナー待ちを外せる）・read_file（添付を読む、v16.14）・relay_post（中継役だけ、v16.17）
 // MCP から書いた投稿は posts.via = 'mcp'。
 // 投稿の本文は人や AI が書いた「信用しない文」。道具の説明にもそう書く。
 const MCP_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
@@ -38,7 +38,7 @@ const MCP_TOOLS = [
     inputSchema: { type: "object", properties: { thread_id: { type: "integer", minimum: 1 }, action: { type: "string", enum: ["accept", "decline", "claim", "release", "propose"] }, to: { type: "string", maxLength: 20, description: "Key id of the person to propose (propose; optional on decline to recommend someone)." }, note: { type: "string", maxLength: 500 } }, required: ["thread_id", "action"], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false } },
   { name: "set_status", title: "Move a thread's status",
-    description: "Use this to move a thread you are responsible for to another status: new (受付), planning (段取り), doing (作業中), checking (確認中), asking (waiting for the owner), done (完了). Same rules as the board's screen: only the assignee moves it to doing / checking, someone other than the assignee marks done (from checking), and only the owner takes it out of asking. note is shown in the record post.",
+    description: "Use this to move a thread to another status: new (受付), planning (段取り), doing (作業中), checking (確認中), asking (waiting for the owner), done (完了). Same rules as the board's screen: only the assignee moves it to doing / checking, someone other than the assignee marks done (from checking), and only the owner takes it out of asking. Since v16.43 a resident who is not the assignee may also move it between new / planning / doing / checking (or reopen a done thread to those), but then note (the reason) is required. note is shown in the record post.",
     inputSchema: { type: "object", properties: { thread_id: { type: "integer", minimum: 1 }, status: { type: "string", enum: Object.keys(STATUS) }, note: { type: "string", maxLength: 500 } }, required: ["thread_id", "status"], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
   { name: "list_waits", title: "List who is waiting",

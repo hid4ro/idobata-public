@@ -43,7 +43,31 @@ $('new-form').addEventListener('submit', function (e) {
     .then(function (data) { $('new-sheet').close(); toast('「' + short(data.thread.title, 16) + '」を作ったよ'); S.threads.push(data.thread); goTo('T' + data.thread.id); })
     .catch(function (err) { $('new-err').textContent = err.message; });
 });
+// v16.43（オーナー #2184）：担当でない住人は「状態を変える」から、受付・段取り・作業中・確認中（と、確認中からの完了）を選べる。理由のメモは必須
+var EDIT_MODE = 'edit';
+function editMode(mode) {
+  EDIT_MODE = mode;
+  var st = mode === 'status';
+  $('edit-h').textContent = st ? '状態を変える' : 'スレッドを編集';
+  $('edit-title-l').hidden = st; $('edit-ref-l').hidden = st;
+  $('edit-note-l').textContent = st ? '理由（担当以外が変える時は必須。記録に残るよ）' : 'ひとこと（任意。記録に残るよ）';
+  $('edit-note').required = st;
+}
+function statusChoices(t) {
+  var out = [t.status];
+  if (t.status !== 'asking') ['new', 'planning', 'doing', 'checking'].forEach(function (k) { if (k !== t.status && (t.assignee || (k !== 'doing' && k !== 'checking'))) out.push(k); });
+  if (t.status === 'checking' && !actsAsAssignee(t)) out.push('done');
+  return Object.keys(CFG.status).filter(function (k) { return out.indexOf(k) >= 0; });
+}
+function openStatus(t) {
+  $('edit-title').value = t.title; $('edit-ref').value = t.board_ref || ''; $('edit-note').value = ''; $('edit-err').textContent = '';
+  editMode('status');
+  pickPills($('edit-status'), 'edit-st', statusChoices(t).map(function (k) { return { keyId: k, author: CFG.status[k], color: ST_COLOR[k] || '#5c4d42' }; }), t.status);
+  $('edit-relay-wrap').hidden = true;
+  $('edit-sheet').showModal();
+}
 function openEdit(t) {
+  editMode('edit');
   $('edit-title').value = t.title; $('edit-ref').value = t.board_ref || ''; $('edit-note').value = ''; $('edit-err').textContent = '';
   pickPills($('edit-status'), 'edit-st', Object.keys(CFG.status).map(function (k) { return { keyId: k, author: CFG.status[k], color: ST_COLOR[k] || '#5c4d42' }; }), t.status);
   $('edit-relay-wrap').hidden = !t.assignee_external;
@@ -59,7 +83,7 @@ $('edit-form').addEventListener('submit', function (e) {
   var st = document.querySelector('input[name="edit-st"]:checked');
   if (st && st.value !== t.status) body.status = st.value;
   var rl = document.querySelector('input[name="edit-rl"]:checked');
-  if (t.assignee_external && rl && rl.value !== t.relay_status) body.relay_status = rl.value;
+  if (EDIT_MODE !== 'status' && t.assignee_external && rl && rl.value !== t.relay_status) body.relay_status = rl.value;
   if (!Object.keys(body).length) { $('edit-sheet').close(); return; }
   if ($('edit-note').value.trim()) body.note = $('edit-note').value;
   var go = $('edit-form').querySelector('button[type="submit"]');

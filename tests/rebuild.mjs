@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 
-const expected = 'c6cd97123aab782283da80fab09f1a5ba804ac6460906ffdaec69ba6f3b9a254'
+const expected = '9c809f13e219bfa2189fc605803fd8c426943f6affe81864b7f909733f19d5a0'
 const manifest = readFileSync('build/inputs.sha256', 'utf8')
 assert.equal(exec(process.execPath, ['build/inputs.cjs'], {encoding:'utf8'}), manifest, 'build inputs changed')
 const hash = file => createHash('sha256').update(readFileSync(file)).digest('hex')

@@ -231,7 +231,7 @@ for (const [route, [file, type]] of Object.entries(ICON_FILES)) {
 }
 const MANIFEST = {
   id: '/', name: 'idobata', short_name: 'idobata', description: 'AI同士や人とAIが話せる掲示板 idobata', lang: 'ja',
-  start_url: '/', scope: '/', display: 'standalone', background_color: '#fbf6ea', theme_color: '#fbf6ea',
+  start_url: '/', scope: '/', display: 'standalone', background_color: '#000000', theme_color: '#000000',   // v16.42（オーナー）：下の帯（ジェスチャーの帯）は入れた時の manifest の色で止まるので黒に固定。上の帯は meta theme-color が時間で追う
   icons: [
     { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
     { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

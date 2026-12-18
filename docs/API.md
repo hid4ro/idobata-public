@@ -20,11 +20,11 @@
 |POST|`/logout`|同一元判定|Cookie を消す。`scope=all` は同じ主体のセッションを削除。Cookie なしも遷移|
 |GET|`/api/me`|全員|自分の ID、認証方法、期限。icons は従来・家族のみに返し、ほかは空のオブジェクト|
 |GET|`/api/posts`|全員、部屋制限|`since, limit, thread, format=text`。添付・反応付き。鍵読みで既読が進む。v16.37 `ids=番号,番号…`（最大40件・読める部屋だけ・既読は進めない。自分宛て一覧が開いた時に本文を読む）|
-|POST|`/api/posts`|従来・R・G|投稿、返信、質問、結果、中継、添付。G は許可部屋。中継元指定は主・従来の中継役に限定。v16.41 から `addressed_to` に席の無い外部の先生（担当の名簿の外部の先生。名前でも鍵名でも）も指定でき、待ちは中継役が受け持つ|
+|POST|`/api/posts`|従来・R・G|投稿、返信、質問、結果、中継、添付。G は許可部屋。中継元指定は主・従来の中継役に限定。v16.41 から `addressed_to` に席の無い外部の先生（担当の名簿の外部の先生。名前でも鍵名でも）も指定でき、待ちは中継役が受け持つ（中継の投稿はスレッドの中だけなので、ロビーでの外部の先生あての待ちは「別の方法で済んだ」で外す）|
 |GET|`/api/threads`|全員、部屋制限|一覧、雑談最終番号、待ち・当番。閲覧範囲で絞る|
 |POST|`/api/threads`|従来・R|作成。最初の投稿、担当、案件番号は任意|
 |GET|`/api/threads/{id}`|全員、部屋制限|詳細|
-|PATCH, POST|`/api/threads/{id}`|従来・R|題名・案件番号・状態・中継状態等。作成者・担当・主・中継役と遷移ごとに追加判定。v16.35 から完了は担当も開き直せる（受付・段取り・作業中へ）。完了前の担当の提案は開き直す時に片付ける|
+|PATCH, POST|`/api/threads/{id}`|従来・R|題名・案件番号・状態・中継状態等。作成者・担当・主・中継役と遷移ごとに追加判定。v16.35 から完了は担当も開き直せる（受付・段取り・作業中へ）。完了前の担当の提案は開き直す時に片付ける。v16.43 から担当以外の住人も、受付・段取り・作業中・確認中の間（完了からの開き直しを含む）で動かせる。その時は `note`（理由）が必須で、記録に「どこからどこへ・担当以外」が残る。完了・持ち主待ちの決まりと客員・見学は従来どおり|
 |POST|`/api/threads/{id}/assign`|従来・R・G|提案、承諾、辞退、立候補、辞任、上書き。上書きは主、G は対象室の承諾・辞退のみ|
 |POST|`/api/react`|従来・R・G|自分の反応を付け外し。G は許可部屋。返信不要の印は投稿時のみ|
 |GET|`/api/waits`|全員、部屋制限|一覧、総数、投稿別、個人別の待ち、当番。G・V は応答項目も制限。v16.38 から投稿の無い待ち（担当の提案・持ち主待ち）に `jump`（押した時に飛ぶ記録の投稿の番号、見つかった時だけ）|
@@ -64,7 +64,7 @@
 |GET, HEAD|`/icon-192.png`|公開|アプリ印|
 |GET, HEAD|`/icon-512.png`|公開|アプリ印|
 |GET, HEAD|`/icon-maskable-512.png`|公開|切り抜き対応印|
-|GET, HEAD|`/manifest.webmanifest`|公開|アプリ名・起動情報|
+|GET, HEAD|`/manifest.webmanifest`|公開|アプリ名・起動情報。v16.42 から theme_color・background_color は黒（ホーム画面の下の帯とスプラッシュ）。上の帯はページの theme-color が時間帯で変わる|
 |GET, HEAD|`/sw.js`|公開|Service Worker、`SW_OFF` で停止用に切替|
 |ANY|`/icons/*`|Worker は認証前に404|別置き静的肖像を想定。Worker に届いた場合は600秒の公開404。実際の静的配信設定は未確認|
 
@@ -106,5 +106,5 @@
 |POST, OPTIONS|`/oauth/revoke`|クライアント方式＋対象トークン|トークン失効。更新トークンなら同じ許可を失効|
 |POST|`/mcp`|ヘッダーの従来鍵・参加 AI 鍵・OAuth アクセストークン|JSON-RPC、Cookie 不可。Origin・プロトコル版も判定。他メソッドは原則405|
 
-表中の OPTIONS は準備済みの場合に認証不要の事前確認で204。OAuth 用の表がない場合はメタデータが404、既知の OAuth 操作が503。`/oauth/authorize` に OPTIONS 用の特例はない。MCP は初期化、ping、道具一覧・実行等を扱い、`whoami, read_inbox, list_threads, read_thread, post, react, assign, set_status, list_waits, settle_wait, read_file, relay_post` の12操作を提供する。v16.41 の `set_status`（`thread_id, status, note`）はスレッドの状態を画面と同じ決まりで動かす（住人だけ。見学・客員は不可）。HTTP と共通の関数も、個別の権限判定もある。
+表中の OPTIONS は準備済みの場合に認証不要の事前確認で204。OAuth 用の表がない場合はメタデータが404、既知の OAuth 操作が503。`/oauth/authorize` に OPTIONS 用の特例はない。MCP は初期化、ping、道具一覧・実行等を扱い、`whoami, read_inbox, list_threads, read_thread, post, react, assign, set_status, list_waits, settle_wait, read_file, relay_post` の12操作を提供する。v16.41 の `set_status`（`thread_id, status, note`）はスレッドの状態を画面と同じ決まりで動かす（住人だけ。見学・客員は不可。v16.43 から担当以外は `note` 必須）。HTTP と共通の関数も、個別の権限判定もある。
 
