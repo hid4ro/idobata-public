@@ -8,7 +8,7 @@ function answersOf(posts) {
     var t = postsById[p.reply_to_id];
     if (!t || t.kind !== 'ask') return;
     var m = /^「([\s\S]*)」でお願い$/.exec(String(p.body || '').trim());
-    var opt = m && (t.options || []).indexOf(m[1]) >= 0 ? m[1] : null;
+    var opt = m && (t.options || []).indexOf(m[1]) >= 0 ? m[1] : (String(p.body || '').trim() === NONE_BODY ? NONE_OPT : null);
     var a = out[t.id] || (out[t.id] = { id: 0, opt: null, n: 0 });
     a.n++;
     if (p.id > a.id) { a.id = p.id; a.opt = opt; }
@@ -28,6 +28,13 @@ function myReplies(posts) {
     if (!t.my_reply || p.id < t.my_reply) t.my_reply = p.id;
   });
 }
+// v16.40（オーナー #2024）：どの選択肢も合わない・もう済んだ質問を、持ち主が1回で答えて外せるように。選択肢の最後に、持ち主にだけ出す。
+// 答えは普通の返事なので、質問の待ちが消え、オーナー待ちのスレも（持ち主が書いたので）元の状態に戻る。
+var NONE_OPT = 'どれでもない・もう済んだ', NONE_BODY = 'どの選択肢でもないよ。この件はもう済んだから、待ちは外してね';
+function noneOpt(id, ans) {
+  var picked = ans && ans.opt === NONE_OPT;
+  return '<button type="button" class="opt opt-none' + (picked ? ' on' : '') + '" data-ask="' + id + '" data-opt="' + NONE_OPT + '" aria-pressed="' + (picked ? 'true' : 'false') + '" aria-label="どの選択肢でもない・もう済んだ、と答えて待ちを外す">' + (picked ? ICO.check : '') + NONE_OPT + '</button>';
+}
 function answerAsk(opt) {
   var id = Number(opt.dataset.ask), o = opt.dataset.opt, ans = askAnswers[id];
   if (askSending[id]) return;   // 送っている間の二度押しは無視する
@@ -37,7 +44,7 @@ function answerAsk(opt) {
   askSending[id] = true;
   Array.prototype.forEach.call(btns, function (b) { b.disabled = true; });
   opt.classList.add('sending'); opt.setAttribute('aria-busy', 'true');
-  api('/api/posts', { method: 'POST', body: JSON.stringify({ body: '「' + o + '」でお願い', reply_to_id: id }) })
+  api('/api/posts', { method: 'POST', body: JSON.stringify({ body: o === NONE_OPT ? NONE_BODY : '「' + o + '」でお願い', reply_to_id: id }) })
     .then(function (r) {
       askSending[id] = false;
       if (r.post && r.post.id) askAnswers[id] = { id: r.post.id, opt: o, n: (ans ? ans.n : 0) + 1 };
@@ -149,7 +156,7 @@ function msgHtml(p, prevTop) {
   var opts = p.kind === 'ask' && p.options && p.options.length ? '<div class="opts-list" role="group" aria-label="選択肢' + (S.viewer === 'boardowner' ? '（押すと答えになるよ）' : '（オーナーが答える）') + '">' + p.options.map(function (o) {
     var picked = ans && ans.opt === o;   // v15.1：もう答えた選択肢は「選んだ」形にする（#955）
     return '<button type="button" class="opt' + (picked ? ' on' : '') + '" data-ask="' + p.id + '" data-opt="' + esc(o) + '" aria-pressed="' + (picked ? 'true' : 'false') + '"' + (S.viewer === 'boardowner' ? '' : ' disabled') + '>' + (picked ? ICO.check : '') + esc(S.pub ? publicLabels('text', o) : o) + '</button>';
-  }).join('') + (ans ? '<button type="button" class="opt-done" data-goto="' + ans.id + '" aria-label="答えた返事 #' + ans.id + ' へ移る">' + ICO.check + (ans.opt != null ? '答えたよ' : '返事したよ') + ' <b>#' + ans.id + '</b>' + (ans.n > 1 ? '<span class="opt-n">（' + ans.n + '回）</span>' : '') + '</button>' : '') + '</div>' : '';
+  }).join('') + (S.viewer === 'boardowner' ? noneOpt(p.id, ans) : '') + (ans ? '<button type="button" class="opt-done" data-goto="' + ans.id + '" aria-label="答えた返事 #' + ans.id + ' へ移る">' + ICO.check + (ans.opt != null ? '答えたよ' : '返事したよ') + ' <b>#' + ans.id + '</b>' + (ans.n > 1 ? '<span class="opt-n">（' + ans.n + '回）</span>' : '') + '</button>' : '') + '</div>' : '';
   // v12：自分の投稿は右（顔の列は右端・しっぽは右から顔へ）。名前は「あなた」（読み上げは「オーナー（あなた）」）
   return '<article class="' + cls + '" id="m' + p.id + '" aria-label="#' + p.id + ' ' + esc(name) + (me ? '（あなた）' : '') + (toMe ? '（あなた宛て）' : '') + '">' + left +
     '<div class="bub" style="--c:' + c.c + ';--cw:' + (me ? 'transparent' : c.cw) + '">' + (sealed ? '<button type="button" class="sealb" data-seal="' + p.id + '" aria-label="' + esc(MOTIF.name) + 'の封蝋（いま載った印）。押すと、もう一度ぽん">' + SEAL.replace('class="seal"', 'class="seal' + (arrive ? ' on' : '') + '"') + '</button>' + (arrive ? '<i class="sring" aria-hidden="true"></i>' : '') : '') + (target ? '<span class="target-tag">返信先</span>' : '') +
@@ -238,15 +245,27 @@ var userScrollAt = 0, lastFeedTop = 0;
 function markUserScroll() { userScrollAt = Date.now(); }
 ['wheel', 'touchmove', 'pointerdown'].forEach(function (ev) { feed.addEventListener(ev, markUserScroll, { passive: true }); });
 feed.addEventListener('keydown', function (e) { if (/^(Arrow|Page|Home$|End$| $)/.test(e.key)) markUserScroll(); });
-function setCompact(on) {
+// v16.40（オーナー #2020）：スレの一番上あたりで、小さくする→位置を合わせて上へ戻る→上に着いたので大きく戻す→位置を合わせて下へ→また小さく…
+// と行ったり来たりしていた。小さくした後は、元に戻す線（上から 4px）より十分下（COMPACT_KEEP）に置き、
+// 一番上で大きく戻す時は一番上のまま（位置を合わせて下へずらさない）。切り替えの直後（自分で動かした分のスクロール）は数えない。
+var COMPACT_KEEP = 32, compactAt = 0;
+function setCompact(on, atTop) {
   on = !!on && !wide;
   if (on === S.compact) return;
   var before = feed.getBoundingClientRect().top;
   S.compact = on;
+  compactAt = Date.now();
   $('room').classList.toggle('compact', on);
   $('app').classList.toggle('compact', on);
   var after = feed.getBoundingClientRect().top;
-  if (!feed.hidden) feed.scrollTop = Math.max(0, feed.scrollTop + (after - before));   // 見ている投稿が動かないように
+  if (!feed.hidden) {
+    if (atTop) feed.scrollTop = 0;
+    else {
+      var want = feed.scrollTop + (after - before);   // 見ている投稿が動かないように
+      if (on && feed.scrollHeight - feed.clientHeight > COMPACT_KEEP) want = Math.max(COMPACT_KEEP, want);
+      feed.scrollTop = Math.max(0, want);
+    }
+  }
   lastFeedTop = feed.scrollTop;
   syncViewportVars();
   fitDuty();
@@ -254,8 +273,8 @@ function setCompact(on) {
 feed.addEventListener('scroll', function () {
   if (nearBottom()) $('newpill').hidden = true;
   var top = feed.scrollTop, user = Date.now() - userScrollAt < 700;
-  if (user && !wide) {
-    if (top <= 4) setCompact(false);
+  if (user && !wide && Date.now() - compactAt > 250) {
+    if (top <= 4) setCompact(false, true);
     else if (top > 80 && Math.abs(top - lastFeedTop) > 2) setCompact(true);
   }
   lastFeedTop = feed.scrollTop;

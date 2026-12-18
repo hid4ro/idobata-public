@@ -33,7 +33,7 @@ for (const mobile of [true, false]) {
   check(pressed.length === 1 && pressed[0] === '見えたよ', 'pressed=' + JSON.stringify(pressed))
   { const dt = await page.locator(`${g} .opt-done`).innerText(); check(/答えたよ\s*#\d+/.test(dt), "done text " + JSON.stringify(dt)) }
   const st = await page.locator(`${g} .opt.on`).evaluate(e => { const s = getComputedStyle(e); return { bg: s.backgroundColor, h: e.getBoundingClientRect().height, svg: !!e.querySelector('svg') } })
-  const off = await page.locator(`${g} .opt:not(.on)`).evaluate(e => getComputedStyle(e).backgroundColor)
+  const off = await page.locator(`${g} .opt:not(.on):not(.opt-none)`).evaluate(e => getComputedStyle(e).backgroundColor)
   check(st.bg !== off && st.svg && st.h >= 44, 'on style ' + JSON.stringify(st) + ' off ' + off)
   const dh = await page.locator(`${g} .opt-done`).evaluate(e => e.getBoundingClientRect().height)
   check(dh >= 44, 'done 44px ' + dh)
@@ -46,7 +46,7 @@ for (const mobile of [true, false]) {
   // 違うのを押すと答え直しの確認
   page.removeAllListeners('dialog')
   page.on('dialog', d => { dialogs.push(d.message()); d.dismiss() })
-  await page.locator(`${g} .opt:not(.on)`).click()
+  await page.locator(`${g} .opt:not(.on):not(.opt-none)`).click()
   await page.waitForTimeout(400)
   check(dialogs.length === 1 && /答え直す？$/.test(dialogs[0]) && dialogs[0].includes('「見えたよ」って答えてるよ'), 'redo confirm ' + JSON.stringify(dialogs))
   check(posts === 1, 'dismiss sends nothing')
