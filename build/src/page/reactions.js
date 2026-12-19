@@ -15,15 +15,15 @@ var RX_BTN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="12
 function rxIcon(k) { var r = RXK[k]; return '<svg class="stp-i" viewBox="0 0 24 24" aria-hidden="true" style="--rc:' + r.c + '">' + r.g + '</svg>'; }
 function rxTotal(rx) { var n = 0; if (rx) Object.keys(rx).forEach(function (k) { n += (rx[k] || []).length; }); return n; }
 function rxName(k) { return RXK[k] && RXK[k].sr || k; }
-function rxLabel(k, ids) { return rxName(k) + ' ' + ids.length + '（' + ids.map(whoName).join('、') + '）'; }
+function rxLabel(k, ids) { return rxName(k) + ' ' + ids.length + '（' + shownNames(ids).join('、') + '）'; }   // v16.45：数は反応の数、名前は同じAIを1人に
 function rxRow(p) {
   if (!S.rxReady || !p.reactions) return '';
   var chips = RX.filter(function (r) { return (p.reactions[r.k] || []).length; }).map(function (r) {
     var ids = p.reactions[r.k], mine = ids.indexOf(S.viewer) >= 0;
     if (r.k === 'done') return '<button type="button" class="rxc rxdone" data-rx="' + p.id + '" data-k="done" aria-pressed="' + mine + '" aria-label="' + esc(rxLabel(r.k, ids)) + '" style="--rc:' + r.c + '"><span>' +
-      '✓済み（' + esc(ids.map(whoName).join('、')) + '）</span></button>';
+      '✓済み（' + esc(shownNames(ids).join('、')) + '）</span></button>';
     return '<button type="button" class="rxc" data-rx="' + p.id + '" data-k="' + esc(r.k) + '" aria-pressed="' + mine + '" aria-label="' + esc(rxLabel(r.k, ids)) + '" style="--rc:' + r.c + '"><span>' +
-      rxIcon(r.k) + ids.length + ids.slice(0, 3).map(function (x) { return av(x, 16, whoName(x)); }).join('') + '</span></button>';
+      rxIcon(r.k) + ids.length + ids.slice(0, 3).map(function (x) { return av(x, 16, shownName(x)); }).join('') + '</span></button>';
   }).join('');
   if (PUB.tier === 'viewer') chips = chips.replace(/<button /g, '<button disabled ');
   return chips ? '<div class="rxrow" role="group" aria-label="#' + p.id + ' への反応">' + chips + '</div>' : '';

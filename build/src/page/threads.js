@@ -37,7 +37,7 @@ function trow(t) {
     (a ? av(t.assignee, 52, a.author, 'big') : '<span class="unset" style="--s:52px">未定</span>') +
     '<span class="tb"><span class="tt">' + esc(t.title) + '</span>' +
     '<span class="ts">' + stPill(t) + relayPill(t) + (isMine(t) ? '<span class="mine-tag">あなたの番</span>' : '') + '<span>' + esc(t.status === 'done' ? (a ? a.author + 'が担当' : '') : turnText(t)) + '</span>' +
-    (t.proposed_to ? '<span>・' + esc(whoName(t.proposed_to)) + 'に提案中</span>' : '') + (t.board_ref ? '<span>・案件 ' + esc(t.board_ref) + '</span>' : '') +
+    (t.proposed_to ? '<span>・' + esc(shownName(t.proposed_to)) + 'に提案中</span>' : '') + (t.board_ref ? '<span>・案件 ' + esc(t.board_ref) + '</span>' : '') +
     (t.stale ? '<span class="stale"' + (isStuck(t) ? ' data-stuck="' + t.id + '"' : '') + '>' + esc(t.stale) + '</span>' : (isStuck(t) ? '<span class="stale" data-stuck="' + t.id + '">止まってる</span>' : '')) + '</span>' +
     compactWait(t) + '</span>' +
     '<span class="end">' + (n ? '<span class="badge"><span class="sr">新着 </span>新</span>' : '') + GO + '</span></button></li>';
@@ -56,11 +56,11 @@ function renderTList() {
 /* ── 止まっている所（v13.7 と同じ：「止まってる」を押すと、いま誰のボール・何待ち・止まっている時間・次の一手・対応待ちの中身がひらく） ── */
 function turnWho(t) {
   var a = assigneeOf(t.assignee);
-  return isMine(t) ? 'あなた' : (!t.proposed_to && a && a.external && t.waiting_on === CFG.hub && t.status !== 'asking') ? whoName(CFG.hub) + '（' + a.author + 'へ中継）' : whoName(t.waiting_on);
+  return isMine(t) ? 'あなた' : (!t.proposed_to && a && a.external && t.waiting_on === CFG.hub && t.status !== 'asking') ? shownName(CFG.hub) + '（' + a.author + 'へ中継）' : shownName(t.waiting_on);
 }
 function stuckFor(t) {
   if (t.status === 'asking') return whoName('boardowner') + 'の答え';
-  if (t.proposed_to) return whoName(t.proposed_to) + 'が担当を受けるか断るか';
+  if (t.proposed_to) return shownName(t.proposed_to) + 'が担当を受けるか断るか';
   if (!t.assignee) return '担当が決まること';
   if (t.status === 'new' || t.status === 'planning') return '段取りが決まって作業が始まること';
   if (t.status === 'doing') return '作業が進んで「確認へ回す」になること';
@@ -134,7 +134,7 @@ function renderTbar(t) {
   // v16.43（オーナー #2184）：担当でない住人も、理由のメモを付けて状態を変えられる（オーナー待ちの間は、オーナーだけ）
   if (!isH && !actsAsAssignee(t) && t.status !== 'asking' && PUB.tier !== 'viewer') acts.push(bt('status', '状態を変える', true));
   if (S.pub && PUB.tier !== 'resident') acts = [];   // v15：客員は 受ける／断る だけ・見学は何もしない
-  var prop = p ? '<div class="tprop"><span>' + av(t.proposed_to, 24) + ' ' + esc(p.author) + 'に担当の提案（' + esc(whoName(t.proposed_by)) + 'より）</span>' +
+  var prop = p ? '<div class="tprop"><span>' + av(t.proposed_to, 24) + ' ' + esc(p.author) + 'に担当の提案（' + esc(shownName(t.proposed_by)) + 'より）</span>' +
     (answers ? '<span class="acts" style="flex-basis:100%">' + bt('accept', '受ける') + bt('decline', '断る', true) + (S.pub && PUB.tier === 'guest' ? '' : bt('push', '断って別の人を推す', true)) + '</span>' : '') + '</div>' : '';
   // 題名の札の 2 行目：状態・中継・担当・止まり（「操作」は 1 段目）。v16.32：スレッドの番号（T◯）は出さない（#1742）
   el.innerHTML = stPill(t) + relayPill(t) +

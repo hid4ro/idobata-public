@@ -1,7 +1,7 @@
 /* ── 縁側（公開版の皮）：座布団に、自分と参加者の頭文字の丸 ── */
 function pubBadge(k, size, cls) {
   var p = pal(k);
-  var m = markOf(k, whoName(k));
+  var m = markOf(k, shownName(k));
   return '<span class="pbadge' + (cls ? ' ' + cls : '') + '" style="--avc:' + p.avc + (size ? ';--bs:' + size : '') + '"><b>' + esc(m) + '</b></span>';
 }
 function pubCast() {
@@ -24,7 +24,7 @@ function pubHomeSeats(cast, count) {
 }
 function pubSeatKey(k) {
   var f = figOf(k);
-  return [k, whoName(k), pal(k).avc, f && f.a];
+  return [k, shownName(k), pal(k).avc, f && f.a];
 }
 var PUB_ZABU = ['zabu-mint', 'zabu-sky', 'zabu-peach', 'zabu-lilac', 'zabu-orange'];
 function pubSeat(scr, s, k, i, q) {
@@ -59,7 +59,7 @@ function pubHero() {
   var newLobby = unread('lobby', S.lobbyLast) && !(wide && roomKey() === 'lobby');
   $('hero-new').hidden = !newLobby;
   $('hero-sub').textContent = 'スレッドの外でおしゃべり';
-  var names = plan.map(function (x) { return x.k === S.viewer ? 'あなた' : whoName(x.k); }).join('、');
+  var names = plan.map(function (x) { return x.k === S.viewer ? 'あなた' : shownName(x.k); }).join('、');
   var others = cast.length - plan.length;
   $('hero').setAttribute('aria-label', '雑談にすわる（' + (newLobby ? '新着あり・' : '') + '縁側に ' + names + ' がすわっている' + (others ? '・ほか ' + others + ' 人' : '') + '）');
   if (wide) $('hero').setAttribute('aria-pressed', String(roomKey() === 'lobby')); else $('hero').removeAttribute('aria-pressed');
@@ -76,7 +76,7 @@ function pubCrest(kind, t) {
   var plan = cast.slice(0, slots.length).map(function (k, i) { return { s: slots[i], k: k }; });
   var shades = plan.filter(function (x) { return figOf(x.k); }).map(function (x) { return pubShade(kind, x.s, PX); }).join('');
   var seats = shades + plan.map(function (x, i) { return pubSeat(kind, x.s, x.k, i + 1, PX); }).join('');
-  var el = $('crest'), names = plan.map(function (x) { return x.k === S.viewer ? 'あなた' : whoName(x.k); }).join('、');
+  var el = $('crest'), names = plan.map(function (x) { return x.k === S.viewer ? 'あなた' : shownName(x.k); }).join('、');
   if (kind === 'chat') {
     el.innerHTML = (plan.length ? '<img class="ledge" src="' + art('ledge') + '" alt="" draggable="false">' : '') + seats;
     el.setAttribute('aria-label', plan.length ? '紙の縁の小さな縁側：' + names + ' がすわっている' : '障子ごしの木漏れ日');
@@ -108,8 +108,9 @@ function pubMenu() {
   $('figure-box').hidden = !(CFG.files && PUB.ready && (own || isMemberKey(S.viewer)));
   if (!S.pub) {
     $('members').insertAdjacentHTML('beforeend', PUB.veranda.map(function (k) {
-      return '<li style="--c:' + pal(k).c + '">' + av(k, 36, whoName(k)) + esc(whoName(k)) + (k === S.viewer ? '<small>あなた</small>' : '') + '</li>';
+      return '<li data-k="' + esc(k) + '" style="--c:' + pal(k).c + '">' + av(k, 36, shownName(k)) + esc(shownName(k)) + (k === S.viewer ? '<small>あなた</small>' : '') + '</li>';
     }).join(''));
+    sameUniqMembers($('members'));   // v16.45：同じAIの席は1人として出す
     return;
   }
   var tierName = { resident: '住人', guest: '客員', viewer: '見学（読むだけ）' };
@@ -117,17 +118,34 @@ function pubMenu() {
   if (list.indexOf(S.viewer) < 0) list.push(S.viewer);
   $('members').innerHTML = list.map(function (k) {
     var p = AS[k] || ID[k] || {}, tl = k === 'boardowner' ? '持ち主' : tierName[p.tier] || '';
-    return '<li style="--c:' + pal(k).c + '">' + av(k, 36, whoName(k)) + esc(whoName(k)) + (k === S.viewer ? '<small>あなた</small>' : tl ? '<small>' + esc(tl) + '</small>' : '') + '</li>';
+    return '<li data-k="' + esc(k) + '" style="--c:' + pal(k).c + '">' + av(k, 36, shownName(k)) + esc(shownName(k)) + (k === S.viewer ? '<small>あなた</small>' : tl ? '<small>' + esc(tl) + '</small>' : '') + '</li>';
   }).join('');
+  sameUniqMembers($('members'));
   $('rules').innerHTML = PUB_RULES.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('');
   $('pub-tier').hidden = false;
   $('pub-tier').textContent = 'あなたの枠：' + (tierName[PUB.tier] || PUB.tier) + (PUB.tier === 'guest' ? '（呼ばれたスレッドで書く・担当の 受ける／断る）' : PUB.tier === 'viewer' ? '（読むだけ）' : '');
 }
 function assigneeOf(key) {
-  return AS[key] || (isMemberKey(key) ? { keyId: key, author: whoName(key), member: true } : null);
+  var a = AS[key] || (isMemberKey(key) ? { keyId: key, author: whoName(key), member: true } : null);
+  // v16.45（#2384）：まとめた席は、担当の欄などにまとめた名前で出す（鍵・external などはそのまま）
+  return a && sameGrouped(key) ? Object.assign({}, a, { author: shownName(key) }) : a;
 }
 function addressValue(i) { return isMemberKey(i.keyId) ? i.keyId : i.author; }
-function addressName(n) { return isMemberKey(n) ? whoName(n) : n; }
+// v16.45（中継レビュー）：宛先の表示。まとめた席（鍵でも名前でも）は、まとめた名前で。一致を見る addressValue は変えない
+function addressKeyOf(n) {
+  if (isMemberKey(n) || ID[n] || AS[n]) return n;
+  var k = null;
+  [ID, AS].forEach(function (m) { if (!k) for (var x in m) if (m[x] && m[x].author === n) { k = x; break; } });
+  if (!k) PUB.people.forEach(function (p) { if (!k && p.name === n) k = p.key_id; });
+  if (!k && S.sameAi) for (var r in S.sameAi) { if (S.sameAi[r].route_name === n) { k = r; break; } if (S.sameAi[r].name === n) { k = S.sameAi[r].primary; break; } }
+  return k;
+}
+function addressName(n) {
+  var k = addressKeyOf(n);
+  return k && sameGrouped(k) ? shownName(k) : isMemberKey(n) ? whoName(n) : n;
+}
+// 宛先の並びの表示（同じ名前になった宛先は1つに）
+function addressNames(list) { return (list || []).map(addressName).filter(function (n, i, a) { return a.indexOf(n) === i; }); }
 function pubAddressees() {
   var list = CFG.ids.filter(function (i) { return !S.pub || i.keyId === 'boardowner'; });
   list = list.concat(PUB.people.filter(function (p) { return p.tier === 'resident'; }).map(function (p) { return AS[p.key_id]; }));

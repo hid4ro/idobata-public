@@ -105,6 +105,30 @@ function lookKey(k) {
   for (var i = 0; i < ks.length; i++) if (lookHas(ks[i])) return ks[i];
   return k;
 }
+// v16.45（オーナー #2384・#2387）：人を指す所に出す名前。同じAIにまとめた席は、まとめた表示の名前（sameName）で出す
+// （スレッドの担当・待ち・提案・中継・リアクション・縁側など）。席そのものを選ぶ所（担当の候補・当番の順番・まとめの設定・
+// ログイン中の席）と、宛先の一致を見る所は whoName のまま
+function shownName(k) { return sameGrouped(k) ? sameName(k) : whoName(k); }
+// 鍵の並びを人の名前の並びに。同じAIの席は1つにまとめ、まとめた名前で（反応の「✓済み（…）」など）
+function shownNames(keys) {
+  var seen = {};
+  return (keys || []).filter(function (k) { var p = sameKey(k); if (seen[p]) return false; seen[p] = 1; return true; }).map(shownName);
+}
+// サーバーから来た待ち・当番の { keyId, name } の名前を、まとめた名前に置き換える（サーバーの答えの形は変えない）
+function sameNames(v, d) {
+  if (!S.sameAi || !v || typeof v !== 'object' || (d = d || 0) > 6) return v;
+  if (Array.isArray(v)) { v.forEach(function (x) { sameNames(x, d + 1); }); return v; }
+  if (typeof v.keyId === 'string' && typeof v.name === 'string' && sameGrouped(v.keyId)) v.name = shownName(v.keyId);
+  for (var k in v) if (v[k] && typeof v[k] === 'object') sameNames(v[k], d + 1);
+  return v;
+}
+// メニューの「メンバー」：同じAIの2つ目以降の席（data-k）を外す。自分の席があればそちらを残す。まとめが無ければ何もしない
+function sameUniqMembers(ul) {
+  if (!S.sameAi || !ul) return;
+  var keep = {}, lis = Array.prototype.slice.call(ul.querySelectorAll('li[data-k]'));
+  lis.forEach(function (li) { var k = li.getAttribute('data-k'); if (sameGrouped(k) && (k === S.viewer || !keep[sameKey(k)])) keep[sameKey(k)] = li; });
+  lis.forEach(function (li) { var k = li.getAttribute('data-k'); if (sameGrouped(k) && keep[sameKey(k)] !== li) li.remove(); });
+}
 function sameIs(a, b) { return !!a && !!b && sameKey(a) === sameKey(b); }
 function sameGrouped(k) {
   if (!S.sameAi || !k) return false;

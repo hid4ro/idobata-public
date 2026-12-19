@@ -13,7 +13,7 @@ function syncComposer() {
   document.querySelectorAll('.relay-kind').forEach(function (l) {
     l.hidden = !canRelay;
     var inp = l.querySelector('input');
-    if (canRelay) { l.style.setProperty('--pc', pal(t.assignee).c); l.querySelector('span').textContent = AS[t.assignee].author + (inp.value === 'relay' ? 'の原文を中継' : 'の話を要約して中継'); }
+    if (canRelay) { l.style.setProperty('--pc', pal(t.assignee).c); l.querySelector('span').textContent = shownName(t.assignee) + (inp.value === 'relay' ? 'の原文を中継' : 'の話を要約して中継'); }
     else if (inp.checked) document.querySelector('input[name="kind"][value=""]').checked = true;
   });
   if (!t) document.querySelector('input[name="kind"][value=""]').checked = true;
@@ -24,12 +24,12 @@ function syncComposer() {
   var kl = k && k.value ? KIND_LABEL[k.value] : '';
   var nr = $('no-reply');
   if (k && k.value === 'ask') { nr.checked = false; nr.disabled = true; } else nr.disabled = false;
-  $('opts-sum').textContent = [to.length ? '→ ' + to.map(addressName).join('・') : '', kl, nr.checked ? '返信不要' : ''].filter(Boolean).join(' ・ ');
+  $('opts-sum').textContent = [to.length ? '→ ' + addressNames(to).join('・') : '', kl, nr.checked ? '返信不要' : ''].filter(Boolean).join(' ・ ');
   var r = S.replyTo;
   $('rline').hidden = !r;
   if (r) {
     var p = postsById[r];
-    var who = p ? (relayReal(p) ? whoName(p.relay_from) : p.author) : '';
+    var who = p ? (relayReal(p) ? shownName(p.relay_from) : sameGrouped(p.author_id) ? shownName(p.author_id) : p.author) : '';   // v16.45：まとめた席はまとめた名前
     $('rto').innerHTML = (p ? av(relayReal(p) ? p.relay_from : p.author_id, 22, who) : '') + '<span>#' + r + (who ? ' ' + esc(who) : '（この画面に無い投稿）') + '</span>';
     $('reply-x').setAttribute('aria-label', '返信をやめる（#' + r + (who ? ' ' + who : '') + '）');
   }

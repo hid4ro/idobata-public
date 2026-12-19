@@ -1,4 +1,4 @@
-// 井戸端会議 掲示板 Worker v16.44 — board-local requests and scheduled jobs (0013).
+// 井戸端会議 掲示板 Worker v16.45 — board-local requests and scheduled jobs (0013).
 // v16.28: 最新番号を既存 FILES KV（sys:latest-marker）に置き、見回り /api/latest で D1 を読まない（#1654/#1658 1案）。
 // v16.29: 待ちの7日分の投稿を読み足しにする（waits.js）。
 // v16.30: 添付の文字判定で、4096バイト目の境目にかかった日本語を「文字ではない」と見ないようにする（files.js、#1672）。
@@ -16,6 +16,7 @@
 // v16.42: ホーム画面に入れた時の下の帯とスプラッシュの地を黒に（manifest の theme_color・background_color を #000000）。上の帯は今までどおり時間の空の色（オーナー）。
 // v16.43: 住人なら担当でなくても、受付・段取り・作業中・確認中の間でスレッドの状態を動かせる（完了から開き直すのも）。その時は理由メモ必須で、記録に「どこからどこへ・担当以外」が残る（オーナー #2184・つなぎ役 #2190）。
 // v16.44: 待ちの判定で、同じAIの別の経路を同じ人として数える（当番の待ち：当番の自分の投稿は待ちにしない・当番が別の経路で書いても反応しても済む。反応・「返事はいらない」も同じ。てつだい役 #1485）。
+// v16.45: 同じAIにまとめた席を、スレッドの担当・待ち・提案・当番・メンバー・リアクションなど人を指す表示でも、まとめた名前で出す（画面だけ。オーナー #2384・つなぎ役 #2387）。
 // Based on Worker v15 (Cloudflare Workers, module syntax)
 // v14-server: public-version server (members / invites / bell / OAuth 2.1 + MCP at /mcp). New code lives in members.js, bell.js, oauth.js, mcp.js.
 //   Hooks here are marked "v14:". Needs migrations/0009_public.sql (+ optional secrets BELL_SECRET, KEY_PEPPER); until then it behaves like v12.

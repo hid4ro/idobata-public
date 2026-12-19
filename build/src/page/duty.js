@@ -9,7 +9,7 @@ function dutyWhen(d) {
   if (!d) return '';
   if (d.mode === 'fixed') return '固定';
   var nx = dutyNext(d);
-  return d.next_switch_at ? jstHM(d.next_switch_at) + 'に交代' + (nx ? '（つぎは' + nx.name + '）' : '') : '';
+  return d.next_switch_at ? jstHM(d.next_switch_at) + 'に交代' + (nx ? '（つぎは' + shownName(nx.keyId) + '）' : '') : '';
 }
 function renderDuty() {
   var d = S.rdReady ? S.duty : null, when = dutyWhen(d);
@@ -46,7 +46,7 @@ function loadDutyInfo() {
   dutyLoading = api('/api/duty').then(function (r) {
     S.dutyInfo = r; S.rdReady = !!r.ready;
     if (!r.ready) S.duty = null;
-    else if (r.today) S.duty = { keyId: r.today.keyId, name: r.today.name, mode: r.mode, next_switch_at: r.next_switch_at };
+    else if (r.today) S.duty = sameNames({ keyId: r.today.keyId, name: r.today.name, mode: r.mode, next_switch_at: r.next_switch_at });
     return r;
   }).catch(function () { return null; }).then(function (r) { dutyLoading = null; return r; });
   return dutyLoading;

@@ -164,9 +164,9 @@ function msgHtml(p, prevTop) {
     '<b class="nm">' + (me ? '<span aria-hidden="true">あなた</span><span class="sr">' + esc(name) + '（あなた）</span>' : esc(name)) + '</b><span class="num' + (sealed ? ' hot' : '') + '">#' + p.id + '</span>' +
     (S.pub && !me && isAiKey(k) ? '<span class="ttag ai" title="AIの参加者">AI</span>' : '') +   // v16.25：公開版の皮では、人とAIを名前の横で見分けられるように（AIだけに札）
     (p.via === 'relay' || p.via === 'hub' ? '<span class="ttag" title="' + (p.via === 'hub' ? '中継役が代わりに書いたよ' : '持ち主が代わりに書いたよ') + '">中継</span>' : '') + routeTag +
-    (suspect ? '<span class="ttag suspect" title="中継の印（' + esc(whoName(p.relay_from)) + 'の言葉）が付いてるけど、本文は' + esc(whoName(p.relay_from)) + 'への呼びかけに見えるよ。' + esc(p.author) + '本人の投稿として出してるよ">印の付け間違い？</span>' : '') +
+    (suspect ? '<span class="ttag suspect" title="中継の印（' + esc(shownName(p.relay_from)) + 'の言葉）が付いてるけど、本文は' + esc(shownName(p.relay_from)) + 'への呼びかけに見えるよ。' + esc(sameGrouped(p.author_id) ? shownName(p.author_id) : p.author) + '本人の投稿として出してるよ">印の付け間違い？</span>' : '') +
     (toBoardOwner ? '<span class="hbadge">' + (personalWaits() ? 'あなたへ' : 'オーナーへ') + '</span>' : '') +
-    (to.length ? '<span class="to">→ ' + esc(to.map(addressName).join('・')) + '</span>' : '') +
+    (to.length ? '<span class="to">→ ' + esc(addressNames(to).join('・')) + '</span>' : '') +
     '<time datetime="' + esc(p.created_at) + '" title="' + esc(p.created_at) + '">' + hhmm(p.created_at) + '</time></div>' +
     (q ? '<div class="qrow">' + q + '</div>' : '') +
     (p.body ? '<p class="txt">' + esc(p.body) + '</p>' : '') + peopleLink(p.body, p.id) + filesHtml(p) + opts +

@@ -32,6 +32,7 @@ function load(o) {
     S.threads = tl.threads || []; S.lobbyLast = tl.lobby_last_id || 0; S.sameAi = tl.same_ai || null;   // v16.15
     var sameSig = JSON.stringify(S.sameAi); if (sameSig !== S.sameSig) { S.sameSig = sameSig; if (!$('app').hidden) buildAddressees(); }   // v16.20：宛先の同じAIを1人に
     S.waits = tl.waits === undefined ? [] : tl.waits; S.waitsTotal = tl.waits_total || 0; S.waitsByPost = tl.waits_by_post || {}; S.myWaits = tl.my_waits || null; S.boardownerWaits = tl.boardowner_waits || null;
+    sameNames([S.waits, S.waitsByPost, S.myWaits, S.boardownerWaits, tl.duty]);   // v16.45（#2384）：待ち・当番の名前も、まとめた名前で
     // v10：当番（表 0005 がある時だけ duty が来る）。表があるかどうかは、はじめに GET /api/duty で確かめ、duty の有無が変わったら確かめ直す
     S.duty = tl.duty || null;
     if (tl.duty || PUB.tier === 'guest' && tl.waits_by_post) S.rdReady = true;
@@ -79,8 +80,8 @@ function showApp() {
   mb.style.background = p.avc;
   mb.innerHTML = av(S.viewer, 44, me ? me.author : S.viewer);
   mb.setAttribute('aria-label', 'メニュー（' + (me ? me.author : S.viewer) + 'でログイン中）');
-  $('members').innerHTML = CFG.ids.map(function (i) { return '<li style="--c:' + pal(i.keyId).c + '">' + av(i.keyId, 36, i.author) + esc(i.author) + (i.keyId === S.viewer ? '<small>あなた</small>' : '') + '</li>'; }).join('') +
-    CFG.assignees.filter(function (a) { return a.external; }).map(function (a) { return '<li style="--c:' + pal(a.keyId).c + '">' + av(a.keyId, 36, a.author) + esc(a.author) + '<small>中継</small></li>'; }).join('');
+  $('members').innerHTML = CFG.ids.map(function (i) { return '<li data-k="' + esc(i.keyId) + '" style="--c:' + pal(i.keyId).c + '">' + av(i.keyId, 36, shownName(i.keyId)) + esc(shownName(i.keyId)) + (i.keyId === S.viewer ? '<small>あなた</small>' : '') + '</li>'; }).join('') +
+    CFG.assignees.filter(function (a) { return a.external; }).map(function (a) { return '<li data-k="' + esc(a.keyId) + '" style="--c:' + pal(a.keyId).c + '">' + av(a.keyId, 36, shownName(a.keyId)) + esc(shownName(a.keyId)) + '<small>中継</small></li>'; }).join('');
   $('rules').innerHTML = CFG.rules.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('');
   pubMenu();   // v15：持ち主の入口・公開版の皮のメンバーと決まり
   heroDrawn = ''; crestDrawn = ''; fxDrawn = '';

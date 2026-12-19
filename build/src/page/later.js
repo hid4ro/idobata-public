@@ -11,7 +11,7 @@ function openLater(id) {
   if (!w) return;
   laterPost = id;
   var p = postsById[id], now = Date.now();
-  $('later-what').textContent = '#' + id + (p ? ' ' + whoName(p.author_id) + '「' + short(String(p.body || '').replace(/\s+/g, ' '), 24) + '」' : '') +
+  $('later-what').textContent = '#' + id + (p ? ' ' + shownName(p.author_id) + '「' + short(String(p.body || '').replace(/\s+/g, ' '), 24) + '」' : '') +
     (laterOn(w) ? '。いまは ' + jstHM(w.later) + ' まで あとで' : '。期限が来ると、また「あなた待ち」に戻るよ');
   $('later-choices').innerHTML = laterChoices(now).map(function (c) {
     return '<button type="button" class="btn ghost lchoice" data-until="' + esc(jstIso(c.t)) + '">' + ICO.clock + '<span>' + esc(c.label) + '</span><small>〜' + esc(jstHM(c.t)) + '</small></button>';
