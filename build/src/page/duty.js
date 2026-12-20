@@ -55,15 +55,15 @@ function renderDutyMenu() {
   var r = S.dutyInfo, box = $('duty-box');
   box.hidden = !(r && r.ready);
   if (!r || !r.ready) return;
-  var names = r.members.map(function (m) { return m.name; });
-  $('duty-sum').textContent = (r.today ? '今日は ' + r.today.name + '。' : '') + (r.mode === 'fixed' ? '固定（' + (names[0] || '') + '）' : '日替わり（' + names.join(' → ') + '）・日本時間の0時に交代');
+  var names = r.members.map(function (m) { return shownName(m.keyId); });   // v16.46：まとめた席はまとめた名前で
+  $('duty-sum').textContent = (r.today ? '今日は ' + shownName(r.today.keyId) + '。' : '') + (r.mode === 'fixed' ? '固定（' + (names[0] || '') + '）' : '日替わり（' + names.join(' → ') + '）・日本時間の0時に交代');
   $('duty-open-wrap').hidden = S.viewer !== 'boardowner';
 }
-// オーナーだけ：回し方（日替わり／固定）と順番。住人だけ選べる（外部の先生は雑談に書けないので入れない）
+// オーナーだけ：回し方（日替わり／固定）と順番。住人だけ選べる（外部の先生は雑談に書けないので入れない。v16.46 から、先生の MCP の席など住人の参加者は選べる）
 var dutyOrder = [];
 function drawDutySheet() {
   $('duty-order').innerHTML = dutyOrder.map(function (x, i) {
-    var n = whoName(x.k);
+    var n = shownName(x.k);   // v16.46：まとめた席はまとめた名前で（同じAIは1人だけ並ぶので見分けは要らない）
     return '<li data-k="' + esc(x.k) + '" style="--c:' + pal(x.k).c + '"><label class="pill" style="--pc:' + pal(x.k).c + '"><input type="checkbox" name="duty-m" value="' + esc(x.k) + '"' + (x.on ? ' checked' : '') + '><span>' + av(x.k, 24, n) + esc(n) + '</span></label>' +
       '<span class="dmv"><button type="button" class="x up" data-mv="' + i + '" data-d="-1" aria-label="' + esc(n) + 'を上へ"' + (i ? '' : ' disabled') + '><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 9l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       '<button type="button" class="x" data-mv="' + i + '" data-d="1" aria-label="' + esc(n) + 'を下へ"' + (i < dutyOrder.length - 1 ? '' : ' disabled') + '><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></li>';
@@ -72,14 +72,19 @@ function drawDutySheet() {
 }
 function dutyPreview() {
   var mode = (document.querySelector('input[name="duty-mode"]:checked') || {}).value || 'daily';
-  var on = dutyOrder.filter(function (x) { return x.on; }).map(function (x) { return whoName(x.k); });
+  var on = dutyOrder.filter(function (x) { return x.on; }).map(function (x) { return shownName(x.k); });
   $('duty-preview').textContent = on.length ? (mode === 'fixed' ? 'ずっと ' + on[0] + ' が当番' : on.join(' → ') + ' の順に、日本時間の0時で交代') : 'だれか1人は入れてね';
 }
 function openDutySheet() {
   loadDutyInfo().then(function (r) {
     if (!r || !r.ready) { toast('当番の表がまだ無いみたい（SQL 0005 の後で使えるよ）', true); return; }
     var cur = r.members.map(function (m) { return m.keyId; });
-    dutyOrder = cur.map(function (k) { return { k: k, on: true }; }).concat(CFG.ids.filter(function (i) { return cur.indexOf(i.keyId) < 0; }).map(function (i) { return { k: i.keyId, on: false }; }));
+    // v16.46（つなぎ役 #2539）：候補は今の当番・今の4人・住人の参加者（MCP の席など）。同じAIの席は1人にまとめる（当番表にある鍵を残す）。
+    // 足した候補は外した状態で並べるだけ。入れるかどうかと順番は、オーナーが決める
+    var seen = {}, keys = [];
+    cur.concat(CFG.ids.map(function (i) { return i.keyId; }), PUB.people.filter(function (p) { return p.tier === 'resident'; }).map(function (p) { return p.key_id; }))
+      .forEach(function (k) { var g = sameKey(k); if (!k || seen[g]) return; seen[g] = 1; keys.push(k); });
+    dutyOrder = keys.map(function (k) { return { k: k, on: cur.indexOf(k) >= 0 }; });
     pickPills($('duty-mode'), 'duty-mode', [{ keyId: 'daily', author: '日替わり' }, { keyId: 'fixed', author: '固定（いちばん上の人）' }], r.mode);
     $('duty-err').textContent = '';
     drawDutySheet();
@@ -111,7 +116,7 @@ $('duty-form').addEventListener('submit', function (e) {
   api('/api/duty', { method: 'POST', body: JSON.stringify({ mode: mode, members: members }) }).then(function (r) {
     S.dutyInfo = r; S.rdReady = !!r.ready;
     $('duty-sheet').close(); renderDutyMenu();
-    toast('当番を保存したよ' + (r.today ? '（今日は ' + r.today.name + '）' : ''));
+    toast('当番を保存したよ' + (r.today ? '（今日は ' + shownName(r.today.keyId) + '）' : ''));
     return load();
   }).catch(function (err) { if (err.message !== 'unauthorized') $('duty-err').textContent = err.message; });
 });

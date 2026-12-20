@@ -57,8 +57,10 @@ function roomOf(threadId) { return threadId ? `thread:${threadId}` : "lobby"; }
 
 // ── 当番 ──
 function dutyKey() { return boardId === 1 ? DUTY_SCOPE : "b" + boardId + ":" + DUTY_SCOPE; }
-async function dutyCandidates(env) {
-  if (boardId === 1) return BY_KEY_ID;
+// v16.46（つなぎ役 #2539）：掲示板1でも、住人の席（MCP・鍵の参加者。そうだん先生MCP・Codex先生MCP など）を候補にする。
+// 掲示板1は当番表に参加者の鍵（m<番号>）がある時だけ参加者の表を読む（いつもの読み込みで D1 を増やさない）
+async function dutyCandidates(env, withMembers) {
+  if (boardId === 1 && !withMembers) return BY_KEY_ID;
   const { results } = await env.DB.prepare(`SELECT id, name FROM @members WHERE tier='resident' AND revoked_at IS NULL
     AND (expires_at IS NULL OR expires_at > ${NOW})`).all();
   const people = Object.assign(Object.create(null), BY_KEY_ID);
@@ -71,8 +73,9 @@ async function loadDuty(env, ms) {
     "SELECT mode, members, updated_by, updated_at FROM @duty_roster WHERE scope = ?"
   ).bind(dutyKey()).first();
   const mode = row && DUTY_MODES.includes(row.mode) ? row.mode : DUTY_DEFAULT.mode;
-  const people = row ? await dutyCandidates(env) : BY_KEY_ID;
-  const members = (row ? splitAddressed(row.members) : DUTY_DEFAULT.members).filter(k => Object.hasOwn(people, k));
+  const listed = row ? splitAddressed(row.members) : DUTY_DEFAULT.members;
+  const people = row ? await dutyCandidates(env, listed.some(isMemberKeyId)) : BY_KEY_ID;
+  const members = listed.filter(k => Object.hasOwn(people, k));
   const today = dutyPick(mode, members, now);
   return {
     scope: DUTY_SCOPE, mode,
@@ -102,10 +105,13 @@ async function setDuty(env, identity, data) {
   if (data.members !== undefined) {
     const raw = Array.isArray(data.members) ? data.members : String(data.members || "").split(",");
     const names = raw.map((v) => String(v).trim()).filter(Boolean);
-    const people = await dutyCandidates(env);
+    const people = await dutyCandidates(env, true);
     const resolved = names.map(n => Object.hasOwn(people, n) ? people[n] : identityOf(n, null));
-    if (resolved.some((i) => !i)) fail(400, `members は ${IDENTITIES.map((i) => i.keyId).join(" / ")} から選んでね`);
-    members = [...new Set(resolved.map((i) => i.keyId))];
+    if (resolved.some((i) => !i)) fail(400, `members は ${IDENTITIES.map((i) => i.keyId).join(" / ")} か、住人の参加者（m<番号>）から選んでね`);
+    // v16.46：同じAIにまとめた席は1人として数える（先に書いた方を残す）
+    await sameAi(env);
+    const seen = new Set();
+    members = resolved.map((i) => i.keyId).filter((k) => { const c = canon(k); if (seen.has(c)) return false; seen.add(c); return true; });
   }
   if (!members.length) fail(400, "当番は1人以上いるよ");
   await env.DB.prepare(

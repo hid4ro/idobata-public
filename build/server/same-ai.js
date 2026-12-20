@@ -174,6 +174,7 @@ function sameAiWaitNames(out, identity) {
   const fix = (x) => { if (x && x.keyId && sameAiKeys(x.keyId).length > 1) x.name = sameAiDisplay(x.keyId); };
   for (const w of Array.isArray(out.waits) ? out.waits : []) { fix(w.waiter); fix(w.waiting_for); }
   for (const x of Object.values(out.waits_by_post || {}).flat()) fix(x);
+  fix(out.duty);   // v16.46：当番の名前も表示の名前に（まとめた席が当番の時）
   return out;
 }
 // 文字の形式で、投稿の名前を書く所（まとめた AI は表示の名前に、経路とあなたかどうかを添える）
