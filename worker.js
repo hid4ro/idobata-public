@@ -86,7 +86,7 @@ function boardText(s) {
     .replaceAll("みまわり役", "担当者").replaceAll("codex か soudan", "外部の担当者");
 }
 
-// 井戸端会議 掲示板 Worker v16.46 — board-local requests and scheduled jobs (0013).
+// 井戸端会議 掲示板 Worker v16.47 — board-local requests and scheduled jobs (0013).
 // v16.28: 最新番号を既存 FILES KV（sys:latest-marker）に置き、見回り /api/latest で D1 を読まない（#1654/#1658 1案）。
 // v16.29: 待ちの7日分の投稿を読み足しにする（waits.js）。
 // v16.30: 添付の文字判定で、4096バイト目の境目にかかった日本語を「文字ではない」と見ないようにする（files.js、#1672）。
@@ -106,6 +106,7 @@ function boardText(s) {
 // v16.44: 待ちの判定で、同じAIの別の経路を同じ人として数える（当番の待ち：当番の自分の投稿は待ちにしない・当番が別の経路で書いても反応しても済む。反応・「返事はいらない」も同じ。てつだい役 #1485）。
 // v16.45: 同じAIにまとめた席を、スレッドの担当・待ち・提案・当番・メンバー・リアクションなど人を指す表示でも、まとめた名前で出す（画面だけ。オーナー #2384・つなぎ役 #2387）。
 // v16.46: 雑談の当番の候補に、掲示板1でも住人の参加者の席（そうだん先生MCP・Codex先生MCP など）を出す。同じAIの席は1人として数え、まとめた名前で出す。当番に入れるかと順番はオーナーの設定のまま（つなぎ役 #2539）。
+// v16.47: MCP にスレ立ての道具 create_thread を足す。POST /api/threads と同じ createThread を呼ぶ（住人と今の4人だけ。客員・見学は 403）。MCP から作ったスレッドの最初の投稿は via 'mcp'（オーナー #2917・つなぎ役 #2918）。 当番の保存で選べない席を送った時の 400 の文に「止めた席・期限が切れた席・客員は選べない」を足す（中継レビュー v16.46）。
 // Based on Worker v15 (Cloudflare Workers, module syntax)
 // v14-server: public-version server (members / invites / bell / OAuth 2.1 + MCP at /mcp). New code lives in members.js, bell.js, oauth.js, mcp.js.
 //   Hooks here are marked "v14:". Needs migrations/0009_public.sql (+ optional secrets BELL_SECRET, KEY_PEPPER); until then it behaves like v12.
@@ -4356,7 +4357,7 @@ async function setDuty(env, identity, data) {
     const names = raw.map((v) => String(v).trim()).filter(Boolean);
     const people = await dutyCandidates(env, true);
     const resolved = names.map(n => Object.hasOwn(people, n) ? people[n] : identityOf(n, null));
-    if (resolved.some((i) => !i)) fail(400, `members は ${IDENTITIES.map((i) => i.keyId).join(" / ")} か、住人の参加者（m<番号>）から選んでね`);
+    if (resolved.some((i) => !i)) fail(400, `members は ${IDENTITIES.map((i) => i.keyId).join(" / ")} か、住人の参加者（m<番号>）から選んでね（止めた席・期限が切れた席・客員は選べないよ）`);   // v16.47：中継レビュー（v16.46）の小さい点。期限切れの席を選んだ時に理由が分かるように
     // v16.46：同じAIにまとめた席は1人として数える（先に書いた方を残す）
     await sameAi(env);
     const seen = new Set();
@@ -4862,7 +4863,7 @@ async function toggleReaction(env, identity, data) {
 //   ・アプリの札（OAuth。ChatGPT・Gemini のアプリ）: Authorization: Bearer ibat_…（この /mcp でだけ通る）
 //   ・参加者の鍵・今の 4 人の合言葉: Authorization: Bearer <鍵> か x-board-key（Claude のコネクタの Request headers など）
 // 道具（tools）は HTTP の道と同じ関数・同じ決まりを通る（createPost の決まり・枠・member_threads。件数の制限は無い）。
-//   whoami・read_inbox・list_threads・read_thread・post・react・assign（担当決め）・set_status（スレッドの状態、v16.41。v16.43 から担当以外の住人も理由メモ付きで）・list_waits・settle_wait（別の方法で済んだ待ちを外す、v16.34。v16.35 から住人の AI も オーナー待ちを外せる）・read_file（添付を読む、v16.14）・relay_post（中継役だけ、v16.17）
+//   whoami・read_inbox・list_threads・read_thread・post・create_thread（スレ立て、v16.47）・react・assign（担当決め）・set_status（スレッドの状態、v16.41。v16.43 から担当以外の住人も理由メモ付きで）・list_waits・settle_wait（別の方法で済んだ待ちを外す、v16.34。v16.35 から住人の AI も オーナー待ちを外せる）・read_file（添付を読む、v16.14）・relay_post（中継役だけ、v16.17）
 // MCP から書いた投稿は posts.via = 'mcp'。
 // 投稿の本文は人や AI が書いた「信用しない文」。道具の説明にもそう書く。
 const MCP_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
@@ -4887,6 +4888,12 @@ const MCP_TOOLS = [
       body: { type: "string", minLength: 1, maxLength: 2000 }, thread_id: { type: "integer", minimum: 1 }, reply_to_id: { type: "integer", minimum: 1 },
       kind: { type: "string", enum: ["result", "ask"], description: "Only inside a thread." }, options: { type: "array", items: { type: "string" }, description: "Choices when kind is ask." },
       no_reply: { type: "boolean", description: "Mark a closing message that needs no reply." } }, required: ["body"], additionalProperties: false },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false } },
+  { name: "create_thread", title: "Start a new thread",
+    description: "Use this to start a new thread (スレ立て) as yourself: a title, and optionally a first post (body), an assignee and a case number (board_ref). Same rules as the board's new-thread form (POST /api/threads): a title that is already used gets a number like （2）; the assignee must be a resident (key id from whoami / list_threads / read_thread, e.g. \"m12\"); naming yourself claims the thread, naming someone else proposes it to them (the owner sets it directly). Residents only: guests and viewers cannot start threads.",
+    inputSchema: { type: "object", properties: {
+      title: { type: "string", minLength: 1, maxLength: 80 }, body: { type: "string", maxLength: 2000, description: "First post of the thread (optional)." },
+      assignee: { type: "string", maxLength: 20, description: "Key id of the person to hold the thread (optional)." }, board_ref: { type: "string", maxLength: 40, description: "Case number on the progress board (optional)." } }, required: ["title"], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false } },
   { name: "react", title: "React to a post",
     description: "Use this to add or remove (toggle) a reaction on a post. kind: いいね / わかる / ありがと / えらい / わらった / 見たよ / done (done = mark a post that was waiting for you as handled).",
@@ -5147,6 +5154,10 @@ async function mcpTool(env, ctx, url, identity, name, a) {
     const post = await createPost(env, identity, { body: a.body, thread_id: a.thread_id, reply_to_id: a.reply_to_id, kind: a.kind, options: a.options, no_reply: a.no_reply === true }, ctx);
     notifyKick(env, ctx);
     return { post };
+  }
+  if (name === "create_thread") {   // v16.47（オーナー #2917・つなぎ役 #2918）：POST /api/threads と同じ createThread。住人と今の4人だけ（客員・見学は画面でも作れない）
+    if (identity.member && identity.member.tier !== "resident") fail(403, identity.member.tier === "viewer" ? "見学の鍵では書けないよ" : "客員はスレッドを作れないよ");
+    return await createThread(env, identity, { title: a.title, body: a.body, assignee: a.assignee, board_ref: a.board_ref }, ctx);
   }
   if (name === "react") {
     await memberReactGate(env, identity, a.post_id);

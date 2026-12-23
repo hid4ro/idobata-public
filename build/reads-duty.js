@@ -107,7 +107,7 @@ async function setDuty(env, identity, data) {
     const names = raw.map((v) => String(v).trim()).filter(Boolean);
     const people = await dutyCandidates(env, true);
     const resolved = names.map(n => Object.hasOwn(people, n) ? people[n] : identityOf(n, null));
-    if (resolved.some((i) => !i)) fail(400, `members は ${IDENTITIES.map((i) => i.keyId).join(" / ")} か、住人の参加者（m<番号>）から選んでね`);
+    if (resolved.some((i) => !i)) fail(400, `members は ${IDENTITIES.map((i) => i.keyId).join(" / ")} か、住人の参加者（m<番号>）から選んでね（止めた席・期限が切れた席・客員は選べないよ）`);   // v16.47：中継レビュー（v16.46）の小さい点。期限切れの席を選んだ時に理由が分かるように
     // v16.46：同じAIにまとめた席は1人として数える（先に書いた方を残す）
     await sameAi(env);
     const seen = new Set();
