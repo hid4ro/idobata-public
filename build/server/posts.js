@@ -110,6 +110,18 @@ async function insertPost(env, identity, { body, replyToId = null, addressed = [
   return shapePost(row);
 }
 
+// Member addresses use stable ids, never names that can change or be reused.
+// v16.48：スレッドを作る時の最初の投稿（createThread）でも同じ確かめをするので関数にした（中身は今までと同じ）
+async function checkMemberAddressed(env, addressed) {
+  const ids = addressed.filter(isMemberKeyId);
+  if (ids.length) {
+    const rows = await env.DB.prepare(
+      "SELECT id FROM @members WHERE id IN (SELECT value FROM json_each(?)) AND tier = 'resident' AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > " + NOW + ")"
+    ).bind(JSON.stringify(ids.map(k => Number(k.slice(1))))).all();
+    if (rows.results.length !== ids.length || ids.some(k => k[1] === '0')) fail(400, "宛先を選び直してね");
+  }
+}
+
 async function createPost(env, identity, data, ctx) {
   const body = String((data && data.body) || "").trim();
   const fileIds = await checkPostFiles(env, identity, data && data.files);
@@ -147,14 +159,7 @@ async function createPost(env, identity, data, ctx) {
     thread = await env.DB.prepare("SELECT * FROM @threads WHERE id = ?").bind(threadId).first();
     if (!thread) fail(404, "そのスレッドはないよ");
   }
-  // Member addresses use stable ids, never names that can change or be reused.
-  const ids = addressed.filter(isMemberKeyId);
-  if (ids.length) {
-    const rows = await env.DB.prepare(
-      "SELECT id FROM @members WHERE id IN (SELECT value FROM json_each(?)) AND tier = 'resident' AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > " + NOW + ")"
-    ).bind(JSON.stringify(ids.map(k => Number(k.slice(1))))).all();
-    if (rows.results.length !== ids.length || ids.some(k => k[1] === '0')) fail(400, "宛先を選び直してね");
-  }
+  await checkMemberAddressed(env, addressed);
   memberWriteCheck(identity, threadId);   // v14: guests only in their threads, viewers never
   if (kind && !thread) fail(400, "result / ask / relay はスレッドの中で使ってね");
   // 先生の返事の中継: 運べるのはつなぎ役（とオーナー）。だれの返事かを relay_from で残す。

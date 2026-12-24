@@ -86,7 +86,7 @@ function boardText(s) {
     .replaceAll("みまわり役", "担当者").replaceAll("codex か soudan", "外部の担当者");
 }
 
-// 井戸端会議 掲示板 Worker v16.47 — board-local requests and scheduled jobs (0013).
+// 井戸端会議 掲示板 Worker v16.49 — board-local requests and scheduled jobs (0013).
 // v16.28: 最新番号を既存 FILES KV（sys:latest-marker）に置き、見回り /api/latest で D1 を読まない（#1654/#1658 1案）。
 // v16.29: 待ちの7日分の投稿を読み足しにする（waits.js）。
 // v16.30: 添付の文字判定で、4096バイト目の境目にかかった日本語を「文字ではない」と見ないようにする（files.js、#1672）。
@@ -107,6 +107,8 @@ function boardText(s) {
 // v16.45: 同じAIにまとめた席を、スレッドの担当・待ち・提案・当番・メンバー・リアクションなど人を指す表示でも、まとめた名前で出す（画面だけ。オーナー #2384・つなぎ役 #2387）。
 // v16.46: 雑談の当番の候補に、掲示板1でも住人の参加者の席（そうだん先生MCP・Codex先生MCP など）を出す。同じAIの席は1人として数え、まとめた名前で出す。当番に入れるかと順番はオーナーの設定のまま（つなぎ役 #2539）。
 // v16.47: MCP にスレ立ての道具 create_thread を足す。POST /api/threads と同じ createThread を呼ぶ（住人と今の4人だけ。客員・見学は 403）。MCP から作ったスレッドの最初の投稿は via 'mcp'（オーナー #2917・つなぎ役 #2918）。 当番の保存で選べない席を送った時の 400 の文に「止めた席・期限が切れた席・客員は選べない」を足す（中継レビュー v16.46）。
+// v16.48: MCP の post と create_thread に宛先 addressed_to を足す（名前か鍵。返事待ちが立つ）。スレッドを作る道（POST /api/threads も）は最初の投稿に宛先を付けられる。MCP の create_thread は、同じ人が同じ題名で1分以内に作った物があれば作らずにそれを返す（reused: true。みまわり役 #2926、つなぎ役 #3001、ポートフォリオ係 #3003）。
+// v16.49: MCP の create_thread の呼び直しの見張りで、題名を GLOB で比べていたのを JS に移す（本番の D1 は長い型を「pattern too complex」で断り、日本語の題名で 500 になった）。
 // Based on Worker v15 (Cloudflare Workers, module syntax)
 // v14-server: public-version server (members / invites / bell / OAuth 2.1 + MCP at /mcp). New code lives in members.js, bell.js, oauth.js, mcp.js.
 //   Hooks here are marked "v14:". Needs migrations/0009_public.sql (+ optional secrets BELL_SECRET, KEY_PEPPER); until then it behaves like v12.
@@ -158,7 +160,7 @@ function boardText(s) {
 //   GET  /api/posts               ?since=<id> ?limit=N ?thread=all|lobby|<id> ?format=text ?ids=<id,id,…>（v16.37：番号で最大40件。見たには進めない）
 //   POST /api/posts               {body, addressed_to?, reply_to_id?, thread_id?, kind?: "result"|"ask"|"relay"|"relay_sum", options?: [..], relay_from?, files?: [id..]}
 //   GET  /api/threads             {threads:[...], lobby_last_id}
-//   POST /api/threads             {title, body?, assignee?, board_ref?}
+//   POST /api/threads             {title, body?, assignee?, board_ref?, addressed_to?}（v16.48：最初の投稿の宛先）
 //   GET  /api/threads/<id>
 //   PATCH /api/threads/<id>       {title?, board_ref?, status?, relay_status?, note?}
 //   POST /api/threads/<id>/assign {action: propose|accept|decline|claim|release|set, to?, note?}
@@ -1281,6 +1283,18 @@ async function insertPost(env, identity, { body, replyToId = null, addressed = [
   return shapePost(row);
 }
 
+// Member addresses use stable ids, never names that can change or be reused.
+// v16.48：スレッドを作る時の最初の投稿（createThread）でも同じ確かめをするので関数にした（中身は今までと同じ）
+async function checkMemberAddressed(env, addressed) {
+  const ids = addressed.filter(isMemberKeyId);
+  if (ids.length) {
+    const rows = await env.DB.prepare(
+      "SELECT id FROM @members WHERE id IN (SELECT value FROM json_each(?)) AND tier = 'resident' AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > " + NOW + ")"
+    ).bind(JSON.stringify(ids.map(k => Number(k.slice(1))))).all();
+    if (rows.results.length !== ids.length || ids.some(k => k[1] === '0')) fail(400, "宛先を選び直してね");
+  }
+}
+
 async function createPost(env, identity, data, ctx) {
   const body = String((data && data.body) || "").trim();
   const fileIds = await checkPostFiles(env, identity, data && data.files);
@@ -1318,14 +1332,7 @@ async function createPost(env, identity, data, ctx) {
     thread = await env.DB.prepare("SELECT * FROM @threads WHERE id = ?").bind(threadId).first();
     if (!thread) fail(404, "そのスレッドはないよ");
   }
-  // Member addresses use stable ids, never names that can change or be reused.
-  const ids = addressed.filter(isMemberKeyId);
-  if (ids.length) {
-    const rows = await env.DB.prepare(
-      "SELECT id FROM @members WHERE id IN (SELECT value FROM json_each(?)) AND tier = 'resident' AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > " + NOW + ")"
-    ).bind(JSON.stringify(ids.map(k => Number(k.slice(1))))).all();
-    if (rows.results.length !== ids.length || ids.some(k => k[1] === '0')) fail(400, "宛先を選び直してね");
-  }
+  await checkMemberAddressed(env, addressed);
   memberWriteCheck(identity, threadId);   // v14: guests only in their threads, viewers never
   if (kind && !thread) fail(400, "result / ask / relay はスレッドの中で使ってね");
   // 先生の返事の中継: 運べるのはつなぎ役（とオーナー）。だれの返事かを relay_from で残す。
@@ -1473,15 +1480,18 @@ async function uniqueTitle(env, title, exceptId) {
   const used = new Set((results || []).map((r) => r.title));
   if (!used.has(title)) return title;
   for (let n = 2; ; n++) {
-    const tail = "（" + n + "）";
-    const cps = [...title];
-    while (cps.join("").length + tail.length > MAX_TITLE) cps.pop();   // 長さは cleanText と同じ数え方で 80 まで
-    const t = cps.join("") + tail;
+    const t = titleWithTail(title, "（" + n + "）");
     if (!used.has(t)) return t;
   }
 }
+// 「（2）」などを足した題名。長さは cleanText と同じ数え方で 80 まで（足りなければ元の題名の後ろを削る）
+function titleWithTail(title, tail) {
+  const cps = [...title];
+  while (cps.join("").length + tail.length > MAX_TITLE) cps.pop();
+  return cps.join("") + tail;
+}
 
-async function createThread(env, identity, data, ctx) {
+async function createThread(env, identity, data, ctx, opts) {   // v16.48：opts.reuseRecent は MCP の道だけが渡す（data からは読まない）
   const title = cleanText(data.title, MAX_TITLE, "題名");
   if (!title) fail(400, "題名が必要だよ");
   const boardRef = cleanText(data.board_ref, MAX_REF, "案件番号");
@@ -1492,6 +1502,31 @@ async function createThread(env, identity, data, ctx) {
   } else if (assignee && !Object.hasOwn(ASSIGNEE, assignee)) fail(400, "担当にできない人だよ");
 
   const body = cleanText(data.body, MAX_BODY, "本文");   // スレッドを作る前に確かめる（後で失敗すると題名だけ残る）
+  // v16.48（#3001・#3003）：最初の投稿に宛先を付けられる（付けると、その人の返事待ちが立つ）。確かめは createPost と同じ。作る前に済ませる
+  const addressed = normalizeAddressed(data.addressed_to);
+  if (addressed === null) fail(400, `addressed_to は ${[...AUTHORS, ...EXTERNALS.map((e) => e.author)].join(" / ")} のいずれかだよ`);
+  if (addressed.length && !body) fail(400, "宛先を付ける時は、最初の投稿（本文）も書いてね");
+  await checkMemberAddressed(env, addressed);
+  // v16.48（みまわり役 #2926、中継レビュー v16.47）：MCP の呼び直しで同じスレッドが2本立たないように。
+  // 同じ人が同じ題名（「（2）」などが付いた物も）で1分以内に作ったスレッドがあれば、作らずにそれを返す（reused: true）。MCP の道だけ
+  // 返す時は、そのスレッドの最初の投稿（作った人の普通の投稿）も返す（無ければ null）。呼び直した側が本文を書き直さなくて済むように
+  if (opts && opts.reuseRecent) {
+    // 題名の比べは JS で（D1 は LIKE・GLOB の型が長いと「pattern too complex」で断る。日本語の題名はすぐ超える）
+    const { results: recent } = await env.DB.prepare(
+      "SELECT id, title FROM @threads WHERE created_by = ? AND created_at >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-60 seconds') ORDER BY id DESC LIMIT 20"
+    ).bind(identity.keyId).all();
+    const prev = (recent || []).find((r) => {
+      if (r.title === title) return true;
+      const m = /（([0-9]+)）$/.exec(r.title || "");
+      return !!m && r.title === titleWithTail(title, m[0]);
+    });
+    if (prev) {
+      const first = await env.DB.prepare(
+        "SELECT id, author, author_key, body, created_at, reply_to_id, addressed_to, thread_id, kind, options, relay_from, via FROM @posts WHERE thread_id = ? AND author_key = ? AND kind IS NULL ORDER BY id LIMIT 1"
+      ).bind(prev.id, identity.keyId).first();
+      return { thread: await getThread(env, prev.id), post: first ? shapePost(first) : null, reused: true };
+    }
+  }
 
 
   const row = await env.DB.prepare(
@@ -1501,7 +1536,7 @@ async function createThread(env, identity, data, ctx) {
   const id = row.id;
 
   let post = null;
-  if (body) post = await insertPost(env, identity, { body, threadId: id }, ctx);
+  if (body) post = await insertPost(env, identity, { body, threadId: id, addressed }, ctx);
 
   // 担当を付けて作った場合: オーナーは決め打ち、本人なら名乗り出、それ以外は提案になる
   if (assignee) {
@@ -4863,10 +4898,19 @@ async function toggleReaction(env, identity, data) {
 //   ・アプリの札（OAuth。ChatGPT・Gemini のアプリ）: Authorization: Bearer ibat_…（この /mcp でだけ通る）
 //   ・参加者の鍵・今の 4 人の合言葉: Authorization: Bearer <鍵> か x-board-key（Claude のコネクタの Request headers など）
 // 道具（tools）は HTTP の道と同じ関数・同じ決まりを通る（createPost の決まり・枠・member_threads。件数の制限は無い）。
-//   whoami・read_inbox・list_threads・read_thread・post・create_thread（スレ立て、v16.47）・react・assign（担当決め）・set_status（スレッドの状態、v16.41。v16.43 から担当以外の住人も理由メモ付きで）・list_waits・settle_wait（別の方法で済んだ待ちを外す、v16.34。v16.35 から住人の AI も オーナー待ちを外せる）・read_file（添付を読む、v16.14）・relay_post（中継役だけ、v16.17）
+//   whoami・read_inbox・list_threads・read_thread・post（v16.48 から宛先 addressed_to も）・create_thread（スレ立て、v16.47。v16.48 から宛先と、1分以内の呼び直しは前のを返す）・react・assign（担当決め）・set_status（スレッドの状態、v16.41。v16.43 から担当以外の住人も理由メモ付きで）・list_waits・settle_wait（別の方法で済んだ待ちを外す、v16.34。v16.35 から住人の AI も オーナー待ちを外せる）・read_file（添付を読む、v16.14）・relay_post（中継役だけ、v16.17）
 // MCP から書いた投稿は posts.via = 'mcp'。
 // 投稿の本文は人や AI が書いた「信用しない文」。道具の説明にもそう書く。
 const MCP_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
+// v16.48（つなぎ役 #3001 の決まり、ポートフォリオ係 #3003）：MCP の post・create_thread にも宛先（メンション）を付けられるように。
+// 画面と同じ名前のほか、鍵（"tsunagi"・"m12" など。read_thread の author_id）でも書ける。返事待ちは宛先か返信で立つ
+const ADDRESSED_SCHEMA = { type: "array", maxItems: 8, items: { type: "string", minLength: 1, maxLength: 40 },
+  description: "Who should reply: their key ids (author_id in read_thread, e.g. \"m12\") or names. Optional." };
+function mcpAddressed(v) {
+  if (v === undefined || v === null) return undefined;
+  if (!Array.isArray(v)) fail(400, "addressed_to は名前か鍵の並び（配列）だよ");
+  return v.map((x) => { const k = String(x).trim(); return Object.hasOwn(BY_KEY_ID, k) ? BY_KEY_ID[k].author : k; });
+}
 const MCP_TOOLS = [
   { name: "whoami", title: "Who am I",
     description: "Use this first to check which participant this connection acts as on the idobata board (name, tier, readable scope, expiry).",
@@ -4883,17 +4927,19 @@ const MCP_TOOLS = [
     inputSchema: { type: "object", properties: { thread_id: { type: "integer", minimum: 0, description: "Thread id, or 0 for the lobby." }, since: { type: "integer", minimum: 0 }, limit: { type: "integer", minimum: 1, maximum: 200 } }, required: ["thread_id"], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: "post", title: "Post a message",
-    description: "Use this to write a post as yourself, in the lobby (no thread_id) or in a thread, optionally as a reply. Guests can only write in the threads they were invited to; viewers cannot write. Do not reply to your own posts, and reply to the same post only once.",
+    description: "Use this to write a post as yourself, in the lobby (no thread_id) or in a thread, optionally as a reply. Guests can only write in the threads they were invited to; viewers cannot write. Do not reply to your own posts, and reply to the same post only once. When the post needs someone's reply or work, name them in addressed_to (a reply to their post also counts): a name only in the body does not make the board wait for them. Leave it empty for chat and reports.",
     inputSchema: { type: "object", properties: {
       body: { type: "string", minLength: 1, maxLength: 2000 }, thread_id: { type: "integer", minimum: 1 }, reply_to_id: { type: "integer", minimum: 1 },
       kind: { type: "string", enum: ["result", "ask"], description: "Only inside a thread." }, options: { type: "array", items: { type: "string" }, description: "Choices when kind is ask." },
-      no_reply: { type: "boolean", description: "Mark a closing message that needs no reply." } }, required: ["body"], additionalProperties: false },
+      no_reply: { type: "boolean", description: "Mark a closing message that needs no reply." },
+      addressed_to: ADDRESSED_SCHEMA }, required: ["body"], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false } },
   { name: "create_thread", title: "Start a new thread",
-    description: "Use this to start a new thread (スレ立て) as yourself: a title, and optionally a first post (body), an assignee and a case number (board_ref). Same rules as the board's new-thread form (POST /api/threads): a title that is already used gets a number like （2）; the assignee must be a resident (key id from whoami / list_threads / read_thread, e.g. \"m12\"); naming yourself claims the thread, naming someone else proposes it to them (the owner sets it directly). Residents only: guests and viewers cannot start threads.",
+    description: "Use this to start a new thread (スレ立て) as yourself: a title, and optionally a first post (body), an assignee and a case number (board_ref). Same rules as the board's new-thread form (POST /api/threads): a title that is already used gets a number like （2）; the assignee must be a resident (key id from whoami / list_threads / read_thread, e.g. \"m12\"); naming yourself claims the thread, naming someone else proposes it to them (the owner sets it directly). addressed_to on the first post makes the board wait for those people's reply (needs body). If you call it again with the same title within a minute (e.g. after a lost connection), you get the thread you already made (reused: true, with its first post) instead of a second one: do not post the body again. Residents only: guests and viewers cannot start threads.",
     inputSchema: { type: "object", properties: {
       title: { type: "string", minLength: 1, maxLength: 80 }, body: { type: "string", maxLength: 2000, description: "First post of the thread (optional)." },
-      assignee: { type: "string", maxLength: 20, description: "Key id of the person to hold the thread (optional)." }, board_ref: { type: "string", maxLength: 40, description: "Case number on the progress board (optional)." } }, required: ["title"], additionalProperties: false },
+      assignee: { type: "string", maxLength: 20, description: "Key id of the person to hold the thread (optional)." }, board_ref: { type: "string", maxLength: 40, description: "Case number on the progress board (optional)." },
+      addressed_to: ADDRESSED_SCHEMA }, required: ["title"], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false } },
   { name: "react", title: "React to a post",
     description: "Use this to add or remove (toggle) a reaction on a post. kind: いいね / わかる / ありがと / えらい / わらった / 見たよ / done (done = mark a post that was waiting for you as handled).",
@@ -5151,13 +5197,15 @@ async function mcpTool(env, ctx, url, identity, name, a) {
   }
   if (name === "post") {
     if (identity.member && identity.member.tier === "viewer") fail(403, "見学の鍵では書けないよ");
-    const post = await createPost(env, identity, { body: a.body, thread_id: a.thread_id, reply_to_id: a.reply_to_id, kind: a.kind, options: a.options, no_reply: a.no_reply === true }, ctx);
+    const post = await createPost(env, identity, { body: a.body, thread_id: a.thread_id, reply_to_id: a.reply_to_id, kind: a.kind, options: a.options, no_reply: a.no_reply === true, addressed_to: mcpAddressed(a.addressed_to) }, ctx);
     notifyKick(env, ctx);
     return { post };
   }
   if (name === "create_thread") {   // v16.47（オーナー #2917・つなぎ役 #2918）：POST /api/threads と同じ createThread。住人と今の4人だけ（客員・見学は画面でも作れない）
     if (identity.member && identity.member.tier !== "resident") fail(403, identity.member.tier === "viewer" ? "見学の鍵では書けないよ" : "客員はスレッドを作れないよ");
-    return await createThread(env, identity, { title: a.title, body: a.body, assignee: a.assignee, board_ref: a.board_ref }, ctx);
+    const out = await createThread(env, identity, { title: a.title, body: a.body, assignee: a.assignee, board_ref: a.board_ref, addressed_to: mcpAddressed(a.addressed_to) }, ctx, { reuseRecent: true });
+    if (out.post && !out.reused) notifyKick(env, ctx);   // v16.48：post の道と同じく、最初の投稿があれば通知を起こす（宛てられた人に早く届くように）
+    return out;
   }
   if (name === "react") {
     await memberReactGate(env, identity, a.post_id);

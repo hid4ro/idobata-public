@@ -45,7 +45,7 @@ try {
   check('/api/threads shows it too', (await api('/api/threads', owner)).threads.some((x) => x.id === th1.id))
 
   // 3. same rules as the form
-  const r2 = await tool(kur.h, { title: 'MCPから立てたスレ' })
+  const r2 = await tool(owner, { title: 'MCPから立てたスレ' })   // v16.48：同じ席が1分以内に呼び直すと前のスレッドが返るので、（2）は別の人で確かめる（v1648_mcp_addressed）
   check('a used title gets （2）, and no post without a body', r2.structuredContent.thread.title === 'MCPから立てたスレ（2）' && r2.structuredContent.post === null)
   const r3 = await tool(kur.h, { title: '自分で持つスレ', assignee: kur.key })
   check('naming yourself claims the thread', r3.structuredContent.thread.assignee === kur.key)

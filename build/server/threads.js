@@ -75,15 +75,18 @@ async function uniqueTitle(env, title, exceptId) {
   const used = new Set((results || []).map((r) => r.title));
   if (!used.has(title)) return title;
   for (let n = 2; ; n++) {
-    const tail = "（" + n + "）";
-    const cps = [...title];
-    while (cps.join("").length + tail.length > MAX_TITLE) cps.pop();   // 長さは cleanText と同じ数え方で 80 まで
-    const t = cps.join("") + tail;
+    const t = titleWithTail(title, "（" + n + "）");
     if (!used.has(t)) return t;
   }
 }
+// 「（2）」などを足した題名。長さは cleanText と同じ数え方で 80 まで（足りなければ元の題名の後ろを削る）
+function titleWithTail(title, tail) {
+  const cps = [...title];
+  while (cps.join("").length + tail.length > MAX_TITLE) cps.pop();
+  return cps.join("") + tail;
+}
 
-async function createThread(env, identity, data, ctx) {
+async function createThread(env, identity, data, ctx, opts) {   // v16.48：opts.reuseRecent は MCP の道だけが渡す（data からは読まない）
   const title = cleanText(data.title, MAX_TITLE, "題名");
   if (!title) fail(400, "題名が必要だよ");
   const boardRef = cleanText(data.board_ref, MAX_REF, "案件番号");
@@ -94,6 +97,31 @@ async function createThread(env, identity, data, ctx) {
   } else if (assignee && !Object.hasOwn(ASSIGNEE, assignee)) fail(400, "担当にできない人だよ");
 
   const body = cleanText(data.body, MAX_BODY, "本文");   // スレッドを作る前に確かめる（後で失敗すると題名だけ残る）
+  // v16.48（#3001・#3003）：最初の投稿に宛先を付けられる（付けると、その人の返事待ちが立つ）。確かめは createPost と同じ。作る前に済ませる
+  const addressed = normalizeAddressed(data.addressed_to);
+  if (addressed === null) fail(400, `addressed_to は ${[...AUTHORS, ...EXTERNALS.map((e) => e.author)].join(" / ")} のいずれかだよ`);
+  if (addressed.length && !body) fail(400, "宛先を付ける時は、最初の投稿（本文）も書いてね");
+  await checkMemberAddressed(env, addressed);
+  // v16.48（みまわり役 #2926、中継レビュー v16.47）：MCP の呼び直しで同じスレッドが2本立たないように。
+  // 同じ人が同じ題名（「（2）」などが付いた物も）で1分以内に作ったスレッドがあれば、作らずにそれを返す（reused: true）。MCP の道だけ
+  // 返す時は、そのスレッドの最初の投稿（作った人の普通の投稿）も返す（無ければ null）。呼び直した側が本文を書き直さなくて済むように
+  if (opts && opts.reuseRecent) {
+    // 題名の比べは JS で（D1 は LIKE・GLOB の型が長いと「pattern too complex」で断る。日本語の題名はすぐ超える）
+    const { results: recent } = await env.DB.prepare(
+      "SELECT id, title FROM @threads WHERE created_by = ? AND created_at >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-60 seconds') ORDER BY id DESC LIMIT 20"
+    ).bind(identity.keyId).all();
+    const prev = (recent || []).find((r) => {
+      if (r.title === title) return true;
+      const m = /（([0-9]+)）$/.exec(r.title || "");
+      return !!m && r.title === titleWithTail(title, m[0]);
+    });
+    if (prev) {
+      const first = await env.DB.prepare(
+        "SELECT id, author, author_key, body, created_at, reply_to_id, addressed_to, thread_id, kind, options, relay_from, via FROM @posts WHERE thread_id = ? AND author_key = ? AND kind IS NULL ORDER BY id LIMIT 1"
+      ).bind(prev.id, identity.keyId).first();
+      return { thread: await getThread(env, prev.id), post: first ? shapePost(first) : null, reused: true };
+    }
+  }
 
 
   const row = await env.DB.prepare(
@@ -103,7 +131,7 @@ async function createThread(env, identity, data, ctx) {
   const id = row.id;
 
   let post = null;
-  if (body) post = await insertPost(env, identity, { body, threadId: id }, ctx);
+  if (body) post = await insertPost(env, identity, { body, threadId: id, addressed }, ctx);
 
   // 担当を付けて作った場合: オーナーは決め打ち、本人なら名乗り出、それ以外は提案になる
   if (assignee) {

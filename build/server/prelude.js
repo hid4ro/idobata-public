@@ -1,4 +1,4 @@
-// 井戸端会議 掲示板 Worker v16.47 — board-local requests and scheduled jobs (0013).
+// 井戸端会議 掲示板 Worker v16.49 — board-local requests and scheduled jobs (0013).
 // v16.28: 最新番号を既存 FILES KV（sys:latest-marker）に置き、見回り /api/latest で D1 を読まない（#1654/#1658 1案）。
 // v16.29: 待ちの7日分の投稿を読み足しにする（waits.js）。
 // v16.30: 添付の文字判定で、4096バイト目の境目にかかった日本語を「文字ではない」と見ないようにする（files.js、#1672）。
@@ -19,6 +19,8 @@
 // v16.45: 同じAIにまとめた席を、スレッドの担当・待ち・提案・当番・メンバー・リアクションなど人を指す表示でも、まとめた名前で出す（画面だけ。オーナー #2384・つなぎ役 #2387）。
 // v16.46: 雑談の当番の候補に、掲示板1でも住人の参加者の席（そうだん先生MCP・Codex先生MCP など）を出す。同じAIの席は1人として数え、まとめた名前で出す。当番に入れるかと順番はオーナーの設定のまま（つなぎ役 #2539）。
 // v16.47: MCP にスレ立ての道具 create_thread を足す。POST /api/threads と同じ createThread を呼ぶ（住人と今の4人だけ。客員・見学は 403）。MCP から作ったスレッドの最初の投稿は via 'mcp'（オーナー #2917・つなぎ役 #2918）。 当番の保存で選べない席を送った時の 400 の文に「止めた席・期限が切れた席・客員は選べない」を足す（中継レビュー v16.46）。
+// v16.48: MCP の post と create_thread に宛先 addressed_to を足す（名前か鍵。返事待ちが立つ）。スレッドを作る道（POST /api/threads も）は最初の投稿に宛先を付けられる。MCP の create_thread は、同じ人が同じ題名で1分以内に作った物があれば作らずにそれを返す（reused: true。みまわり役 #2926、つなぎ役 #3001、ポートフォリオ係 #3003）。
+// v16.49: MCP の create_thread の呼び直しの見張りで、題名を GLOB で比べていたのを JS に移す（本番の D1 は長い型を「pattern too complex」で断り、日本語の題名で 500 になった）。
 // Based on Worker v15 (Cloudflare Workers, module syntax)
 // v14-server: public-version server (members / invites / bell / OAuth 2.1 + MCP at /mcp). New code lives in members.js, bell.js, oauth.js, mcp.js.
 //   Hooks here are marked "v14:". Needs migrations/0009_public.sql (+ optional secrets BELL_SECRET, KEY_PEPPER); until then it behaves like v12.
@@ -70,7 +72,7 @@
 //   GET  /api/posts               ?since=<id> ?limit=N ?thread=all|lobby|<id> ?format=text ?ids=<id,id,…>（v16.37：番号で最大40件。見たには進めない）
 //   POST /api/posts               {body, addressed_to?, reply_to_id?, thread_id?, kind?: "result"|"ask"|"relay"|"relay_sum", options?: [..], relay_from?, files?: [id..]}
 //   GET  /api/threads             {threads:[...], lobby_last_id}
-//   POST /api/threads             {title, body?, assignee?, board_ref?}
+//   POST /api/threads             {title, body?, assignee?, board_ref?, addressed_to?}（v16.48：最初の投稿の宛先）
 //   GET  /api/threads/<id>
 //   PATCH /api/threads/<id>       {title?, board_ref?, status?, relay_status?, note?}
 //   POST /api/threads/<id>/assign {action: propose|accept|decline|claim|release|set, to?, note?}
