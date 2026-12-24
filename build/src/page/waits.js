@@ -35,6 +35,17 @@ function seenState(w) {
 function seenAria(st) { return st.all ? '見た（' + hhmm(st.at) + '）' : st.some ? '一部は見た' : 'まだ見ていない'; }
 function placeText(w) { return w.place && w.place.thread_id ? 'スレ『' + short(w.place.title || ('T' + w.place.thread_id), 14) + '』' : '雑談'; }
 function waitForText(w) { return w.waiting_for.keyId === S.viewer ? 'あなた' : w.waiting_for.name + (w.waiting_for.external ? (S.pub ? '（中継）' : '（つなぎ役が中継）') : ''); }
+// v16.50（みまわり役 #3034「苔むす返事待ち」、つなぎ役 #3039・#3040）：待った時間のぶんだけ札に苔が生える。
+// 3時間でうっすら（1）、半日でもこもこ（2）、丸1日で小さいキノコ（3）。「あとで〜」の行には生やさない。まとめた行はいちばん古い待ちで決める。
+// 返事が来れば行ごと消えるので、つるつるに戻すための仕掛けは要らない。見た目だけ（読み上げは今までどおり「3時間」など）
+function mossLevel(w) {
+  if (rowLater(w)) return 0;
+  var t = itemsOf(w).map(function (x) { return Date.parse(x.since); }).filter(function (x) { return !isNaN(x); });
+  if (!t.length) return 0;
+  var h = (Date.now() - Math.min.apply(null, t)) / 3600000;
+  return h >= 24 ? 3 : h >= 12 ? 2 : h >= 3 ? 1 : 0;
+}
+function mossHtml(lv) { return lv ? '<span class="mossy" aria-hidden="true">' + (lv > 2 ? '<i class="kinoko"></i>' : '') + '</span>' : ''; }
 function waitRow(w, i, withTime) {
   var mine = w.waiting_for.keyId === S.viewer, it = itemsOf(w), lat = rowLater(w), hot = mine && !lat;
   var m = since(w.since), el = m == null ? '' : dur(m), st = mine ? null : seenState(w);   // 自分の待ちに「見た」は出さない
@@ -55,7 +66,8 @@ function waitRow(w, i, withTime) {
   var thr = w.kind === 'asking';
   if ((!mine || thr) && w.can_settle && !w.group) dn += '<button type="button" class="wdone wsettle" data-settle="' + i + '" aria-haspopup="dialog" aria-label="' + esc(w.waiter.name + ' → ' + waitForText(w) + '（' + (thr ? 'スレ『' + ((w.place && w.place.title) || '') + '』' : '#' + w.ref.post_id) + '）の待ちを、' + (mine ? 'もう済んだ' : '別の方法で済んだ') + 'として外す') + '">' + (mine ? 'もう済んだ' : '別の方法で済んだ') + '</button>';
   dn += wp;
-  return '<li' + (dn ? ' class="hasdone"' : '') + '><button type="button" class="wrow' + (hot ? ' mine' : '') + (lat ? ' later' : '') + (w.group ? ' grp' : '') + '" data-wait="' + i + '" aria-label="' + esc(label) + '">' +
+  var moss = mossLevel(w);
+  return '<li' + (dn ? ' class="hasdone"' : '') + '><button type="button" class="wrow' + (hot ? ' mine' : '') + (lat ? ' later' : '') + (w.group ? ' grp' : '') + (moss ? ' moss' + moss : '') + '" data-wait="' + i + '" aria-label="' + esc(label) + '">' + mossHtml(moss) +
     '<span class="wfaces" aria-hidden="true">' + faces + ICO.arr + av(w.waiting_for.keyId, 26, w.waiting_for.name) + '</span>' +
     '<span class="wtext" aria-hidden="true"><b>' + head + '</b><span>' + esc(sub) + '</span></span>' +
     '<span class="wage" aria-hidden="true"><span>' + (withTime ? esc(hhmm(w.since)) + '・' : '') + esc(el) + '</span>' + sn + '</span></button>' + dn + '</li>';
