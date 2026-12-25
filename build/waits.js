@@ -79,7 +79,7 @@ async function computeWaits(env, nowMs, marker) {
   if (!memo || memo.key !== key || nowMs >= memo.until) {
     const version = memoStore.boardVersion;
     const value = await buildWaits(env, duty, marker.id);
-    memo = { key, value, until: Math.min(nowMs + 4000, value.expires) };
+    memo = { key, value, until: Math.min(nowMs + 30000, value.expires) };
     if (version === memoStore.boardVersion) memoStore.waitMemo = memo;
   }
   const { items, byPost } = structuredClone(memo.value);
@@ -95,6 +95,7 @@ async function computeWaits(env, nowMs, marker) {
 const WAIT_COLS = "id, author, author_key, addressed_to, thread_id, created_at, kind, relay_from, reply_to_id, CASE WHEN kind IN ('relay','relay_sum') THEN body END AS body";   // v16.16: 中継の付け間違いを見分けるため、中継の本文だけ
 async function waitRecent(env, top) {
   const { cut } = await siteDB.prepare(`SELECT strftime('%Y-%m-%dT%H:%M:%SZ','now','-${WAIT_DAYS} days') AS cut`).first();   // 表を読まない文なので、掲示板の絞り込み（@表）は要らない
+  await seedReadSnap(env);   // v16.52: 新しい isolate は KV の写しを種にする（readsnap.js）
   const old = memoStore.waitRecent;
   if (old) {
     const { results } = await env.DB.prepare("SELECT " + WAIT_COLS + " FROM @posts WHERE id > ? ORDER BY id LIMIT 5001").bind(old.top).all();

@@ -133,7 +133,7 @@ try{
       DELETE FROM members WHERE id=2 AND name='Claude';
     `)
     // Wait for the cached people directory to reflect the seed change.
-    await wait(4100)
+    await wait(30100)   // v16.51: the people directory is kept for 30 seconds
     await x.home()
     assert.equal(await p.locator('#hero svg[data-service="Claude"]').count(),0)
     await record(async()=>{

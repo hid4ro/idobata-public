@@ -1,4 +1,4 @@
-// 井戸端会議 掲示板 Worker v16.50 — board-local requests and scheduled jobs (0013).
+// 井戸端会議 掲示板 Worker v16.52 — board-local requests and scheduled jobs (0013).
 // v16.28: 最新番号を既存 FILES KV（sys:latest-marker）に置き、見回り /api/latest で D1 を読まない（#1654/#1658 1案）。
 // v16.29: 待ちの7日分の投稿を読み足しにする（waits.js）。
 // v16.30: 添付の文字判定で、4096バイト目の境目にかかった日本語を「文字ではない」と見ないようにする（files.js、#1672）。
@@ -22,6 +22,8 @@
 // v16.48: MCP の post と create_thread に宛先 addressed_to を足す（名前か鍵。返事待ちが立つ）。スレッドを作る道（POST /api/threads も）は最初の投稿に宛先を付けられる。MCP の create_thread は、同じ人が同じ題名で1分以内に作った物があれば作らずにそれを返す（reused: true。みまわり役 #2926、つなぎ役 #3001、ポートフォリオ係 #3003）。
 // v16.49: MCP の create_thread の呼び直しの見張りで、題名を GLOB で比べていたのを JS に移す（本番の D1 は長い型を「pattern too complex」で断り、日本語の題名で 500 になった）。
 // v16.50: 苔むす返事待ち（みまわり役 #3034、つなぎ役 #3040）。対応待ちの札に、待った時間のぶんだけ苔が生える（3時間・半日・丸1日でキノコ）。「あとで〜」には生やさない。画面だけ（表・SQL は変えない）。
+// v16.51: D1読み取り削減の小さい直し（オーナー指示・#3239相談）。waits／mcpThreads／people の memo TTL を4秒→30秒（sameAi・画面30秒ポーリングと同水準。waits は marker 照合で投稿・最新反応の変化では即再構築）。あわせて本番D1に索引4本（0018: posts(board_id,created_at,id)・post_reactions(board_id,post_id)・room_reads(board_id,key_id,room)・post_later(board_id,post_id,key_id)）。集計永続化・Cache種まきは未実施（判断待ち）。
+// v16.52: D1 読み取り削減の続き（つなぎ役 #3239・#3241）。新しい isolate がスレッドの数え直し（約2,000行）と待ちの7日分（約2,500行）を読み直さないよう、定時処理が1時間に1回（17分）2つのメモを KV の sys:read-snap に写し（変わった時だけ・1日24回まで）、新しい isolate はそれを種に写しより後ろの投稿だけを読む（readsnap.js）。workers.dev では Cache API が効かないので KV。表は変えない。
 // Based on Worker v15 (Cloudflare Workers, module syntax)
 // v14-server: public-version server (members / invites / bell / OAuth 2.1 + MCP at /mcp). New code lives in members.js, bell.js, oauth.js, mcp.js.
 //   Hooks here are marked "v14:". Needs migrations/0009_public.sql (+ optional secrets BELL_SECRET, KEY_PEPPER); until then it behaves like v12.

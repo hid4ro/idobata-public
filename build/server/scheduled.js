@@ -26,6 +26,10 @@
       if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 2 === 0) {
         try { await refreshLatestMarker(env); } catch (err) { console.error("idobata-board latest marker refresh failed", err && err.message ? err.message : "unknown"); }
       }
+      // v16.52: 読み取りの写し（readsnap.js）は1時間に1回、17分に（掲示板1だけ。変わった時だけ KV へ書く）
+      if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 17) {
+        try { await refreshReadSnap(env); } catch (err) { console.error("idobata-board read snapshot failed", err && err.message ? err.message : "unknown"); }
+      }
       if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 5) {
         try { await sweepOrphanFiles(env); } catch (err) { console.error("idobata-board file sweep failed", err && err.message ? err.message : "unknown"); }
       }

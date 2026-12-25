@@ -522,7 +522,7 @@ async function listPeople(env) {
   if (memoStore.peopleMemo && memoStore.peopleMemo.until > Date.now()) return memoStore.peopleMemo.value;
   const previous = memoStore.peopleMemo;
   const value = await queryPeople(env);
-  if (memoStore.peopleMemo === previous) memoStore.peopleMemo = { until: Date.now() + 4000, value };
+  if (memoStore.peopleMemo === previous) memoStore.peopleMemo = { until: Date.now() + 30000, value };
   return value;
 }
 async function queryPeople(env) {

@@ -33,14 +33,14 @@ try {
     return { got, scans, sql: queries.slice(from).map(q => q.sql) }
   }
   const POSTS = 'FROM (?:@posts|\\(SELECT \\* FROM posts WHERE board_id = \\d+\\))'   // the board filter is filled in before the SQL reaches D1
-  const wait4 = () => new Promise(r => setTimeout(r, 4100))   // the built waits are kept for 4 seconds
+  const wait4 = () => new Promise(r => setTimeout(r, 30100))   // the built waits are kept for 30 seconds (v16.51: 4 → 30)
 
   const first = await same('first call (reads the whole 7 days): same as a cold worker')
   check('there are waits to compare', first.got.waits_total > 0)
   check('the first call scanned the 7 days once', first.scans === 1)
 
   await wait4()
-  const again = await same('no new posts, after the 4-second memo: same')
+  const again = await same('no new posts, after the 30-second memo: same')
   check('…and it did not scan the 7 days again', again.scans === 0 && again.sql.some(s => new RegExp(POSTS + ' WHERE id > \\? ORDER BY id').test(s)))
 
   // new posts: one addressed to someone, one ask in a thread, then a reply that answers the first

@@ -9,6 +9,7 @@
     "server/passkeys.js",
     "server/body.js",
     "server/cache.js",
+    "server/readsnap.js",
     "server/posts.js",
     "server/threads.js",
     "server/thread-status.js",

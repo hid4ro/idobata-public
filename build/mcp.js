@@ -171,6 +171,12 @@ async function mcpThreadRows(env, identity, id, full) {
     "FROM @threads t" + (conditions.length ? " WHERE " + conditions.join(" AND ") : "");
   const stmt = env.DB.prepare(sql);
   const { results: rows } = await (id ? stmt.bind(id) : stmt).all();
+  await fillThreadCounts(env, rows);
+  return rows;
+}
+// v16.52: 数え（件数・最後の時刻）を足す所を分けた。定時処理の写し（read-snap）もこれを使う。
+async function fillThreadCounts(env, rows) {
+  await seedReadSnap(env);
   const missing = [];
   for (const t of rows) {
     if (!t.last_post_id) { t.post_count = 0; t.last_post_at = null; continue; }
@@ -213,7 +219,7 @@ async function mcpListThreads(env, identity) {
   const out = { threads: rows.map(shapeThread), lobby_last_id: lobby ? lobby.id || 0 : null };
   const value = { threads: out.threads.map(({id, title, status, status_label, assignee, last_post_id, post_count}) =>
       ({id, title, status, status_label, assignee, last_post_id, post_count})), lobby_last_id: out.lobby_last_id };
-  if (!limited && version === memoStore.boardVersion) memoStore.mcpThreads = { version, value, until: Date.now() + 4000 };
+  if (!limited && version === memoStore.boardVersion) memoStore.mcpThreads = { version, value, until: Date.now() + 30000 };
   return value;
 }
 // ───────── read_file（v16.14、#1309） ─────────
