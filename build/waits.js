@@ -10,7 +10,7 @@
 //      a は宛先つき、d は kind=ask（スレッドの中だけ）、b・c はスレッドなので、e と重なることはない。
 // 並びは古い順、表示用に40件まで（書き込みの件数制限ではない）。waits_total は全部の数。
 // waits_by_post は投稿ごとの「〇〇の返事待ち」の札のため（40件で切らない。7日の範囲だけ）。
-// どの行にも seen（待たれている人がその投稿まで見た時刻。外部の先生はつなぎ役が見た時刻。まだなら null）と
+// どの行にも seen（待たれている人がその投稿まで見た時刻。まだなら null。v16.53：外部の先生は本人の席が読んだ時だけ。中継役が読んだだけなら seen_relay）と
 // later（「あとで」の期限。無い・過ぎたら null）を付ける。表（0005）が無い時は両方 null で、e も出さない。
 //   f) v12（反応の表 0007 がある時だけ。無ければ v11 とまったく同じ）:
 //      ・待たれている人が、その投稿に反応（どの種類でも。「✓済み」＝done も）を付けたら、その人の待ちは済む（a〜d の宛先・ask、e の当番）。
@@ -298,27 +298,33 @@ async function applyMarks(env, nowMs, items, byPost, at) {
     return at(r.at) >= at(since) ? r.at : null;   // 投稿の無い待ち（担当の提案・オーナー待ち）は、その後にスレッドを読んだか
   };
   // v16.15: 同じAIのどれかの経路が見ていれば「見た」。「あとで」もどの経路で付けても効く（まとめが無ければ今までと同じ1回）
+  // v16.53（オーナー #3284・つなぎ役 #3289）：外部の経路（中継役が代わりに読む）の時刻は、本人の「見た」に数えない。
+  // 本人の席（MCP など）が読んだ時だけ seen。中継役が読んだだけの時は seen は null のまま、seen_relay にその時刻を入れる（画面は「中継が見た」）。
   const seenOf = (keyId, external, threadId, postId, since) => {
-    let best = null;
+    let own = null, relay = null;
     for (const k of sameAiKeys(keyId)) {
-      const v = seenOne(k, k === keyId ? external : !!(ASSIGNEE[k] && ASSIGNEE[k].external), threadId, postId, since);
-      if (v && (!best || at(v) > at(best))) best = v;
+      const ext = k === keyId ? external : !!(ASSIGNEE[k] && ASSIGNEE[k].external);
+      const v = seenOne(k, ext, threadId, postId, since);
+      if (!v) continue;
+      if (ext) { if (!relay || at(v) > at(relay)) relay = v; }
+      else if (!own || at(v) > at(own)) own = v;
     }
-    return best;
+    return { seen: own, relay: own ? null : relay };
   };
+  const mark = (row, s) => { row.seen = s.seen; if (s.relay) row.seen_relay = s.relay; else delete row.seen_relay; };
   const laterOf = (postId, keyId) => {
     if (!laters || !postId) return null;
     for (const k of sameAiKeys(keyId)) { const v = laters.get(`${postId}|${k}`); if (v) return v; }
     return null;
   };
   for (const w of items) {
-    w.seen = seenOf(w.waiting_for.keyId, w.waiting_for.external, w.place.thread_id, w.ref.post_id, w.since);
+    mark(w, seenOf(w.waiting_for.keyId, w.waiting_for.external, w.place.thread_id, w.ref.post_id, w.since));
     w.later = laterOf(w.ref.post_id, w.waiting_for.keyId);
   }
   for (const [postId, list] of Object.entries(byPost)) {
     const tid = (items.find((w) => w.ref.post_id === Number(postId)) || { place: { thread_id: null } }).place.thread_id;
     for (const e of list) {
-      e.seen = seenOf(e.keyId, false, tid, Number(postId), e.since);
+      mark(e, seenOf(e.keyId, !!(ASSIGNEE[e.keyId] && ASSIGNEE[e.keyId].external), tid, Number(postId), e.since));
       e.later = laterOf(Number(postId), e.keyId);
     }
   }

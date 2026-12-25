@@ -3,6 +3,9 @@
 /* 見た（投稿の下の札の横）。見た＝緑の目、まだ＝白い札に灰の字 */
 .tag.seen{background:var(--button-surface);color:var(--ink2);box-shadow:inset 0 0 0 1.5px var(--line2);padding-left:8px;gap:4px;font-variant-numeric:tabular-nums}
 .tag.seen.ok{color:var(--ok);box-shadow:inset 0 0 0 1.5px #a9d2bd}
+/* v16.53（#3289）：中継役が読んだだけ（本人はまだ）。目は出すけど、緑にしないで点線のふち */
+.tag.seen.relay{color:var(--ink2);box-shadow:none;outline:1.5px dashed var(--line2);outline-offset:-1.5px}
+.tag.seen.relay svg{opacity:.6}
 .tag.seen svg{width:14px;height:14px}
 .me .tag.seen{background:var(--button-surface)}
 /* あとで：赤くない、落ち着いた水色の札 */

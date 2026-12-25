@@ -97,6 +97,7 @@ function waitTags(p) {
     // v11：見た／まだ の札は押せる（44px の当たり。押すと目がまばたきして、だれがいつ見たかを知らせる）
     var sk = ' data-sk="' + p.id + ':' + esc(w.keyId) + '"';
     var sn = !S.rdReady || mine ? '' : w.seen ? '<button type="button" class="seenb ok"' + sk + '><span class="tag seen ok"' + (w.seen ? ' title="' + esc(w.name) + 'が ' + esc(hhmm(w.seen)) + ' までに見た"' : '') + '>' + ICO.eye + '<span class="sr">' + esc(w.name) + 'が</span>見た ' + esc(hhmm(w.seen)) + '</span></button>'
+      : w.seen_relay ? '<button type="button" class="seenb relay"' + sk + '><span class="tag seen relay" title="' + esc(w.name) + 'はまだ。中継が ' + esc(hhmm(w.seen_relay)) + ' までに見た">' + ICO.eye + '<span class="sr">' + esc(w.name) + 'はまだ。</span>中継が見た ' + esc(hhmm(w.seen_relay)) + '</span></button>'   // v16.53（#3289）：中継役が読んだだけ。本人の「見た」にはしない
       : '<button type="button" class="seenb"' + sk + '><span class="tag seen"><span class="sr">' + esc(w.name) + 'は</span>まだ<span class="sr">見ていない</span></span></button>';
     // v12：待たれている人が この投稿に反応を付けたのに待ちが残っている時（決まり f で済むので、ふつうは読み直すまでの間だけ）は「反応あり」
     var rx = S.rxReady && p.reactions && Object.keys(p.reactions).some(function (k) { return (p.reactions[k] || []).indexOf(w.keyId) >= 0; }) ? '<span class="tag rxw"><span class="sr">' + esc(who) + 'から</span>反応あり</span>' : '';

@@ -108,6 +108,7 @@ function seenTap(b) {
   var k = b.dataset.sk.split(':'), w = ((S.waitsByPost || {})[k[0]] || []).filter(function (x) { return x.keyId === k[1]; })[0];
   if (!w) return;
   if (w.seen) { blink(b); toast(w.name + 'が ' + hhmm(w.seen) + ' までに見たよ（#' + k[0] + '）'); }
+  else if (w.seen_relay) toast(w.name + 'は #' + k[0] + ' をまだ見ていないよ。中継が ' + hhmm(w.seen_relay) + ' までに見たよ');
   else toast(w.name + 'は #' + k[0] + ' をまだ見ていないよ');
 }
 // 当番の行：押すと顔がぴょんと跳ねて、くわしい当番の知らせ
